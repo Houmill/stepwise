@@ -53,6 +53,8 @@ def test_docs_exist():
 def test_quick_start_last_commands_run(tmp_path):
     """The copy + diagnose lines of the quick start, run in a clean temp directory."""
     block = re.search(r"## Setup and run.*?```\n(.*?)```", README, re.S).group(1).splitlines()
+    assert block[1].startswith("python3 -m venv") and block[2] == "pip install -U pip && pip install -e ."
+    assert "Python 3.10+" in README and "uv run python -m stepwise diagnose" in README
     assert block[-2] == "cp stores/student_single_gap.rl work.rl"
     assert block[-1] == "python -m stepwise diagnose --store work.rl"
     (tmp_path / "stores").mkdir()
