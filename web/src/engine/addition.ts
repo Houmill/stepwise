@@ -1,5 +1,5 @@
 // Port of src/stepwise/procedures/addition.py (steps, classifier, layout).
-import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, digitsOf, randint } from "./base";
+import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, digitsOf, joinedDigits, randint } from "./base";
 
 function carriesOf(a: number, b: number): number[] {
   const da = digitsOf(a), db = digitsOf(b);
@@ -85,7 +85,7 @@ export const addition: Procedure = {
   finalCorrect(p, fv) {
     const cols = this.expectedSteps(p).filter((s) => s.kind === "add_column" || s.kind === "lead_digit")
       .sort((x, y) => y.meta.col - x.meta.col);
-    const written = cols.map((s) => (fv[s.index] || "?").trim()).join("");
+    const written = joinedDigits(cols.map((s) => fv[s.index]));
     return /^[0-9]+$/.test(written) && parseInt(written, 10) === p.operands[0] + p.operands[1];
   },
 

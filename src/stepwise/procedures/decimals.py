@@ -9,13 +9,14 @@ Operands ``(a_int, a_places, b_int, b_places, op)`` stand for ``a_int / 10**a_pl
    (same step kinds, skills, carries, borrows and error types).
 3. ``point``: the answer written with its decimal point.
 
-Given prior: when the student's ``align`` entry is wrong, the columns rest on a misread number, so the
+Given prior: when the student's ``align`` entry is a different number, the columns rest on a misread number, so the
 column steps and the point step have no sensible expected value (not opportunities: one misalignment is
 one error, not five). Otherwise columns follow the inner procedure, and ``point`` expects the digits the
 student actually wrote in the columns with the point ``m`` places from the right.
 
 Classifier rule order
-    align:   E_DEC_ALIGN (the same digits, the point elsewhere) > E_UNCLASSIFIED
+    align:   E_DEC_ALIGN (the same digits, the point elsewhere; or the right value not written out
+             to ``m`` places, which ``accepts`` does not take as done) > E_UNCLASSIFIED
     columns: the inner procedure's rule order
     point:   E_DEC_POINT (the column digits, the point missing or misplaced) > E_UNCLASSIFIED
 """
@@ -28,7 +29,10 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .addition import Addition
 from .base import (
+    as_int,
     is_digits,
+    norm,
+    same,
     E_UNCLASSIFIED,
     BugModel,
     Context,
@@ -155,6 +159,14 @@ class Decimals(Procedure):
         return x + y if op == 0 else x - y
 
     # --- steps ----------------------------------------------------------------
+    def accepts(self, step: Step, value: Optional[str], expected: Optional[str]) -> bool:
+        """``align`` asks for the number written out to ``m`` places, so the same value with fewer places
+        (2.5 for 2.50) is not yet right; more places (2.500) are. Everywhere else, the same value."""
+        if step.kind == "align" and value is not None and expected is not None:
+            _, _, frac = str(value).strip().partition(".")
+            return same(value, expected) and len(frac) >= step.meta["places"]
+        return same(value, expected)
+
     def expected_steps(self, problem: Problem, prior_entries: Optional[Dict[int, str]] = None) -> List[Step]:
         a, pa, b, pb, op = problem.operands
         A, B, m = self._scaled(problem.operands)
@@ -168,7 +180,9 @@ class Decimals(Procedure):
                 "which": "top" if pa < pb else "bottom",
             }))
             if prior_entries is not None and 0 in prior_entries:
-                misaligned = not self.accepts(steps[0], prior_entries[0], steps[0].expected)
+                # a different value: the columns rest on a misread number. (The right value left
+                # unpadded is a wrong align entry, but the columns can still be worked.)
+                misaligned = not same(prior_entries[0], steps[0].expected)
         off = len(steps)
         inner_prior = None
         if prior_entries is not None:
@@ -184,8 +198,8 @@ class Decimals(Procedure):
             written = []
             for s in cols:
                 v = prior_entries.get(s.index)
-                ok_digit = v is not None and is_digits(v.strip()) and len(v.strip()) == 1
-                written.append(v.strip() if ok_digit else None)
+                ok_digit = as_int(v) is not None and len(norm(v)) == 1  # '07' is the digit 7
+                written.append(norm(v) if ok_digit else None)
             if misaligned or any(w is None for w in written):
                 expected = None
             else:
@@ -231,11 +245,15 @@ class Decimals(Procedure):
             cells.append({"r": 0, "c": 0, "text": f"{steps[0].meta['number']} =", "w": max(2, cols - 4), "role": "label"})
             cells.append({"r": 0, "c": max(2, cols - 4), "step": 0, "w": min(4, cols - 2)})
             r0 = 1
-        for row, num in ((r0 + 1, A), (r0 + 2, B)):
+        # each number as the problem gives it (2.5, not 2.50): the grid lines up the points but does not
+        # fill in the missing places, which is what the align step asks for
+        for row, num, places in ((r0 + 1, A, pa), (r0 + 2, B, pb)):
             s = str(num).rjust(m + 1, "0")
             for k, ch in enumerate(reversed(s)):
-                cells.append({"r": row, "c": gc(k), "text": ch})
-            cells.append({"r": row, "c": point_c, "text": "."})
+                if k >= m - places:
+                    cells.append({"r": row, "c": gc(k), "text": ch})
+            if places:
+                cells.append({"r": row, "c": point_c, "text": "."})
         cells.append({"r": r0 + 2, "c": 0, "text": "+" if op == 0 else "−", "role": "op"})
         for s in steps:
             if "inner" not in s.meta:

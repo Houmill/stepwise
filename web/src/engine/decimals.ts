@@ -1,6 +1,6 @@
 // Port of src/stepwise/procedures/decimals.py. Operands: [a, aPlaces, b, bPlaces, op] (op 0 = +, 1 = -).
 import { addition } from "./addition";
-import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, choice, norm, randint, same } from "./base";
+import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, norm, randint, same } from "./base";
 import { subtraction } from "./subtraction";
 
 /** n / 10**places with exactly `places` decimals. */
@@ -70,7 +70,12 @@ export const decimals: Procedure = {
     }
   },
 
+  // `align` asks for the number written out to m places: 2.5 for 2.50 is not yet right, 2.500 is.
   accepts(step, value, expected) {
+    if (step.kind === "align" && value !== null && expected !== null) {
+      const frac = String(value).trim().split(".")[1] ?? "";
+      return same(value, expected) && frac.length >= step.meta.places;
+    }
     return same(value, expected);
   },
 
@@ -102,7 +107,7 @@ export const decimals: Procedure = {
     if (prior !== undefined) {
       const written = cols.map((s) => {
         const v = prior[s.index];
-        return v !== undefined && v !== null && /^[0-9]$/.test(v.trim()) ? v.trim() : null;
+        return asInt(v) !== null && norm(v).length === 1 ? norm(v) : null; // '07' is the digit 7
       });
       if (misaligned || written.some((w) => w === null)) expected = null;
       else {
@@ -136,7 +141,7 @@ export const decimals: Procedure = {
   },
 
   layout(p): Layout {
-    const [, , , , op] = p.operands;
+    const [, pa, , pb, op] = p.operands;
     const [A, B, m] = scaled(p.operands);
     const steps = this.expectedSteps(p);
     const n = Math.max(String(A).length, String(B).length) + 1;
@@ -150,10 +155,11 @@ export const decimals: Procedure = {
       cells.push({ r: 0, c: Math.max(2, cols - 4), step: 0, w: Math.min(4, cols - 2) });
       r0 = 1;
     }
-    for (const [row, num] of [[r0 + 1, A], [r0 + 2, B]] as [number, number][]) {
+    // each number as the problem gives it (2.5, not 2.50): the points line up, the missing places stay empty
+    for (const [row, num, places] of [[r0 + 1, A, pa], [r0 + 2, B, pb]] as [number, number, number][]) {
       const s = String(num).padStart(m + 1, "0");
-      s.split("").reverse().forEach((ch, k) => cells.push({ r: row, c: gc(k), text: ch }));
-      cells.push({ r: row, c: pointC, text: "." });
+      s.split("").reverse().forEach((ch, k) => { if (k >= m - places) cells.push({ r: row, c: gc(k), text: ch }); });
+      if (places) cells.push({ r: row, c: pointC, text: "." });
     }
     cells.push({ r: r0 + 2, c: 0, text: op === 0 ? "+" : "−", role: "op" });
     for (const s of steps) {

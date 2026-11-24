@@ -101,3 +101,30 @@ CASES = [
 @pytest.mark.parametrize("expected,ops,step,value", CASES)
 def test_classifier(expected, ops, step, value):
     assert error_at("decimals", ops, step, value) == expected
+
+
+def test_align_needs_the_number_written_out_to_the_places():
+    """2.5 for 2.50 is the same value but not the step: it must not earn credit for aligning."""
+    from stepwise.procedures import get
+    from stepwise.procedures.base import Context
+    d = get("decimals")
+    p = d.problem((25, 1, 375, 2, 0))  # 2.5 + 3.75
+    steps = d.expected_steps(p)
+    align = steps[0]
+    assert align.kind == "align" and align.expected == "2.50"
+    assert [d.accepts(align, v, align.expected) for v in ("2.50", "02.50", "2.500", "2.5", "0.25")] == \
+        [True, True, True, False, False]
+    assert d.classify(align, "2.5", Context(p, steps, {}, align.expected)) == "E_DEC_ALIGN"
+    # the value is right, so the columns can still be worked; a different value makes them unanswerable
+    assert d.expected_steps(p, {0: "2.5"})[1].expected == steps[1].expected
+    assert d.expected_steps(p, {0: "0.25"})[1].expected is None
+
+
+def test_the_grid_does_not_show_the_aligned_number():
+    from stepwise.procedures import get
+    d = get("decimals")
+    lay = d.layout(d.problem((25, 1, 375, 2, 0)))
+    row = lambda r: "".join(c["text"] for c in sorted((c for c in lay["cells"] if c["r"] == r and "text" in c and c.get("role") is None), key=lambda c: c["c"]))
+    assert row(2) == "2.5" and row(3) == "3.75"
+    lay = d.layout(d.problem((7, 0, 235, 2, 1)))  # 7 - 2.35: a whole number has no point
+    assert "".join(c["text"] for c in lay["cells"] if c["r"] == 2 and "text" in c) == "7"

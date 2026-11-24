@@ -16,10 +16,13 @@ Step kinds and skills
 
 Classifier rule order
     multiply_digit: E_MULT_CARRY (carry dropped) > E_MULT_FACT (a neighbouring fact, carry
-                    added correctly) > E_MULT_CARRY (wrong carry added) > E_UNCLASSIFIED
+                    added correctly) > E_MULT_CARRY (wrong carry added: any carry on the last, whole-number
+                    step; only the carry one off on a single digit) > E_UNCLASSIFIED
     carry:          E_MULT_CARRY > E_UNCLASSIFIED
     shift:          E_SHIFT (anything but 0)
-    add_column:     E_ADD_CARRY (carry ignored, or off by 1 or 2) > E_UNCLASSIFIED
+    add_column:     E_ADD_CARRY (carry ignored; off by 1 or 2 in a column that takes or gives a carry;
+                    one too many in a column without a carry) > E_ADD_BASIC (otherwise off by 1 or 2
+                    in a column without a carry) > E_UNCLASSIFIED
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from ._arith import plausible_products
 from .base import (
     is_digits,
+    joined_digits,
     E_UNCLASSIFIED,
     BugModel,
     Context,
@@ -92,6 +96,7 @@ class Multiplication(Procedure):
         ErrorTypeDef("E_MULT_CARRY", "Carry dropped or wrong", "A carry was not added, or the wrong carry was added or written.", ("mult_carry",)),
         ErrorTypeDef("E_SHIFT", "Partial product not shifted", "The placeholder zero of the second row is missing or wrong.", ("partial_products",)),
         ErrorTypeDef("E_ADD_CARRY", "Carrying error", "A column addition that takes or gives a carry is wrong (including adding the rows of a multiplication).", ("add_carry",)),
+        ErrorTypeDef("E_ADD_BASIC", "Addition slip", "A column addition without carrying is wrong.", ("add_no_carry",)),
         ErrorTypeDef(E_UNCLASSIFIED, "Unclassified", "Wrong, but no rule matches.", ()),
     )
     features = (
@@ -238,8 +243,10 @@ class Multiplication(Procedure):
             for p in plausible_products(m["x"], m["y"]):
                 if shape(p + cin) == v:
                     return "E_MULT_FACT"
-            for c2 in range(0, 9):
-                if c2 != cin and shape(raw + c2) == v:
+            # a wrong carry added: any carry when the whole number is written, but one digit says too
+            # little for that (nine carries reach every digit), so there only the carry one off
+            for c2 in (range(0, 9) if last else (cin - 1, cin + 1)):
+                if c2 >= 0 and c2 != cin and shape(raw + c2) == v:
                     return "E_MULT_CARRY"
             return E_UNCLASSIFIED
         if step.kind == "add_column":
@@ -248,7 +255,10 @@ class Multiplication(Procedure):
             if m["carry_in"] > 0 and v == shape(m["col_sum"]):
                 return "E_ADD_CARRY"
             if exp is not None and abs(v - exp) <= 2:
-                return "E_ADD_CARRY"
+                # no carry comes in or goes out: one too many may be a carry that was not there,
+                # anything else off by 1 or 2 is a plain addition slip
+                carries = m["carry_in"] > 0 or (not m["last"] and m["col_sum"] + m["carry_in"] >= 10)
+                return "E_ADD_CARRY" if carries or v - exp == 1 else "E_ADD_BASIC"
             return E_UNCLASSIFIED
         return E_UNCLASSIFIED
 
@@ -259,7 +269,7 @@ class Multiplication(Procedure):
             cols = sorted((s for s in steps if s.kind == "add_column"), key=lambda s: -s.meta["col"])
         else:
             cols = sorted((s for s in steps if s.kind == "multiply_digit"), key=lambda s: -s.meta["col"])
-        written = "".join((final_values.get(s.index) or "?").strip() for s in cols)
+        written = joined_digits([final_values.get(s.index) for s in cols])
         return is_digits(written) and int(written) == a * b
 
     def layout(self, problem: Problem) -> Dict[str, Any]:

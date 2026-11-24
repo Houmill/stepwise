@@ -32,6 +32,7 @@ from ._arith import (
     smaller_from_larger,
 )
 from .base import (
+    joined_digits,
     E_UNCLASSIFIED,
     BugModel,
     Context,
@@ -324,7 +325,7 @@ class LongDivision(Procedure):
 
     def final_correct(self, problem: Problem, final_values: Dict[int, str]) -> bool:
         steps = self.expected_steps(problem)
-        quotient = "".join(final_values.get(s.index, "?").strip() for s in steps if s.kind == "estimate")
+        quotient = joined_digits([final_values.get(s.index) for s in steps if s.kind == "estimate"])
         rem = [s for s in steps if s.kind == "remainder"][0]
         n, d = problem.operands
         return quotient == str(n // d) and as_int(final_values.get(rem.index)) == n % d

@@ -1,6 +1,7 @@
 // Port of src/stepwise/procedures/division.py (steps, classifier, layout).
 import { classifySubtraction, needsRegroup, plausibleProducts } from "./arith";
 import {
+  joinedDigits,
   E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, fdiv, randint,
 } from "./base";
 
@@ -126,7 +127,7 @@ export const longDivision: Procedure = {
 
   finalCorrect(p, fv) {
     const steps = this.expectedSteps(p);
-    const quotient = steps.filter((s) => s.kind === "estimate").map((s) => (fv[s.index] ?? "?").trim()).join("");
+    const quotient = joinedDigits(steps.filter((s) => s.kind === "estimate").map((s) => fv[s.index]));
     const rem = steps.find((s) => s.kind === "remainder")!;
     const [n, d] = p.operands;
     return quotient === String(fdiv(n, d)) && asInt(fv[rem.index]) === n % d;

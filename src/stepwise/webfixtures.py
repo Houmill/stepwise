@@ -3,6 +3,11 @@
 For each procedure: problems with their absolute steps and layout, and simulated
 attempts (with errors and replacements) with the Python judge's verdict on every
 entry. The TypeScript port must reproduce all of it.
+
+The simulator only writes what its bug models produce, so each procedure also gets probe attempts on a
+few problems: every step answered first with each digit 0-9, then corrected (so the classifier sees every
+digit with right earlier entries), and one attempt of right answers typed loosely ('07' for 7, a decimal
+with its trailing zeros left off).
 """
 
 from __future__ import annotations
@@ -33,6 +38,43 @@ def _truth() -> Truth:
     return Truth("fixture", "dev", 0, "fixture", list(levels), levels, effective(levels), 0.05, 1.0, 1)
 
 
+PROBE_PROBLEMS = 3
+
+
+def _probe_events(proc, problem, aid: str, write) -> list:
+    """An attempt where each step is first answered with ``write(step)`` and, when that is not the
+    expected text, corrected."""
+    at = [0]
+
+    def stamp() -> str:
+        at[0] += 1
+        return f"2026-11-02T09:{at[0] // 60:02d}:{at[0] % 60:02d}.000Z"
+
+    events = [{"type": "attempt_start", "attempt_id": aid, "student": "fixture", "mode": "synthetic", "feedback": "end",
+               "problem": {"procedure": problem.procedure, "operands": list(problem.operands)}, "at": stamp()}]
+    n = 0
+    for s in proc.expected_steps(problem):
+        first = f"{aid}:e{n}"
+        value = write(s)
+        events.append({"type": "entry", "attempt_id": aid, "entry_id": first, "step_index": s.index,
+                       "step_kind": s.kind, "value": value, "replaces": None, "ms_since_prev": 1000, "at": stamp()})
+        n += 1
+        if value != s.expected:
+            events.append({"type": "entry", "attempt_id": aid, "entry_id": f"{aid}:e{n}", "step_index": s.index,
+                           "step_kind": s.kind, "value": s.expected, "replaces": first, "ms_since_prev": 1000,
+                           "at": stamp()})
+            n += 1
+    events.append({"type": "attempt_end", "attempt_id": aid, "at": stamp()})
+    return events
+
+
+def _loose(step) -> str:
+    v = step.expected
+    if "." in v:
+        return v.rstrip("0").rstrip(".")
+    return "0" + v if len(v) == 1 and v.isdigit() else v
+
+
 def build() -> dict:
     reg = default_registry()
     sim = SimStudent(_truth(), reg)
@@ -41,8 +83,13 @@ def build() -> dict:
         items = []
         problems = [proc.generate_problem({}, seed=f"web:{k}") for k in range(PER_PROCEDURE)]
         problems += [proc.problem(ops) for ops in EXTRA.get(pid, []) for _ in range(3)]
-        for k, p in enumerate(problems):
-            events, _, _ = sim.attempt(p, f"fx-{pid}-{k}", START, random.Random(f"web|{pid}|{k}"))
+        attempts = [(p, sim.attempt(p, f"fx-{pid}-{k}", START, random.Random(f"web|{pid}|{k}"))[0])
+                    for k, p in enumerate(problems)]
+        for j, p in enumerate(problems[:PROBE_PROBLEMS]):
+            for d in "0123456789":
+                attempts.append((p, _probe_events(proc, p, f"fx-{pid}-probe{j}-{d}", lambda s, d=d: d)))
+            attempts.append((p, _probe_events(proc, p, f"fx-{pid}-probe{j}-loose", _loose)))
+        for p, events in attempts:
             ja = judge_attempt(group_attempts(events)[0], reg)
             items.append({
                 "operands": list(p.operands),

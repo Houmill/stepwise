@@ -1,6 +1,6 @@
 // Port of src/stepwise/procedures/multiplication.py (steps, classifier, layout).
 import { plausibleProducts } from "./arith";
-import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, digitsOf, fdiv, randint } from "./base";
+import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, digitsOf, fdiv, joinedDigits, randint } from "./base";
 
 const facts = (x: number, y: number) => (Math.max(x, y) >= 6 ? "mult_facts_high" : "mult_facts_low");
 
@@ -122,14 +122,19 @@ export const multiplication: Procedure = {
       const shape = (x: number) => (m.last ? x : x % 10);
       if (m.cin > 0 && v === shape(m.raw)) return "E_MULT_CARRY";
       for (const q of plausibleProducts(m.x, m.y)) if (shape(q + m.cin) === v) return "E_MULT_FACT";
-      for (let c2 = 0; c2 < 9; c2++) if (c2 !== m.cin && shape(m.raw + c2) === v) return "E_MULT_CARRY";
+      // a wrong carry: any carry when the whole number is written, only the carry one off for a single digit
+      const carries = m.last ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [m.cin - 1, m.cin + 1];
+      for (const c2 of carries) if (c2 >= 0 && c2 !== m.cin && shape(m.raw + c2) === v) return "E_MULT_CARRY";
       return E_UNCLASSIFIED;
     }
     if (step.kind === "add_column") {
       const exp = asInt(g.expected);
       const shape = (x: number) => (m.last ? x : x % 10);
       if (m.carry_in > 0 && v === shape(m.col_sum)) return "E_ADD_CARRY";
-      if (exp !== null && Math.abs(v - exp) <= 2) return "E_ADD_CARRY";
+      if (exp !== null && Math.abs(v - exp) <= 2) {
+        const carries = m.carry_in > 0 || (!m.last && m.col_sum + m.carry_in >= 10);
+        return carries || v - exp === 1 ? "E_ADD_CARRY" : "E_ADD_BASIC";
+      }
       return E_UNCLASSIFIED;
     }
     return E_UNCLASSIFIED;
@@ -139,7 +144,7 @@ export const multiplication: Procedure = {
     const [a, b] = p.operands;
     const kind = String(b).length > 1 ? "add_column" : "multiply_digit";
     const cols = this.expectedSteps(p).filter((s) => s.kind === kind).sort((x, y) => y.meta.col - x.meta.col);
-    const written = cols.map((s) => (fv[s.index] || "?").trim()).join("");
+    const written = joinedDigits(cols.map((s) => fv[s.index]));
     return /^[0-9]+$/.test(written) && parseInt(written, 10) === a * b;
   },
 

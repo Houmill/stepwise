@@ -158,3 +158,19 @@ def test_layout_has_one_box_per_step():
     lay = proc.layout(p)
     boxes = sorted(c["step"] for c in lay["cells"] if "step" in c)
     assert boxes == list(range(len(proc.expected_steps(p))))
+
+
+def test_a_digit_typed_with_a_leading_zero_does_not_make_the_answer_wrong():
+    """'07' in a digit box is judged as 7 on the step, so the final answer must read it as 7 too."""
+    from stepwise.procedures import get
+    for pid, ops in (("subtraction", (58, 21)), ("long_division", (756, 4)), ("addition", (52, 17)),
+                     ("multiplication", (23, 3)), ("multiplication", (47, 36))):
+        proc = get(pid)
+        problem = proc.problem(ops)
+        values = {s.index: s.expected for s in proc.expected_steps(problem)}
+        assert proc.final_correct(problem, values)
+        padded = {i: ("0" + v if len(v) == 1 else v) for i, v in values.items()}
+        assert proc.final_correct(problem, padded), pid
+        blank = dict(padded)
+        blank[max(blank)] = ""
+        assert not proc.final_correct(problem, blank), pid

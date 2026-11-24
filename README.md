@@ -230,6 +230,12 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   is the true one 95–98% of the time (`python -m eval.fits`). That is partly by construction: it replays the
   same patterns that made the data. Real children make errors no pattern reproduces; those stay "possible"
   matches by error type. 8 of 23 error types have no published match.
+- **Error labels are a best guess from one written value.** A single digit often fits several explanations,
+  and the first matching rule wins: any wrong digit in a column that regroups is "regrouping missed", even
+  after a correct borrow; a slip of one that equals a neighbouring column's result is called place value
+  (about 1 in 8); a wrong digit in a multiplication column fits some neighbouring fact about 7 times in 10.
+  A step also counts for one skill only (a multiplication step with a carry counts for carrying, whatever
+  went wrong), and trivial steps (0 × the divisor, subtracting 0) count as opportunities.
 - **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
   a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
   a true gap ranked second (test, `mult_facts_high`).

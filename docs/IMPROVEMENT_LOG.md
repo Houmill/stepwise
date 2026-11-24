@@ -285,3 +285,39 @@ diagnosis and agent tables are identical before and after, and rebuilt stores ha
 | README did not say that the agent policies choose among different numbers of procedures, or that the diagnosis tables cover three procedures only | Stated above the agent table and under Limits |
 
 429 tests pass (9 new), 763 web unit tests, 6 browser tests, `scripts/verify_relate_cli.py` ALL OK.
+
+## Classifier pass (2026-11-24, author's request)
+
+A rule-by-rule read of the classifiers in the seven procedure modules, with each doubtful rule measured before
+anything changed. Measures: the bug model that produced each wrong entry against the error type given
+(`dev` and `base-a`, from the truth files' bug logs, read by a script and never loaded into a store); the label
+given to each of the nine wrong digits on a step (300–600 generated problems); the dev diagnosis and agent
+tables; the tracking score. No test split was read.
+
+Two bugs, fixed outside the loop (the simulator never writes these values, so no table moves):
+
+| Problem | Fix |
+|---|---|
+| A digit typed as `07` was judged right on its step, but the final answer was read from the raw text, so a fully correct attempt counted as a wrong final answer (subtraction, addition, multiplication, long division; Python and browser) | The final answer reads each box as the step check does (`base.joined_digits`, `joinedDigits`) |
+| The decimals `align` step accepted the number unchanged (2.5 for 2.50, equal after stripping zeros), and the grid already showed both numbers padded, so `dec_align` was credited for nothing | `align` needs the number written out to the places (`2.500` is fine); unpadded is `E_DEC_ALIGN`, and the columns can still be worked since the value is right; the grid shows each number as given, points lined up |
+
+Loop A, one change per iteration:
+
+| Iter | Change | Bug model → label (dev, base-a) | Arbitrary wrong digit | Dev tables, tracking | Kept |
+|---|---|---|---|---|---|
+| A1 | Multiplication row sum: off by 1 or 2 in a column with no carry in or out is `E_ADD_BASIC`, not `E_ADD_CARRY`; one too many stays `E_ADD_CARRY` (a carry that was not there, which is what the `add_rows_carry` pattern writes) | unchanged | −1, ±2 in such a column: carrying error → addition slip | identical, +0.511 | yes |
+| A2 | Subtraction and addition, columns without regrouping: off by one checked before place value | slips called place value 3 → 0 (dev), 10 → 0 (base-a), but true misalignments called a slip 0 → 5 of 18 (dev), 0 → 13 of 46 (base-a) | ±1 slip called place value 13% → 0% | identical, +0.511 | **no**: more true labels lost than gained; stated under Limits |
+| A3 | Multiplication, single-digit step: "wrong carry added" matches only the carry one off, not any carry 0–8 (on the last, whole-number step any carry still matches) | unchanged | unclassified 1% → 26%; carry error with no carry in 26% → 0%; fact error still 71% | identical, +0.511 (+0.512 measured alone) | yes |
+
+A first form of A3 also cut the fact set to the four neighbouring facts: dev unclassified rose from 8.2% to
+10.4% and 34 of 114 true fact errors lost their label, so it was dropped. The fact set is the one the simulator
+draws from, so its width cannot be judged on synthetic data; that needs children's entries.
+
+Not changed, stated under Limits in the README: "regrouping missed" for any wrong digit in a regrouping
+column; one skill per step; trivial steps counted as opportunities.
+
+The parity fixtures now also hold probe attempts (three problems per procedure, every step answered with each
+digit 0–9 and then corrected, and one attempt typed loosely): 607 problems, 5,203 entries. The browser engine
+agrees with Python on all of them.
+
+437 tests pass (8 new), 1,225 web unit tests, 6 browser tests.

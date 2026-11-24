@@ -1,5 +1,5 @@
 // Port of src/stepwise/procedures/subtraction.py (steps, classifier, layout).
-import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, digitsOf, randint } from "./base";
+import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, choice, digitsOf, joinedDigits, randint } from "./base";
 
 function columns(a: number, b: number) {
   const da = digitsOf(a), db = digitsOf(b);
@@ -104,7 +104,7 @@ export const subtraction: Procedure = {
 
   finalCorrect(p, fv) {
     const cols = this.expectedSteps(p).filter((s) => s.kind !== "regroup").sort((x, y) => y.meta.col - x.meta.col);
-    const written = cols.map((s) => (fv[s.index] || "?").trim()).join("");
+    const written = joinedDigits(cols.map((s) => fv[s.index]));
     return /^[0-9]+$/.test(written) && parseInt(written, 10) === p.operands[0] - p.operands[1];
   },
 

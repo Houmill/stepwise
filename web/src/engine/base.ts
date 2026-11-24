@@ -87,6 +87,11 @@ export function norm(value: string | null | undefined): string {
   return v;
 }
 
+/** Port of base.joined_digits: the number a row of boxes spells ('07' is 7; an empty or non-numeric box is '?'). */
+export function joinedDigits(values: (string | null | undefined)[]): string {
+  return values.map((v) => (asInt(v) !== null ? norm(v) : "?")).join("");
+}
+
 export function same(a: string | null | undefined, b: string | null | undefined): boolean {
   return a !== null && a !== undefined && b !== null && b !== undefined && norm(a) === norm(b);
 }

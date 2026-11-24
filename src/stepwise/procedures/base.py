@@ -262,5 +262,11 @@ def norm(value: Optional[str]) -> str:
     return v
 
 
+def joined_digits(values: Sequence[Optional[str]]) -> str:
+    """The number a row of boxes spells, each box read as the importer reads it ('07' is 7); a box that is
+    empty or holds no number makes the result a non-number ('?')."""
+    return "".join(norm(v) if as_int(v) is not None else "?" for v in values)
+
+
 def same(a: Optional[str], b: Optional[str]) -> bool:
     return a is not None and b is not None and norm(a) == norm(b)

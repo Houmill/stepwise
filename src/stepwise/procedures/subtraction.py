@@ -29,6 +29,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .base import (
     is_digits,
+    joined_digits,
     E_UNCLASSIFIED,
     BugModel,
     Context,
@@ -248,7 +249,7 @@ class Subtraction(Procedure):
     def final_correct(self, problem: Problem, final_values: Dict[int, str]) -> bool:
         steps = self.expected_steps(problem)
         cols = sorted((s for s in steps if s.kind != "regroup"), key=lambda s: -s.meta["col"])
-        written = "".join((final_values.get(s.index) or "?").strip() for s in cols)
+        written = joined_digits([final_values.get(s.index) for s in cols])
         a, b = problem.operands
         return is_digits(written) and int(written) == a - b
 
