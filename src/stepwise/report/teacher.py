@@ -11,7 +11,7 @@ from __future__ import annotations
 import html
 from typing import Any, Dict, List, Optional
 
-from ..diagnosis import Diagnosis, curriculum_notes, data_modes, diagnose, lesson_label, source_sentence
+from ..diagnosis import Diagnosis, curriculum_notes, data_modes, diagnose, judged_at, lesson_label, source_sentence
 from ..graph.store import rows, run_query
 
 STATUS_LABEL = {"mastered": "mastered", "developing": "developing", "struggling": "struggling", "unknown": "not enough evidence"}
@@ -82,9 +82,12 @@ def _sentence(d: Diagnosis) -> str:
         n = c.opportunities or 0
         right = None if c.accuracy is None else round(c.accuracy * n)
         miss = "–" if right is None else n - right
-        detail = f"{miss} of the last {n} first attempts on {c.name.lower()} steps were wrong"
+        # Evidence as it stood when the status was set (it is renewed only on a status change), so no "last N".
+        detail = f"{miss} of {n} first attempts on {c.name.lower()} steps were wrong"
         if common:
             detail += f", most often {common}"
+        if c.as_of:
+            detail += f" (judged {judged_at(c.as_of)})"
         return f"Practise <b>{_e(c.name)}</b>: {detail}."
     if d.not_enough_evidence:
         return "Not enough evidence yet on " + ", ".join(_e(c.skill) for c in d.not_enough_evidence) + "."

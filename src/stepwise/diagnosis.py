@@ -153,6 +153,12 @@ def student_aliases(conn) -> List[str]:
     return [r["alias"] for r in rows(conn, "MATCH (s:Student) RETURN s.alias AS alias ORDER BY alias")]
 
 
+def judged_at(as_of: str) -> str:
+    """'2026-11-24T12:27:20.433Z' -> '2026-11-24 12:27' (date alone when there is no time)."""
+    date, _, time = as_of.partition("T")
+    return f"{date} {time[:5]}" if len(time) >= 5 else date
+
+
 def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
     out: List[str] = [f"Student {d.alias}"]
     out.append(f"  Struggling skills: {', '.join(d.struggling) if d.struggling else 'none'}")
@@ -173,9 +179,11 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
         acc = "n/a" if c.accuracy is None else f"{c.accuracy:.0%}"
         out.append(f"  {label}: {c.skill} ({c.name})")
         out.append(f"    path: {' -> '.join(c.path)}   (REQUIRES, depth {c.depth})")
-        since = f" (judged {c.as_of[:10]})" if c.as_of else ""
-        out.append(f"    first-entry accuracy {acc} on its last {c.opportunities} opportunities{since}; "
-                   f"explains struggling {', '.join(c.explains)}")
+        # The judgement is renewed only when its status changes, so its evidence is the window at that moment,
+        # not necessarily the newest practice: say when it was judged rather than "the last N".
+        when = f", judged {judged_at(c.as_of)} (renewed only when the status changes)" if c.as_of else ""
+        out.append(f"    first-entry accuracy {acc} on {c.opportunities} opportunities{when}")
+        out.append(f"    explains struggling {', '.join(c.explains)}")
         if c.unresolved_below:
             out.append(f"    beneath it, not yet resolved: {', '.join(c.unresolved_below)}")
         for e in c.evidence[:max_evidence]:

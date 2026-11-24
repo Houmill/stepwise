@@ -138,7 +138,15 @@ function renderGrid() {
     input.inputMode = decimal ? "decimal" : "numeric";
     input.autocomplete = "off";
     input.setAttribute("pattern", decimal ? "[0-9.]*" : "[0-9]*");
-    input.maxLength = Math.max(decimal ? 6 : 2, (cell.w ?? 1) + 1);
+    // Long enough for any value a student can reach, including one carried forward from their own earlier
+    // mistake (a remainder of 187); a shorter limit would cut the value silently.
+    input.maxLength = decimal ? 8 : 6;
+    // Digits only (and a point in decimal boxes): a stray letter is a typo, not evidence about a skill.
+    // A decimal comma is written as a point, so "3,10" is judged as the 3.10 the student meant.
+    input.addEventListener("input", () => {
+      const clean = decimal ? input.value.replace(/,/g, ".").replace(/[^0-9.]/g, "") : input.value.replace(/[^0-9]/g, "");
+      if (clean !== input.value) input.value = clean;
+    });
     input.dataset.step = String(st.index);
     input.setAttribute("aria-label", `Step ${st.index + 1}: ${st.kind.replace("_", " ")}`);
     input.addEventListener("keydown", (e) => {
@@ -204,10 +212,19 @@ function finish() {
   if (cur.started) emit({ type: "attempt_end", attempt_id: cur.id, at: now() });
   markBoxes();
   const { judged: j, finalCorrect } = judged();
+  // With a right answer an empty box (a carry done in the head) is not worth flagging.
+  document.querySelectorAll<HTMLElement>("#grid .box").forEach((b) =>
+    b.classList.toggle("empty", !finalCorrect && !b.querySelector("input")?.value.trim()));
   const wrongFirst = j.filter((e) => e.is_first && e.correct_given_prior === false).length;
+  const red = document.querySelectorAll("#grid .box.bad").length;
+  const empty = document.querySelectorAll("#grid .box.empty").length;
+  const why = [
+    red ? "Boxes marked red were wrong given what came before them." : "",
+    empty ? `${empty} ${empty === 1 ? "box was" : "boxes were"} left empty (dashed outline).` : "",
+  ].filter(Boolean).join(" ");
   setResult(finalCorrect
     ? `Right answer. ${wrongFirst ? `${wrongFirst} step(s) were first written differently.` : "Every step right first time."}`
-    : `The answer is not right yet. Boxes marked red were wrong given what came before them.`, finalCorrect ? "ok" : "bad");
+    : `The answer is not right yet.${why ? ` ${why}` : ""}`, finalCorrect ? "ok" : "bad");
   document.querySelectorAll<HTMLInputElement>("#grid input").forEach((i) => (i.readOnly = true));
   ($("finish") as HTMLButtonElement).disabled = true;
   refreshGraph();

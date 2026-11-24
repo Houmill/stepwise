@@ -121,3 +121,39 @@ test("clearing the session mid-problem leaves a file the importer accepts", asyn
   expect(started.size).toBe(1);
   for (const e of entries) expect(started.has(e.attempt_id)).toBe(true);
 });
+
+test("boxes take only what a student means: digits, a decimal comma as a point, no silent cut", async ({ page }) => {
+  await page.goto("/?procedure=subtraction&operands=503,178&feedback=end");
+  await expect(page.locator("body")).toHaveAttribute("data-graph", "ready");
+  await page.click("#new");
+  const box = (i: number) => page.locator(`#grid input[data-step='${i}']`);
+  // a stray letter is a typo, not an entry
+  await box(0).pressSequentially("x4");
+  await expect(box(0)).toHaveValue("4");
+  // a remainder carried forward from an earlier mistake can have three digits; nothing is cut
+  await box(1).pressSequentially("187");
+  await expect(box(1)).toHaveValue("187");
+
+  await page.selectOption("#procedure", "decimals");
+  await page.fill("#operands", "8.59 + 3.1");
+  await page.click("#new");
+  await box(0).pressSequentially("3,10");
+  await expect(box(0)).toHaveValue("3.10");
+  await box(0).press("Enter");
+  await expect(page.locator("#graphview .entry.wrong")).toHaveCount(0);
+});
+
+test("finishing with empty boxes says so instead of pointing at red boxes", async ({ page }) => {
+  await page.goto("/?procedure=long_division&operands=756,4&feedback=end");
+  await expect(page.locator("body")).toHaveAttribute("data-graph", "ready");
+  await page.click("#new");
+  const box = (i: number) => page.locator(`#grid input[data-step='${i}']`);
+  for (const i of [0, 1]) {
+    await box(i).fill(ANSWERS[i]);
+    await box(i).press("Enter");
+  }
+  await page.click("#finish");
+  await expect(page.locator("#grid .box.bad")).toHaveCount(0);
+  await expect(page.locator("#grid .box.empty")).toHaveCount(10);
+  await expect(page.locator("#result")).toHaveText("The answer is not right yet. 10 boxes were left empty (dashed outline).");
+});
