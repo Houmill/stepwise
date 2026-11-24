@@ -84,10 +84,10 @@ def next_problem(conn, alias: str, recorded: bool, live: bool):
         d = agent.decide(view)
         rec.parent.mkdir(parents=True, exist_ok=True)
         rec.write_text(json.dumps({"label": agent.label, "procedure": d.procedure, "constraints": d.constraints,
-                                   "target_skill": d.target_skill, "rationale": d.rationale}, indent=1) + "\n")
+                                   "target_skill": d.target_skill, "rationale": d.rationale}, indent=1) + "\n", encoding="utf-8")
         label = agent.label
     elif rec.exists():
-        r = json.loads(rec.read_text())
+        r = json.loads(rec.read_text(encoding="utf-8"))
         d = Decision(r["procedure"], r["constraints"], r["target_skill"], r["rationale"], "recorded")
         label = f"{r['label']}, RECORDED decision"
     else:
@@ -164,7 +164,7 @@ def cmd_teacher_report(a) -> int:
     from .report.teacher import build_report
     with open_store(a.store, read_only=True) as conn:
         html = build_report(conn, a.title)
-    Path(a.output).write_text(html)
+    Path(a.output).write_text(html, encoding="utf-8")
     print(f"wrote {a.output}")
     return 0
 

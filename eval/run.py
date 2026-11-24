@@ -125,7 +125,7 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
     sections: Dict[str, str] = {}
     if path.exists():
         cur = None
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             if line.startswith("<!-- section:"):
                 cur = line.split(":", 1)[1].strip(" ->")
                 sections[cur] = ""
@@ -158,7 +158,7 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
         text.append(f"<!-- section: {k} -->")
         text.append(sections[k].rstrip("\n"))
         text.append("")
-    path.write_text("\n".join(text))
+    path.write_text("\n".join(text), encoding="utf-8")
 
 
 def main(argv=None) -> int:

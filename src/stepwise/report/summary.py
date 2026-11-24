@@ -104,8 +104,8 @@ def import_summary(conn, summary: Dict[str, Any]) -> None:
 
 
 def write_summary(summary: Dict[str, Any], path: Path) -> None:
-    Path(path).write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+    Path(path).write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def read_summary(path: Path) -> Dict[str, Any]:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))

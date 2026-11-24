@@ -69,7 +69,7 @@ class JudgedAttempt:
 
 def read_events(path: Path) -> List[dict]:
     out = []
-    for n, line in enumerate(Path(path).read_text().splitlines(), 1):
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
         if not line:
             continue

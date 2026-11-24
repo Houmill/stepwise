@@ -1,6 +1,6 @@
 // Scripted browser test: one long division with one replaced entry, then download the session.
 import { expect, test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -94,3 +94,30 @@ for (const s of SUBJECTS) {
     await page.screenshot({ path: resolve(dirname(OUT), `practice-${s.procedure}.png`) });
   });
 }
+
+test("clearing the session mid-problem leaves a file the importer accepts", async ({ page }) => {
+  await page.goto("/?procedure=long_division&operands=756,4&feedback=end");
+  await expect(page.locator("body")).toHaveAttribute("data-graph", "ready");
+  await page.click("#new");
+  const box = (i: number) => page.locator(`#grid input[data-step='${i}']`);
+  for (const i of [0, 1]) {
+    await box(i).fill(ANSWERS[i]);
+    await box(i).press("Enter");
+  }
+  page.once("dialog", (d) => d.accept());
+  await page.click("#clear");
+  await expect(page.locator("#result")).toHaveText(/cleared/);
+  // the student carries on: every entry from now on must belong to an attempt the file starts
+  for (const i of [0, 1, 2]) {
+    await box(i).fill(ANSWERS[i]);
+    await box(i).press("Enter");
+  }
+  await page.click("#finish");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#download")]);
+  const events = readFileSync(await download.path(), "utf-8").trim().split("\n").map((l) => JSON.parse(l));
+  const started = new Set(events.filter((e) => e.type === "attempt_start").map((e) => e.attempt_id));
+  const entries = events.filter((e) => e.type === "entry");
+  expect(entries).toHaveLength(3);
+  expect(started.size).toBe(1);
+  for (const e of entries) expect(started.has(e.attempt_id)).toBe(true);
+});

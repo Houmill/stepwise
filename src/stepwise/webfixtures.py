@@ -63,7 +63,7 @@ def export(out_dir: Path) -> str:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "engine_fixtures.json"
     data = build()
-    path.write_text(json.dumps(data, sort_keys=True) + "\n")
+    path.write_text(json.dumps(data, sort_keys=True) + "\n", encoding="utf-8")
     n = sum(len(v) for v in data["procedures"].values())
     e = sum(len(i["entries"]) for v in data["procedures"].values() for i in v)
     wrong = sum(1 for v in data["procedures"].values() for i in v for x in i["entries"] if x["error_type"])

@@ -78,7 +78,7 @@ Needs Python 3.10+ (tested on 3.11; check `python3 --version`). No API key, no s
 ```
 git clone https://github.com/Houmill/stepwise && cd stepwise
 python3 -m venv .venv && source .venv/bin/activate
-pip install -U pip && pip install -e .
+python -m pip install -U pip && pip install -e .
 cp stores/student_single_gap.rl work.rl
 python -m stepwise diagnose --store work.rl
 ```
@@ -86,7 +86,8 @@ python -m stepwise diagnose --store work.rl
 macOS ships Python 3.9 as `python3`, which is too old: install 3.11 (python.org or `brew install python@3.11`)
 and use `python3.11` on line 2, or skip lines 2–3 with [uv](https://docs.astral.sh/uv/):
 `uv run python -m stepwise diagnose --store work.rl` (uv fetches a suitable Python). On Windows use
-`py -3.11 -m venv .venv`, `.venv\Scripts\activate` and `copy` instead of `cp`. The last command prints the screenshot above:
+`py -3.11 -m venv .venv`, `.venv\Scripts\activate` and `copy` instead of `cp`; in Windows PowerShell 5.1, which
+has no `&&`, run the two commands of each line one after the other. The last command prints the screenshot above:
 the struggling skills, the root-cause path, the evidence entries, and the next problem.
 
 More to try (each on a **copy**, because a store opened by one process is locked for all others):

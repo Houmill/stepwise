@@ -61,7 +61,7 @@ def extract(split: str) -> List[Dict[str, Any]]:
         h.update(f.name.encode() + f.read_bytes())
     path = CACHE / f"{split}-{h.hexdigest()[:12]}.json"  # a regenerated split gets a new cache file
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     reg = registry_for(SPLITS[split][0])
     out = []
     for truth in load_truths(split):
@@ -78,7 +78,7 @@ def extract(split: str) -> List[Dict[str, Any]]:
                     "opps": {s: [[o.at, o.ok, list(o.errors), o.attempt] for o in v]
                              for s, v in opps.items() if s not in WHOLE}})
     CACHE.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(out))
+    path.write_text(json.dumps(out), encoding="utf-8")
     return out
 
 

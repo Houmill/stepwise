@@ -55,7 +55,7 @@ def build_slice(raw_dir: Path, out_dir: Path = CURRICULUM_DIR) -> Dict[str, int]
     """Filter the full export to the slice; write slice.jsonl and ATTRIBUTION.md."""
     raw_dir = Path(raw_dir)
     cc: Dict[str, dict] = {}
-    with open(raw_dir / "nodes.jsonl") as fh:
+    with open(raw_dir / "nodes.jsonl", encoding="utf-8") as fh:
         for line in fh:
             if '"StandardsFrameworkItem"' not in line or '"Multi-State"' not in line:
                 continue
@@ -71,7 +71,7 @@ def build_slice(raw_dir: Path, out_dir: Path = CURRICULUM_DIR) -> Dict[str, int]
     supports: List[Tuple[str, str]] = []          # (learning component, core standard)
     lessons: List[Tuple[str, str]] = []           # (lesson, core standard), addressing only
     unit_of: Dict[str, str] = {}                  # lesson -> lesson grouping (unit)
-    with open(raw_dir / "relationships.jsonl") as fh:
+    with open(raw_dir / "relationships.jsonl", encoding="utf-8") as fh:
         for line in fh:
             if '"buildsTowards"' in line:
                 d = json.loads(line)
@@ -102,7 +102,7 @@ def build_slice(raw_dir: Path, out_dir: Path = CURRICULUM_DIR) -> Dict[str, int]
     code_of = {i: cc[i]["properties"]["statementCode"] for i in core_ids}
     out_dir.mkdir(parents=True, exist_ok=True)
     attributions = set()
-    with open(out_dir / "slice.jsonl", "w") as out:
+    with open(out_dir / "slice.jsonl", "w", encoding="utf-8") as out:
         for ident in sorted(keep, key=lambda i: cc[i]["properties"]["statementCode"]):
             p = cc[ident]["properties"]
             attributions.add(p.get("attributionStatement", ""))
@@ -150,7 +150,7 @@ def build_slice(raw_dir: Path, out_dir: Path = CURRICULUM_DIR) -> Dict[str, int]
     for a in sorted(x for x in attributions if x):
         lines.append(f"> {a}")
         lines.append("")
-    (out_dir / "ATTRIBUTION.md").write_text("\n".join(lines))
+    (out_dir / "ATTRIBUTION.md").write_text("\n".join(lines), encoding="utf-8")
     return {"standards": len(keep), "core": len(core_ids), "builds_towards": len(kept_edges), **n_extra}
 
 
@@ -159,7 +159,7 @@ def _extra_nodes(raw_dir: Path, lc_ids: set, lesson_ids: set) -> Dict[str, Dict[
     want_prefix = misconception_prefixes()
     found: Dict[str, Dict[str, dict]] = {"lc": {}, "lesson": {}, "misconception": {}}
     hits: Dict[str, List[str]] = {p: [] for p in want_prefix}
-    with open(raw_dir / "nodes.jsonl") as fh:
+    with open(raw_dir / "nodes.jsonl", encoding="utf-8") as fh:
         for line in fh:
             head = line[:300]
             if '"Misconception"' in head:
@@ -229,7 +229,7 @@ def load_slice(path: Path = SLICE_PATH) -> Tuple[List[dict], List[dict]]:
     if not Path(path).exists():
         return [], []
     standards, builds = [], []
-    for line in Path(path).read_text().splitlines():
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
         rec = json.loads(line)
         if rec["type"] == "standard":
             standards.append({
@@ -245,7 +245,7 @@ def load_extras(path: Path = SLICE_PATH) -> Dict[str, List[dict]]:
     """Learning components, lessons and misconceptions from the slice, by record type."""
     out: Dict[str, List[dict]] = {"learningComponent": [], "lesson": [], "misconception": []}
     if Path(path).exists():
-        for line in Path(path).read_text().splitlines():
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
             rec = json.loads(line)
             if rec["type"] in out:
                 out[rec["type"]].append(rec)

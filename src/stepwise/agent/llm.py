@@ -84,7 +84,7 @@ class LLMAgent:
         self.model = model or os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL
         self.label = f"LLM {kind} agent ({self.model}, live)"
         self.max_turns = max_turns
-        self.system = (PROMPTS / "system.md").read_text()
+        self.system = (PROMPTS / "system.md").read_text(encoding="utf-8")
 
     def _run_tool(self, view, name: str, args: Dict[str, Any]) -> Any:
         if name == "get_catalog":
@@ -154,13 +154,13 @@ class Recorder:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.label = label
-        self.path.write_text("")
+        self.path.write_text("", encoding="utf-8")
 
     def write(self, step: int, attempt: int, obs_digest: str, d: Decision, feedback: Optional[str]) -> None:
         rec = {"step": step, "attempt": attempt, "observation": obs_digest, "feedback": feedback,
                "label": self.label, "agent": d.agent, "procedure": d.procedure, "constraints": d.constraints,
                "target_skill": d.target_skill, "rationale": d.rationale, "meta": d.meta}
-        with open(self.path, "a") as fh:
+        with open(self.path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
 
 
@@ -169,7 +169,7 @@ class RecordedAgent:
 
     def __init__(self, path: Path, view_kind: str, name: str):
         self.path = Path(path)
-        self.records = [json.loads(l) for l in self.path.read_text().splitlines() if l.strip()]
+        self.records = [json.loads(l) for l in self.path.read_text(encoding="utf-8").splitlines() if l.strip()]
         self.i = 0
         self.view_kind = view_kind
         self.name = name

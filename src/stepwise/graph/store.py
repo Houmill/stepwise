@@ -70,7 +70,7 @@ def rows(conn: "relate.Connection", query: str, params: Optional[Dict[str, Any]]
 
 def load_query(name: str) -> str:
     """A named query from queries/<name>.cypher (comment header stripped)."""
-    text = (QUERIES_DIR / f"{name}.cypher").read_text()
+    text = (QUERIES_DIR / f"{name}.cypher").read_text(encoding="utf-8")
     body = [ln for ln in text.splitlines() if not ln.strip().startswith("//")]
     return "\n".join(body).strip()
 

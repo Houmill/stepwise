@@ -308,7 +308,11 @@ $("clear").addEventListener("click", () => {
   if (confirm("Delete the stored session from this browser?")) {
     events = [];
     save();
-    setResult("Stored session cleared.", "");
+    // The problem on screen began in the deleted events; its later entries would have no attempt_start
+    // and the importer would refuse the whole file. Start a fresh problem instead.
+    cur = null;
+    startProblem();
+    setResult("Stored session cleared. A new problem was started.", "");
   }
 });
 const params = new URLSearchParams(location.search);

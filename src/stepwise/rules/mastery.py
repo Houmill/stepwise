@@ -41,7 +41,7 @@ UNCLASSIFIED = "E_UNCLASSIFIED"
 
 
 def load_config(path: Path = CONFIG_PATH) -> Dict[str, Any]:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def parse_time(s: str) -> datetime:
