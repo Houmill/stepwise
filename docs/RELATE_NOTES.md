@@ -56,7 +56,8 @@ by anything in this repository.
 
 `relate-db` 1.2.0 ships wheels for all three. CI (`.github/workflows/ci.yml`) opens the committed `stores/*.rl`
 (built on macOS) read-only on Linux, macOS and Windows in `tests/test_synth.py`,
-`tests/test_report.py`, `tests/test_agent.py`; a green run on all three is the evidence.
+`tests/test_report.py`, `tests/test_agent.py`. **Confirmed**: CI run 45361530999 (2026-11-24) passed on
+ubuntu-latest, macos-latest and windows-latest, including the quick start `diagnose` on the committed store.
 
 ## Surprises and working patterns
 
