@@ -16,12 +16,14 @@ Event format (one JSON object per line):
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 from ..procedures import Procedure, default_registry, get
 from ..procedures.base import Context, as_int, norm, same
+from ..procedures.fits import fitting_bugs
 from ..rules.mastery import load_config, recompute_mastery
 from .schema import load_vocabulary
 from .store import transaction
@@ -45,6 +47,7 @@ class JudgedEntry:
     expected_given_prior: Optional[str]
     error_type: Optional[str]
     idle_flag: bool
+    fits: List[str] = field(default_factory=list)  # bug models that reproduce the value exactly
 
 
 @dataclass
@@ -127,8 +130,10 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         correct_abs = proc.accepts(step, value, step.expected)
         correct_gp: Optional[bool] = None if gp is None else proc.accepts(gp_steps[step.index], value, gp)
         err = None
+        fits: List[str] = []
         if correct_gp is False:
             err = proc.classify(step, value, Context(problem, steps_abs, prior, gp))
+            fits = fitting_bugs(proc, problem, gp_steps[i], value, gp, prior)
         is_first = i not in seen_steps
         if is_first:
             first_gp[i] = gp
@@ -147,6 +152,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             expected_given_prior=gp,
             error_type=err,
             idle_flag=ms is not None and int(ms) > idle_cap_ms,
+            fits=fits,
         ))
         latest[i] = value
     end = raw.get("end") or {}
@@ -169,6 +175,24 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         } for s in steps_abs],
         entries=judged,
     )
+
+
+@lru_cache(maxsize=None)
+def _misconception_index() -> Dict[tuple, List[str]]:
+    from ..curriculum.learning_commons import load_extras
+    from ..curriculum.misconceptions import MATCHES
+    ident = {m["prefix"]: m["identifier"] for m in load_extras()["misconception"]}
+    out: Dict[tuple, List[str]] = {}
+    for _et, procs, bug, prefix, _ in MATCHES:
+        for p in procs:
+            if prefix in ident and ident[prefix] not in out.setdefault((p, bug), []):
+                out[(p, bug)].append(ident[prefix])
+    return out
+
+
+def misconceptions_for(procedure: str, bug: str) -> List[str]:
+    """Published misconceptions matched to this bug model of this procedure."""
+    return _misconception_index().get((procedure, bug), [])
 
 
 def write_attempt(conn, ja: JudgedAttempt) -> None:
@@ -197,14 +221,14 @@ def write_attempt(conn, ja: JudgedAttempt) -> None:
     erows = [{
         "sid": f"{ja.id}:s{e.step_index}", "id": e.id, "value": e.value, "at": e.at,
         "ms": e.ms_since_prev, "abs": e.correct_abs, "gp": e.correct_given_prior,
-        "egp": e.expected_given_prior, "first": e.is_first, "idle": e.idle_flag,
+        "egp": e.expected_given_prior, "first": e.is_first, "idle": e.idle_flag, "fits": e.fits,
     } for e in ja.entries]
     if erows:
         conn.execute(
             "UNWIND $rows AS r MATCH (s:Step {id: r.sid}) "
             "MERGE (e:Entry {id: r.id}) SET e.value = r.value, e.at = r.at, e.ms_since_prev = r.ms, "
             "e.correct_abs = r.abs, e.correct_given_prior = r.gp, e.expected_given_prior = r.egp, "
-            "e.is_first = r.first, e.idle_flag = r.idle "
+            "e.is_first = r.first, e.idle_flag = r.idle, e.fits = r.fits "
             "MERGE (s)-[:HAS_ENTRY]->(e)",
             {"rows": erows},
         )
@@ -219,6 +243,14 @@ def write_attempt(conn, ja: JudgedAttempt) -> None:
         conn.execute(
             "UNWIND $rows AS r MATCH (e:Entry {id: r.id}), (t:ErrorType {id: r.et}) MERGE (e)-[:SHOWS]->(t)",
             {"rows": errs},
+        )
+    fit_rows = [{"id": e.id, "m": m, "bug": b} for e in ja.entries for b in e.fits
+                for m in misconceptions_for(ja.procedure, b)]
+    if fit_rows:
+        conn.execute(
+            "UNWIND $rows AS r MATCH (e:Entry {id: r.id}), (m:Misconception {id: r.m}) "
+            "MERGE (e)-[:FITS {bug_model: r.bug}]->(m)",
+            {"rows": fit_rows},
         )
 
 

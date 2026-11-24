@@ -51,7 +51,8 @@ def export_summary(conn, alias: str, source: str = "") -> Dict[str, Any]:
         RETURN e.id AS id, e.value AS value, e.at AS at, e.expected_given_prior AS expected_given_prior,
                e.correct_given_prior AS correct_given_prior, e.is_first AS is_first,
                s.kind AS step_kind, k.id AS step_skill, p.procedure AS procedure, a.id AS attempt,
-               t.id AS error_type
+               t.id AS error_type, coalesce(e.fits, []) AS fits,
+               [(e)-[f:FITS]->(mc:Misconception) | {misconception: mc.id, bug_model: f.bug_model}] AS fits_misconceptions
         ORDER BY at, id
     """, {"alias": alias})
     rv = mastery[0]["rules_version"] if mastery else None
@@ -71,10 +72,18 @@ def import_summary(conn, summary: Dict[str, Any]) -> None:
             "UNWIND $rows AS r MERGE (e:Entry {id: r.id}) SET e.value = r.value, e.at = r.at, "
             "e.expected_given_prior = r.expected_given_prior, e.correct_given_prior = r.correct_given_prior, "
             "e.is_first = r.is_first, e.step_kind = r.step_kind, e.step_skill = r.step_skill, "
-            "e.procedure = r.procedure, e.attempt = r.attempt "
+            "e.procedure = r.procedure, e.attempt = r.attempt, e.fits = coalesce(r.fits, []) "
             "WITH e, r WHERE r.error_type IS NOT NULL MATCH (t:ErrorType {id: r.error_type}) MERGE (e)-[:SHOWS]->(t)",
             {"rows": summary["entries"]},
         )
+        fits = [{"id": e["id"], "m": f["misconception"], "bug": f["bug_model"]}
+                for e in summary["entries"] for f in (e.get("fits_misconceptions") or [])]
+        if fits:  # optional in stepwise.summary/v1: older summaries have no fits
+            conn.execute(
+                "UNWIND $rows AS r MATCH (e:Entry {id: r.id}), (m:Misconception {id: r.m}) "
+                "MERGE (e)-[:FITS {bug_model: r.bug}]->(m)",
+                {"rows": fits},
+            )
         conn.execute(
             "MATCH (st:Student {alias: $alias}) UNWIND $rows AS r MATCH (k:Skill {id: r.skill}) "
             "MERGE (m:Mastery {id: r.id}) SET m.status = r.status, m.as_of = r.as_of, "

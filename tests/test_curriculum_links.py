@@ -95,8 +95,10 @@ def test_store_links_errors_to_misconceptions_and_explains_the_example(store_cop
         assert n == len({(m[0], m[3]) for m in MATCHES})
         alias = list(c.execute("MATCH (s:Student) RETURN s.alias AS a"))[0]["a"]
         rows = run_query(c, "known_misconceptions", {"alias": alias, "skill": "sub_regroup"})
-        assert rows and {r["error_type"] for r in rows} <= {"E_SUB_REGROUP", "E_REGROUP_ZERO"}
-        assert all(r["strength"] in ("same", "close") and r["source"] == "Eedi Ltd." for r in rows)
+        assert rows and all(r["source"] == "Eedi Ltd." for r in rows)
+        assert all(m.split()[0] in ("E_SUB_REGROUP", "E_REGROUP_ZERO") for r in rows for m in r["matches"])
+        assert rows[0]["fitting_entries"] >= 1 and len(rows[0]["fitting"]) == rows[0]["fitting_entries"]
+        assert [r["fitting_entries"] for r in rows] == sorted((r["fitting_entries"] for r in rows), reverse=True)
 
 
 def test_new_queries_are_read_only():

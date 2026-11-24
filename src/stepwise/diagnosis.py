@@ -160,12 +160,11 @@ def lesson_label(r: Dict[str, Any]) -> str:
 
 def format_notes(notes: Dict[str, List[Dict[str, Any]]], skill: str, max_items: int = 3) -> str:
     out: List[str] = []
-    seen = set()
-    for m in notes["misconceptions"]:
-        if m["misconception"] in seen or len(seen) == max_items:
-            continue
-        seen.add(m["misconception"])
-        out.append(f"    possible misconception behind {m['error_type']} (Eedi, {m['strength']} match): \"{m['misconception']}\"")
+    for m in notes["misconceptions"][:max_items]:
+        how = (f"reproduces {m['fitting_entries']} of {m['wrong_entries']} wrong entries exactly"
+               if m["fitting_entries"] else
+               f"possible: matches the error type of {m['matched_entries']} of {m['wrong_entries']} wrong entries")
+        out.append(f"    misconception (Eedi), {how}: \"{m['misconception']}\"")
     for r in notes["lessons"][:max_items]:
         out.append(f"    taught in Illustrative Mathematics 360, {lesson_label(r)} ({r['standard']})")
     if not out:

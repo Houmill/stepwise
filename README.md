@@ -34,8 +34,10 @@ subtraction problems that need regrouping, and a deterministic validator checks 
 Diagnoses link to published curriculum data, all from the same Learning Commons export. Each error type
 `MATCHES` the published misconceptions that describe it: 29 from the Eedi Misconceptions Graph, matched by hand
 and tested against the simulator (`queries/known_misconceptions.cypher`). Each standard is linked to the
-Illustrative Mathematics 360 lessons that teach it (`queries/lessons_for.cypher`). For the student above:
-*"Believes you subtract each smaller digit from the larger digit"*, taught in Grade 4, Unit 4, Lesson 18.
+Illustrative Mathematics 360 lessons that teach it (`queries/lessons_for.cypher`). The importer also replays
+every known error pattern on each wrong entry; when one reproduces the written value exactly, the entry gets
+`(Entry)-[:FITS]->(Misconception)`. For the student above, *"borrowing only affects the digit being subtracted
+from"* reproduces 2 of 6 wrong entries exactly; the lesson is Grade 4, Unit 4, Lesson 18.
 
 ## How it uses Relate
 
@@ -136,9 +138,9 @@ every named query on every committed store. The CLI sends anonymous usage metric
 
 | Path | What | Mode in the README examples |
 |---|---|---|
-| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,304 nodes, 2,392 relationships | copied to `work.rl`, opened read-only by `diagnose` |
-| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 498 nodes, 691 relationships | copied, read-only |
-| `stores/class.rl` | teacher store for the 30 dev students: 7,001 nodes, 13,999 relationships | copied, read-only |
+| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,304 nodes, 2,423 relationships | copied to `work.rl`, opened read-only by `diagnose` |
+| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 498 nodes, 693 relationships | copied, read-only |
+| `stores/class.rl` | teacher store for the 30 dev students: 7,001 nodes, 14,310 relationships | copied, read-only |
 | `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
 | `data/synth/{dev,test,test2}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
 | `data/synth/*-{a,b}/` (not committed) | simulator variants for the tracking trials: `make variants` | `eval/tracking.py` only |
@@ -208,8 +210,11 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   not offer (`src/stepwise/curriculum/coverage.py`, on `LearningComponent.stepwise_coverage`). Illustrative
   Mathematics teaches grade 4–5 division with partial quotients; Stepwise checks the standard long-division
   layout, which that curriculum reaches in grade 6.
-- **Misconceptions are possibilities.** The classifier names an error type, not which misconception produced it,
-  so a report lists every published misconception matched to that type. 8 of 23 error types have no match.
+- **Misconception fits are checked against our own patterns.** On simulated students the per-entry check
+  finds the true pattern for 100% of wrong entries (one pattern fits 85–90% of them), and a named misconception
+  is the true one 95–98% of the time (`python -m eval.fits`). That is partly by construction: it replays the
+  same patterns that made the data. Real children make errors no pattern reproduces; those stay "possible"
+  matches by error type. 8 of 23 error types have no published match.
 - **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
   a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
   a true gap ranked second (test, `mult_facts_high`).

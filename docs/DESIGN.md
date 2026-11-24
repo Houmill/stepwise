@@ -33,8 +33,13 @@ sub-skills carry an authored `lesson_hint` to pick on-topic ones), and
 made per bug model in `curriculum/misconceptions.py`: `same` when the published wording describes exactly what
 the bug model writes, `close` when it is a broader statement; bug models with no match are listed with the
 reason. `tests/test_curriculum_links.py` checks that every matched bug model is classified as the error type it
-is matched under. None of this changes a judgement: it is read by `known_misconceptions` and `lessons_for`
-for the diagnosis output and the teacher report.
+is matched under. Per wrong entry, the importer replays every bug model of the procedure for that step with the same step,
+expected value and prior entries the simulator uses (`procedures/fits.py`; choices and weighted coins are
+enumerated, so the result does not depend on a seed). Matching bug models are stored on `Entry.fits`, and
+`(Entry)-[:FITS {bug_model}]->(Misconception)` is written for those matched to a misconception; teacher
+summaries carry both. `known_misconceptions` ranks misconceptions by how many of a judgement's wrong entries
+they reproduce exactly, then by error-type match. None of this changes a judgement: it is read by
+`known_misconceptions` and `lessons_for` for the diagnosis output and the teacher report.
 
 Teacher store (one per class): Students, skills, all Mastery versions and only the Entries they are `BASED_ON`.
 

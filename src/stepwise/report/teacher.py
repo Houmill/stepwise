@@ -156,12 +156,13 @@ def render(data: Dict[str, Any], title: str = "Class report") -> str:
               f"(explains struggling {_e(', '.join(c.explains))}).</p>")
             n = s.get("notes", {}).get(c.skill)
             if n:
-                seen_m: List[str] = []
-                for m in n["misconceptions"]:
-                    if m["misconception"] not in seen_m and len(seen_m) < 3:
-                        seen_m.append(m["misconception"])
-                        w(f"<p class='note'>Possible misconception behind <code>{_e(m['error_type'])}</code> "
-                          f"({_e(m['strength'])} match, Eedi): “{_e(m['misconception'])}”</p>")
+                for m in n["misconceptions"][:3]:
+                    if m["fitting_entries"]:
+                        links = " ".join(f"<a href='#{_ev_id(x)}'>{_e(x)}</a>" for x in m["fitting"][:4])
+                        how = f"reproduces {m['fitting_entries']} of {m['wrong_entries']} wrong entries exactly ({links})"
+                    else:
+                        how = f"possible: matches the error type of {m['matched_entries']} of {m['wrong_entries']} wrong entries"
+                    w(f"<p class='note'>Misconception (Eedi), {how}: “{_e(m['misconception'])}”</p>")
                 if n["lessons"]:
                     w("<p class='note'>Taught in Illustrative Mathematics 360: " + "; ".join(
                         _e(lesson_label(r)) for r in n["lessons"][:3]) + "</p>")

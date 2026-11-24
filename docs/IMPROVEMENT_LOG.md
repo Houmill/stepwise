@@ -188,3 +188,34 @@ translate into accuracy thresholds for the window rules.
 in grade 6 (6.NS.B.2), while our long-division sub-skills sit under 4.NBT.B.6. Judgements are unchanged: the
 links are read-only context for the diagnosis output and the teacher report. Dev diagnosis and agent results
 are unaffected (no rule or simulator change); stores rebuilt; CLI/MCP parity holds for the two new queries.
+
+## Per-entry misconception check (2026-11-24, author's request)
+
+**Question.** The classifier names an error type, which can match several misconceptions. Can each wrong entry
+say which known pattern produced it?
+
+**Method.** For each wrong-given-prior entry the importer replays every bug model of the procedure on that step
+(same step, expected value and prior entries as the simulator) and records those that reproduce the written
+value exactly. Bug models that choose between options are enumerated: a stand-in random generator walks every
+`choice`, small `randint` and both sides of each weighted coin. `random` never fits. Fits matched to a
+misconception become `(Entry)-[:FITS]->(Misconception)`, also in teacher summaries.
+
+**First run.** `adjacent_fact` (1,002 entries) was never recognised: it decides with `rng.random() < 0.7`,
+which the enumerator first refused. Treating `random()` as a two-sided coin fixed it.
+
+**Result** (`python -m eval.fits`, truth bug log as reference; nothing was tuned on these numbers):
+
+| split | wrong entries | recall | unique | mean fits | false fit (random) | misconception precision | misconception recall |
+|---|---|---|---|---|---|---|---|
+| dev | 1396 | 100% | 89% | 1.11 | 0% of 142 | 95% of 414 | 100% |
+| base-a | 1805 | 100% | 87% | 1.13 | 0% of 288 | 97% of 831 | 100% |
+| learning-a | 1911 | 100% | 88% | 1.13 | 2% of 319 | 97% of 859 | 100% |
+| offgraph-a | 1721 | 100% | 89% | 1.11 | 1% of 264 | 98% of 771 | 100% |
+| noisy-a | 1786 | 100% | 90% | 1.11 | 1% of 1019 | 97% of 770 | 100% |
+| irregular-a | 727 | 100% | 85% | 1.15 | 2% of 122 | 96% of 335 | 100% |
+
+Recall is 100% partly by construction (the check replays the patterns that made the data); the informative
+numbers are ambiguity (one pattern fits 85–90% of entries, 1.11–1.15 on average) and misconception precision
+(2–5% of named misconceptions come from a slip or fact error that happens to look the same). On real children,
+values no pattern reproduces fall back to the error-type match. Judgements are unchanged; 411 tests pass
+(6 new); stores rebuilt; CLI/MCP parity holds.
