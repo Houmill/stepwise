@@ -22,7 +22,7 @@ graph = `root_cause` on the Relate store (prerequisite paths + evidence). A = lo
 
 Failures of the graph diagnosis:
 
-- `dev-06` (careless): truth gaps none; graph named ['add_carry', 'sub_no_regroup']; not enough evidence on nothing
+- `dev-06` (careless): truth gaps none; graph named ['add_carry', 'sub_no_regroup']; not enough evidence on ['add_no_carry']
 - `dev-17` (careless): truth gaps none; graph named ['place_value']; not enough evidence on ['zero_in_quotient']
 - `dev-24` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
 - `dev-26` (thin): truth gaps ['sub_regroup']; graph named ['sub_regroup']; not enough evidence on nothing
@@ -30,14 +30,14 @@ Failures of the graph diagnosis:
 <!-- section: agents-dev -->
 ## Agents, split `dev` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split dev --agents` (16.5s).
+Command: `python -m eval.run --split dev --agents` (18.5s).
 Median counts a run that never stabilises as budget + 1.
 
 | policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | validator rejections | share of problems not long division |
 |---|---|---|---|---|---|---|---|
-| graph-rules | rule-based graph policy (deterministic, no LLM) | 18/18 | 3.5 | 4.7 | 18/18 | 0 | 31% |
+| graph-rules | rule-based graph policy (deterministic, no LLM) | 18/18 | 7.0 | 8 | 18/18 | 0 | 38% |
 | baseline-rules | rule-based final-answers policy (deterministic, no LLM) | 17/18 | 5.0 | 6.8 | 17/18 | 0 | 35% |
-| random | random problem selection | 16/18 | 8.5 | 8.1 | 16/18 | 0 | 69% |
+| random | random problem selection | 9/18 | 21.5 | 10.8 | 9/18 | 0 | 85% |
 | fixed-sequence | fixed easy-to-hard sequence | 17/18 | 9.0 | 9.3 | 15/18 | 0 | 65% |
 
 LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.

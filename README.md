@@ -161,8 +161,8 @@ Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwis
 30 synthetic students per split, working the three original procedures (the classic splits reproduce byte for
 byte). Everything was tuned on `dev` (seed 1101). `test` (seed 2202) was run once,
 under rules r3. Two fixes followed, both measured on `dev` only (see [Improvement log](docs/IMPROVEMENT_LOG.md)).
-`test2` (seed 3303) was generated after those fixes and run once, under r4. Reproduce any column with
-`python -m eval.run --split dev|test|test2 --agents`.
+`test2` (seed 3303) was generated after those fixes and run once, under r4. Reproduce a column with
+`python -m eval.run --split dev|test|test2 --agents` (for the agent table's `test` columns, see the note below it).
 
 **Diagnosis**: top-1 means the first named cause is a true gap (18 gap students per split):
 
@@ -176,19 +176,25 @@ under rules r3. Two fixes followed, both measured on `dev` only (see [Improvemen
 how many of the 18 gap students end with a correct diagnosis. Every policy gets the same students, the same
 first problem and the same simulated behaviour per problem:
 
-| policy | median dev / test / test2 | final correct dev / test / test2 |
+| policy | median dev / test* / test2* | final correct dev / test* / test2* |
 |---|---|---|
-| graph rules (reads mastery, root cause, evidence) | **3.5** / 6.0 / **4.5** | **18 / 18 / 18** |
-| final-answers rules (sees only right/wrong) | 5.0 / 6.0 / 5.5 | 17 / 18 / 17 |
-| random | 8.5 / 6.0 / 9.0 | 16 / 15 / 18 |
+| graph rules (reads mastery, root cause, evidence) | 7.0 / 6.0 / 4.5 | **18 / 18 / 18** |
+| final-answers rules (sees only right/wrong) | **5.0** / 6.0 / 5.5 | 17 / 18 / 17 |
+| random | 21.5 / 6.0 / 9.0 | 9 / 15 / 18 |
 | fixed easy-to-hard sequence | 9.0 / 6.0 / 10.0 | 15 / 15 / 17 |
 
-(`test` ran before both fixes.)
+`dev` is the current code. \*`test` and `test2` were each run once, when the agents could choose only the three
+original procedures (`test` also before both fixes). They have not been rerun since the four new procedures were
+added, so `--split test|test2 --agents` now gives different numbers.
 
 **What held and what did not.** On both held-out splits, the diagnosis kept its top-1 and its low
 false-positive rate, and it abstained on every thin-data student. The graph agent ended correct for all 18 gap
-students on every split. Its speed advantage is small and not consistent: one problem faster than the
-final-answers policy on `test2`, no faster on `test`. With 18 students per split, treat that as unproven.
+students on every split. It is **not** faster. With three procedures it was one problem faster than the
+final-answers policy on `test2` and no faster on `test`. Since the four new procedures were added, it is slower
+on `dev` (median 7.0 against 5.0). When long division does not reveal the gap, it probes sub-skills of
+procedures the student has not tried, and the simulator never plants gaps there. Two attempts to search outward
+along the graph instead were faster on the median (4.0) but left two students without a stable diagnosis, so
+both were rejected ([Improvement log](docs/IMPROVEMENT_LOG.md), Loop C).
 
 **Tracking over time.** Five simulator variants (all seven procedures; students who learn and forget, gaps
 off the graph, noisy students, irregular practice) each have a tuning and a held-out split of 40. Every 5th

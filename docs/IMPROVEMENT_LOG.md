@@ -219,3 +219,49 @@ numbers are ambiguity (one pattern fits 85–90% of entries, 1.11–1.15 on aver
 (2–5% of named misconceptions come from a slip or fact error that happens to look the same). On real children,
 values no pattern reproduces fall back to the error-type match. Judgements are unchanged; 411 tests pass
 (6 new); stores rebuilt; CLI/MCP parity holds.
+
+## Loop C: agent efficiency, rule-based graph policy (2026-11-24, author's request, dev only)
+
+**Finding first.** `eval/results.md` and the README still show the graph policy's dev median as 3.5. The code has
+given 7.0 since `b09514d` (checked at `b09514d`, `2a0ca69`, `de5c610`), against 5.0 for the final-answers
+baseline. With only subtraction, long division and multiplication registered, the same code gives 3.5 again, so
+the cause is the four procedures added in `b09514d`. When nothing is clearly weak, the policy probes the untested
+sub-skill with the fewest opportunities. The first problem (long division 756 ÷ 4) never touches the nine new
+sub-skills (`add_*`, `dec_*`, `frac_*`), so they are probed first. The simulator never plants a gap in them, so
+those problems cannot find a dev gap: about 65 problems went to them before the diagnosis became stable.
+Random selection fell 16/18 → 9/18 for the same reason (seven procedures, 85% not long division). The test and
+test2 agent numbers in the README predate the new procedures too. Both splits are spent, so they were not rerun.
+
+### Iteration C1 — probe beneath the practised procedures first — REJECTED
+- Hypothesis: if coverage probes look first at untested sub-skills reachable along REQUIRES from the procedures
+  the student attempted (new named query `practice_scope`), and at the rest of the graph only when none are left
+  there, the median falls back toward 3.5. Risk named in advance: a `mult_carry` gap is not beneath long division.
+- Before (dev, budget 24): graph-rules stable **18/18**, median **7.0**, mean when found 8, final top-1 **18/18**,
+  rejections 0, 38% not long division.
+- After: stable **16/18**, median **4.0**, mean when found 4.2, final top-1 **16/18**, rejections 0, 23% not long
+  division. Other policies unchanged (they do not use this code).
+- The two failures are the `mult_carry` students (dev-02, dev-10). Once the long-division scope was resolved, the
+  fallback took the rest of the graph in alphabetical order (`add_*`, `dec_*`, `frac_*` before `mult_carry`), and the
+  budget ran out.
+- Rejected: the target improved, but stable-within-budget and final top-1 both got clearly worse. Reverted; no
+  results file changed.
+
+### Iteration C2 — then widen to the closest untried procedure — REJECTED; loop stopped
+- Hypothesis (from C1): when nothing beneath the practised procedures is left unresolved, probe the sub-skills of
+  the untried procedure sharing the most sub-skills with them (USES; new query `nearby_procedures`, ties by id)
+  before the rest of the graph. C1's note expected that procedure to be multiplication. Counting before the run
+  showed **decimals** shares 3 sub-skills with long division (`place_value`, `sub_no_regroup`, `sub_regroup`),
+  multiplication 2; along REQUIRES chains they tie at 3. Nothing in the graph ranks multiplication first, only the
+  simulator's choice of where gaps are planted, so the rule was run as logged rather than adjusted to fit.
+- After: stable **16/18**, median **4.0**, mean when found 4.2, final top-1 **17/18**, rejections 0, 23% not long
+  division. Other policies unchanged.
+- dev-02 and dev-10 (`mult_carry`) again: the decimals ring took 11–12 problems (`add_*` probes go to addition
+  problems; `dec_align` needs about six decimals problems), so dev-10 reached multiplication at problem 22 and was
+  right only on the last problem; dev-02 never got there.
+- Rejected: stable-within-budget and final top-1 clearly worse. Reverted. Two iterations in a row without an
+  accepted gain, so the loop stops here (section 21).
+
+**Where this leaves the claim.** With seven procedures, the graph policy is faster when the gap lies beneath the
+procedure being worked (median 4.0 in both iterations), but any breadth-first coverage spends problems on
+sub-skills the simulator never makes weak. The current committed policy (r4) is unchanged: dev median 7.0,
+18/18 stable, against 5.0, 17/18 for the final-answers baseline.
