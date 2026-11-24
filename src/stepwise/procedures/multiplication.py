@@ -29,6 +29,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from ._arith import plausible_products
 from .base import (
+    is_digits,
     E_UNCLASSIFIED,
     BugModel,
     Context,
@@ -259,7 +260,7 @@ class Multiplication(Procedure):
         else:
             cols = sorted((s for s in steps if s.kind == "multiply_digit"), key=lambda s: -s.meta["col"])
         written = "".join((final_values.get(s.index) or "?").strip() for s in cols)
-        return written.isdigit() and int(written) == a * b
+        return is_digits(written) and int(written) == a * b
 
     def layout(self, problem: Problem) -> Dict[str, Any]:
         a, b = problem.operands

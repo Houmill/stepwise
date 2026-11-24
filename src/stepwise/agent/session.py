@@ -106,7 +106,10 @@ def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional
             if problem is None:  # deterministic fallback after repeated rejection
                 result.fallbacks += 1
                 d = Decision("long_division", {}, None, "fallback after rejected proposals", "session")
-                problem = validate(conn, alias, d, seed=f"{alias}:{step}:fb", registry=reg).problem
+                fb = validate(conn, alias, d, seed=f"{alias}:{step}:fb", registry=reg)
+                if not fb.accepted:
+                    raise RuntimeError(f"{alias}, problem {step}: no fallback problem either ({fb.reason})")
+                problem = fb.problem
         aid = f"{alias}-{policy.name}-a{step:03d}"
         rng = random.Random(f"agent-eval|{alias}|{problem.id}")
         events, t_end, _ = sim.attempt(problem, aid, t, rng)

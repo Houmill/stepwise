@@ -4,6 +4,8 @@ from stepwise.graph.importer import import_events, read_events, import_session_f
 from stepwise.graph.store import counts, open_store, run_query
 from stepwise.procedures import get
 
+from stepwise.synth.generator import SYNTH_DIR
+
 from conftest import ROOT, ev_end, ev_entry, ev_start, solve_events
 from helpers import dump
 
@@ -102,3 +104,94 @@ def test_reimport_replaces_error_types_after_a_classifier_change(mem, monkeypatc
     monkeypatch.setattr(get("long_division"), "classify", lambda step, value, ctx: "E_SUB_REGROUP")
     import_events(mem, events)
     assert [r["t"] for r in mem.execute(shows)] == ["E_SUB_REGROUP"]
+
+
+def test_non_ascii_digits_are_wrong_values_not_a_crash(tmp_path):
+    """'²' passes str.isdigit but int() rejects it; '٣' is a digit only to Python. Both are just wrong."""
+    from stepwise.procedures.base import as_int, norm
+    assert as_int("²") is None and as_int("٣") is None and norm("²") == "²" and norm("٣.5") == "٣.5"
+    events = read_events(SYNTH_DIR / "dev" / "dev-18.jsonl")
+    n = 0
+    for e in events:
+        if e["type"] == "entry":
+            e["value"] = "²" if n % 2 else "٣"
+            n += 1
+    with open_store(str(tmp_path / "s.rl")) as c:
+        judged = import_events(c, events)
+    assert all(e.correct_given_prior is not True for j in judged for e in j.entries)
+
+
+def test_session_downloaded_mid_problem_then_again_gives_the_same_mastery(tmp_path):
+    """The browser download always holds the whole session, so the same attempt arrives twice, the
+    second time with more entries. The store must end where a single import of the full file ends."""
+    events = read_events(SYNTH_DIR / "dev" / "dev-18.jsonl")
+    starts = [i for i, e in enumerate(events) if e["type"] == "attempt_start"]
+    current = "MATCH (m:Mastery {current: true})-[:OF]->(k:Skill) RETURN k.id AS skill, m.status AS status ORDER BY skill"
+    differed = False
+    for k in range(20, len(starts) - 1):
+        full = events[:starts[k + 1]]
+        part = events[:starts[k] + 3]  # the last attempt cut after its second entry
+        with open_store(str(tmp_path / f"one{k}.rl")) as c:
+            import_events(c, full)
+            want = [r.data() for r in c.execute(current)]
+        with open_store(str(tmp_path / f"two{k}.rl")) as c:
+            import_events(c, part)
+            before = [r.data() for r in c.execute(current)]
+            import_events(c, full)
+            got = [r.data() for r in c.execute(current)]
+            again = counts(c)
+            import_events(c, full)
+            assert counts(c) == again  # an unchanged re-import still writes nothing
+        assert got == want, k
+        differed = differed or before != want
+    assert differed  # at least one cut where the partial state really was different
+
+
+def _one_attempt():
+    events = read_events(SYNTH_DIR / "dev" / "dev-18.jsonl")
+    end = next(i for i, e in enumerate(events) if e["type"] == "attempt_end")
+    return events[:end + 1]
+
+
+def test_times_are_stored_in_one_form(tmp_path):
+    """Times are compared as strings, so '+01:00' or a missing fraction must not reach the store."""
+    from stepwise.graph.importer import canon_time
+    assert canon_time("2026-11-02T09:30:00+01:00", "x") == "2026-11-02T08:30:00.000Z"
+    assert canon_time("2026-11-02T08:30:00.123456Z", "x") == "2026-11-02T08:30:00.123Z"
+    assert canon_time("2026-11-02T08:30:00", "x") == "2026-11-02T08:30:00.000Z"
+    plain = _one_attempt()
+    shifted = [dict(e, at=e["at"].replace("Z", "+00:00")) for e in plain]
+    stores = []
+    for n, evs in enumerate((plain, shifted)):
+        with open_store(str(tmp_path / f"{n}.rl")) as c:
+            import_events(c, evs)
+            stores.append([r.data() for r in c.execute(
+                "MATCH (e:Entry) RETURN e.id AS id, e.at AS at ORDER BY id")])
+    assert stores[0] == stores[1] and all(r["at"].endswith("Z") for r in stores[0])
+
+
+def test_malformed_events_are_refused_with_a_message(tmp_path):
+    import copy
+    import pytest
+    from stepwise.graph.importer import ImportError_
+    good = _one_attempt()
+    entry = next(i for i, e in enumerate(good) if e["type"] == "entry")
+
+    def broken(change):
+        evs = copy.deepcopy(good)
+        change(evs)
+        return evs
+
+    cases = {
+        "missing 'at'": lambda evs: evs[entry].pop("at"),
+        "missing 'step_index'": lambda evs: evs[entry].pop("step_index"),
+        "missing 'student'": lambda evs: evs[0].pop("student"),
+        "not an ISO 8601 time": lambda evs: evs[entry].update(at="yesterday"),
+        "unknown procedure": lambda evs: evs[0]["problem"].update(procedure="algebra"),
+        "bad problem": lambda evs: evs[0]["problem"].update(operands=[1]),
+        "not an earlier entry on step": lambda evs: evs[entry].update(replaces="someone-else:e0"),
+    }
+    for message, change in cases.items():
+        with open_store(":memory:") as c:
+            with pytest.raises(ImportError_, match=message):
+                import_events(c, broken(change))

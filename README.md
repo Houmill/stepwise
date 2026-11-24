@@ -174,7 +174,8 @@ under rules r3. Two fixes followed, both measured on `dev` only (see [Improvemen
 
 **Agent**: problems until the diagnosis is correct and stays correct for 3 problems (median, budget 24), and
 how many of the 18 gap students end with a correct diagnosis. Every policy gets the same students, the same
-first problem and the same simulated behaviour per problem:
+first problem and the same simulated behaviour per problem. The choices are not equal: the graph and random
+policies pick among all seven procedures, the final-answers and fixed-sequence policies among the original three:
 
 | policy | median dev / test* / test2* | final correct dev / test* / test2* |
 |---|---|---|
@@ -214,6 +215,10 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   because a simulated gap lowers that skill's step accuracy directly; it also names a "gap" for 7 of 9 fluent
   students on dev and 9 of 9 on both test splits, where the graph's rules name one for 2, 1 and 1. The graph's other gains
   are the *path and evidence* (why division fails) and "not enough evidence" as an answer.
+- **The diagnosis tables cover three procedures.** Students in `dev`, `test` and `test2` practise only
+  subtraction, multiplication and long division, and gaps are planted only in their sub-skills. Addition,
+  decimals and the two fraction procedures are unit-tested and appear in the tracking variants, but have no
+  root-cause accuracy or false-positive numbers.
 - **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
   core standards, Stepwise checks 7 step by step, 25 partly (one written method where any strategy counts,
   or a smaller range of numbers) and 27 not at all: models, explanations, recognising, and operations it does

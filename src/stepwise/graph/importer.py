@@ -18,11 +18,12 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 from ..procedures import Procedure, default_registry, get
-from ..procedures.base import Context, as_int, norm, same
+from ..procedures.base import ConstraintError, Context, as_int, norm, same
 from ..procedures.fits import fitting_bugs
 from ..rules.mastery import load_config, recompute_mastery
 from .schema import load_vocabulary
@@ -67,6 +68,27 @@ class JudgedAttempt:
     entries: List[JudgedEntry] = field(default_factory=list)
 
 
+def canon_time(value: Any, where: str) -> str:
+    """Any ISO 8601 time as UTC ``YYYY-MM-DDTHH:MM:SS.mmmZ`` (a time without a zone is read as UTC).
+
+    Times are compared as strings in the store, so every one must have this one form. The browser and the
+    synthetic generator already write it; a file from elsewhere ('+01:00', no milliseconds) is converted."""
+    try:
+        t = datetime.fromisoformat(str(value).strip().replace("Z", "+00:00"))
+    except ValueError:
+        raise ImportError_(f"{where}: {value!r} is not an ISO 8601 time") from None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=timezone.utc)
+    t = t.astimezone(timezone.utc)
+    return t.strftime("%Y-%m-%dT%H:%M:%S.") + f"{t.microsecond // 1000:03d}Z"
+
+
+def _need(ev: dict, key: str, where: str) -> Any:
+    if not isinstance(ev, dict) or ev.get(key) is None:
+        raise ImportError_(f"{where}: missing '{key}'")
+    return ev[key]
+
+
 def read_events(path: Path) -> List[dict]:
     out = []
     for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
@@ -89,8 +111,12 @@ def group_attempts(events: Iterable[dict], skipped: Optional[List[dict]] = None)
     attempts: Dict[str, Dict[str, Any]] = {}
     order: List[str] = []
     for ev in events:
+        if not isinstance(ev, dict):
+            raise ImportError_(f"an event must be a JSON object, got {ev!r}")
         t = ev.get("type")
         aid = ev.get("attempt_id")
+        if t in ("attempt_start", "entry") and not aid:
+            raise ImportError_(f"{t} event without attempt_id")
         if t == "attempt_start":
             if aid in attempts:
                 continue
@@ -114,18 +140,32 @@ def group_attempts(events: Iterable[dict], skipped: Optional[List[dict]] = None)
 def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] = None,
                   idle_cap_ms: int = 120000) -> JudgedAttempt:
     start = raw["start"]
-    prob = start["problem"]
-    proc = get(prob["procedure"], registry)
-    problem = proc.problem(prob["operands"])
-    steps_abs = proc.expected_steps(problem)
     aid = start["attempt_id"]
+    prob = _need(start, "problem", aid)
+    try:
+        proc = get(_need(prob, "procedure", f"{aid}: problem"), registry)
+        problem = proc.problem(_need(prob, "operands", f"{aid}: problem"))
+    except KeyError as e:  # unknown procedure
+        raise ImportError_(f"{aid}: {e.args[0]}") from None
+    except (ConstraintError, TypeError, ValueError) as e:
+        raise ImportError_(f"{aid}: bad problem {prob!r} ({e})") from None
+    _need(start, "student", aid)
+    started_at = canon_time(_need(start, "at", aid), aid)
+    steps_abs = proc.expected_steps(problem)
+    for ev in raw["entries"]:
+        _need(ev, "step_index", f"{aid}: entry")
+        ev["at"] = canon_time(_need(ev, "at", f"{aid}: entry"), f"{aid}: entry")
     entries = sorted(raw["entries"], key=lambda e: (e["at"], e.get("seq", 0)))
+    ids_on_step: Dict[int, List[str]] = {}
     latest: Dict[int, str] = {}
     seen_steps: set = set()
     judged: List[JudgedEntry] = []
     first_gp: Dict[int, Optional[str]] = {}
     for n, ev in enumerate(entries):
-        i = int(ev["step_index"])
+        try:
+            i = int(ev["step_index"])
+        except (TypeError, ValueError):
+            raise ImportError_(f"{aid}: step_index {ev['step_index']!r} is not a number") from None
         if i < 0 or i >= len(steps_abs):
             raise ImportError_(f"{aid}: step_index {i} out of range")
         step = steps_abs[i]
@@ -147,8 +187,13 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             first_gp[i] = gp
         seen_steps.add(i)
         ms = ev.get("ms_since_prev")
+        eid = ev.get("entry_id") or f"{aid}:e{n}"
+        # a replacement can only replace an earlier entry on the same step of this attempt
+        if ev.get("replaces") and ev["replaces"] not in ids_on_step.get(i, []):
+            raise ImportError_(f"{aid}: entry {eid} replaces {ev['replaces']!r}, which is not an earlier entry on step {i}")
+        ids_on_step.setdefault(i, []).append(eid)
         judged.append(JudgedEntry(
-            id=ev.get("entry_id") or f"{aid}:e{n}",
+            id=eid,
             step_index=i,
             value=value,
             at=ev["at"],
@@ -164,7 +209,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         ))
         latest[i] = value
     end = raw.get("end") or {}
-    ended_at = end.get("at") or (judged[-1].at if judged else start["at"])
+    ended_at = canon_time(end["at"], aid) if end.get("at") else (judged[-1].at if judged else started_at)
     return JudgedAttempt(
         id=aid,
         student=start["student"],
@@ -172,7 +217,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         problem_id=problem.id,
         operands=list(problem.operands),
         features=list(problem.features),
-        started_at=start["at"],
+        started_at=started_at,
         ended_at=ended_at,
         mode=start.get("mode", "captured"),
         feedback=start.get("feedback", "end"),
@@ -294,14 +339,17 @@ def import_events(conn, events: List[dict], registry: Optional[Dict[str, Procedu
     judged = [judge_attempt(r, registry, cfg["idle_cap_ms"]) for r in raws]
     judged.sort(key=lambda j: (j.started_at, j.id))
     aliases = sorted({j.student for j in judged})
-    existing = {r["id"] for r in conn.execute(
-        "UNWIND $ids AS i MATCH (a:Attempt {id: i}) RETURN a.id AS id", {"ids": [j.id for j in judged]})}
+    existing = {r["id"]: (r["entries"], r["ended"]) for r in conn.execute(
+        "UNWIND $ids AS i MATCH (a:Attempt {id: i}) "
+        "OPTIONAL MATCH (a)-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(e:Entry) "
+        "RETURN a.id AS id, count(e) AS entries, a.ended_at AS ended", {"ids": [j.id for j in judged]})}
     for ja in judged:
         with transaction(conn):
             write_attempt(conn, ja)
-            # mastery is recomputed only for attempts new to this store, so a
-            # re-import never rewrites history
-            if recompute and ja.id not in existing:
+            # Mastery is recomputed for attempts that are new to this store or hold more than the
+            # store did (a browser session downloaded mid-problem, then again later). An unchanged
+            # attempt is skipped, so a plain re-import never rewrites history.
+            if recompute and existing.get(ja.id) != (len(ja.entries), ja.ended_at):
                 recompute_mastery(conn, ja.student, ja.ended_at, cfg, registry)
     for alias in aliases:
         link_timeline(conn, alias)

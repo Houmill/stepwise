@@ -122,6 +122,33 @@ def practised_procedures(conn, alias: str) -> List[str]:
     return sorted(found)
 
 
+def data_modes(conn, alias: Optional[str] = None) -> List[str]:
+    """How the practice data behind a student (or every student) was produced: ``synthetic`` and/or
+    ``captured``, from Attempt.mode in a student store and from the evidence entries' mode in a teacher
+    store. ``unknown`` stands for data that does not say (a class store built before entries carried it)."""
+    who = "{alias: $alias}" if alias else ""
+    found = {r["mode"] for r in rows(conn,
+        f"MATCH (:Student {who})-[:MADE]->(a:Attempt) RETURN DISTINCT coalesce(a.mode, 'unknown') AS mode",
+        {"alias": alias})}
+    found |= {r["mode"] for r in rows(conn,
+        f"MATCH (:Student {who})-[:HAS]->(:Mastery)-[:BASED_ON]->(e:Entry) WHERE e.procedure IS NOT NULL "
+        "RETURN DISTINCT coalesce(e.mode, 'unknown') AS mode", {"alias": alias})}
+    return sorted(found)
+
+
+def source_sentence(modes: List[str], who: str = "Student data") -> str:
+    """One honest sentence about where the data came from."""
+    if modes == ["synthetic"]:
+        return f"{who} is synthetic."
+    if modes == ["captured"]:
+        return f"{who} was captured in the practice tool."
+    if "captured" in modes:
+        return f"{who} is partly captured in the practice tool and partly synthetic or of unrecorded origin."
+    if not modes:
+        return f"{who}: none in this store."
+    return f"{who}: this store does not record whether it is synthetic or captured."
+
+
 def student_aliases(conn) -> List[str]:
     return [r["alias"] for r in rows(conn, "MATCH (s:Student) RETURN s.alias AS alias ORDER BY alias")]
 

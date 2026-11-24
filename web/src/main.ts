@@ -23,6 +23,25 @@ let events: Event[] = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
 let cur: Current | null = null;
 let graphReady = false;
 
+// Every browser gets its own random pseudonym, kept across visits. A shared default would put
+// several students under one alias, and their summaries would collide in the class store.
+const ALIAS_KEY = "stepwise.alias.v1";
+
+function currentAlias(): string {
+  const typed = ($("alias") as HTMLInputElement).value.trim();
+  if (typed) {
+    localStorage.setItem(ALIAS_KEY, typed);
+    return typed;
+  }
+  let a = localStorage.getItem(ALIAS_KEY);
+  if (!a) {
+    a = `s-${Math.random().toString(36).slice(2, 6).padEnd(4, "0")}`;
+    localStorage.setItem(ALIAS_KEY, a);
+  }
+  ($("alias") as HTMLInputElement).value = a;
+  return a;
+}
+
 function save() {
   localStorage.setItem(STORE_KEY, JSON.stringify(events));
 }
@@ -54,7 +73,7 @@ function describe(p: Problem): string {
 
 function startProblem() {
   if (cur && !cur.done && cur.entries.length) finish();
-  const alias = ($("alias") as HTMLInputElement).value.trim() || "me-01";
+  const alias = currentAlias();
   const pid = ($("procedure") as HTMLSelectElement).value;
   const proc = PROCEDURES[pid];
   let ops = parseOperands(pid, ($("operands") as HTMLInputElement).value);
@@ -233,7 +252,7 @@ function refreshGraph() {
   const view = $("graphview");
   if (!cur || !graphReady) return;
   const { judged: j } = judged();
-  writeAttempt(($("alias") as HTMLInputElement).value.trim() || "me-01", cur.id, cur.problem, cur.steps, j);
+  writeAttempt(currentAlias(), cur.id, cur.problem, cur.steps, j);
   const g = readAttempt(cur.id);
   $("counts").textContent = `· ${g.counts.nodes} nodes, ${g.counts.relationships} relationships in the browser store`;
   const colW = Math.max(46, Math.min(58, Math.floor((view.clientWidth - 12) / Math.max(1, g.steps.length))));

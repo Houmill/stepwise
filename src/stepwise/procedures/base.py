@@ -94,12 +94,18 @@ class BugModel:
     weight: float = 1.0
 
 
+def is_digits(value: Optional[str]) -> bool:
+    """Only the ASCII digits 0-9, at least one. ``str.isdigit`` alone also accepts characters such as
+    '²' (which ``int`` rejects) and digits of other scripts (which the browser engine rejects)."""
+    return bool(value) and value.isascii() and value.isdigit()
+
+
 def as_int(value: Optional[str]) -> Optional[int]:
     """Parse a typed value as a non-negative integer, else None."""
     if value is None:
         return None
     v = str(value).strip()
-    if not v or not v.isdigit() or len(v) > 9:
+    if not is_digits(v) or len(v) > 9:
         return None
     return int(v)
 
@@ -237,7 +243,7 @@ class Procedure(ABC):
         return [b for b in self.bug_models if kind in b.step_kinds]
 
 
-_DECIMAL = re.compile(r"^(\d*)\.(\d*)$")
+_DECIMAL = re.compile(r"^([0-9]*)\.([0-9]*)$")
 
 
 def norm(value: Optional[str]) -> str:
@@ -246,7 +252,7 @@ def norm(value: Optional[str]) -> str:
     if value is None:
         return ""
     v = str(value).strip()
-    if v.isdigit():
+    if is_digits(v):
         return str(int(v))
     m = _DECIMAL.match(v)
     if m and (m.group(1) or m.group(2)):

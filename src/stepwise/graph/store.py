@@ -70,7 +70,14 @@ def rows(conn: "relate.Connection", query: str, params: Optional[Dict[str, Any]]
 
 def load_query(name: str) -> str:
     """A named query from queries/<name>.cypher (comment header stripped)."""
-    text = (QUERIES_DIR / f"{name}.cypher").read_text(encoding="utf-8")
+    path = QUERIES_DIR / f"{name}.cypher"
+    if not path.exists():
+        if not QUERIES_DIR.is_dir():
+            raise FileNotFoundError(f"named queries not found at {QUERIES_DIR}: Stepwise reads queries/ and data/ from "
+                                    "the repository, so install it from a clone with `pip install -e .`")
+        names = ", ".join(sorted(p.stem for p in QUERIES_DIR.glob("*.cypher")))
+        raise FileNotFoundError(f"no named query '{name}' (available: {names})")
+    text = path.read_text(encoding="utf-8")
     body = [ln for ln in text.splitlines() if not ln.strip().startswith("//")]
     return "\n".join(body).strip()
 

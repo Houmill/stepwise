@@ -70,6 +70,8 @@ def _single_alias(conn, alias: Optional[str]) -> str:
     from .diagnosis import student_aliases
     aliases = student_aliases(conn)
     if alias:
+        if alias not in aliases:
+            raise SystemExit(f"no student '{alias}' in this store (it holds: {', '.join(aliases[:10]) or 'no students'})")
         return alias
     if len(aliases) != 1:
         raise SystemExit(f"store holds {len(aliases)} students; pass --alias ({', '.join(aliases[:10])})")
@@ -110,11 +112,12 @@ def next_problem(conn, alias: str, live: bool):
 
 
 def cmd_diagnose(a) -> int:
-    from .diagnosis import curriculum_notes, diagnose, format_diagnosis, format_notes
+    from .diagnosis import curriculum_notes, data_modes, diagnose, format_diagnosis, format_notes, source_sentence
     from .graph.store import open_store
     with open_store(a.store, read_only=True) as conn:
         alias = _single_alias(conn, a.alias)
         d = diagnose(conn, alias)
+        source = source_sentence(data_modes(conn, alias))
         if a.json:
             print(json.dumps(d.to_dict(), indent=1, default=str))
             return 0
@@ -132,7 +135,7 @@ def cmd_diagnose(a) -> int:
                 print(f"    validator: accepted -> {v.problem.procedure} {list(v.problem.operands)}")
             else:
                 print(f"    validator: rejected ({v.reason})")
-    print("\n  (Student data is synthetic. The store was opened read-only.)")
+    print(f"\n  ({source} The store was opened read-only.)")
     return 0
 
 
@@ -161,10 +164,13 @@ def cmd_export_summary(a) -> int:
 
 def cmd_import_summary(a) -> int:
     from .graph.store import counts, open_store
-    from .report.summary import import_summary, read_summary
+    from .report.summary import SummaryConflict, import_summary, read_summary
     with open_store(a.store) as conn:
         for f in a.files:
-            import_summary(conn, read_summary(Path(f)))
+            try:
+                import_summary(conn, read_summary(Path(f)))
+            except SummaryConflict as e:
+                raise SystemExit(f"{f}: not imported: {e}") from None
         c = counts(conn)
     keys = ["Student", "Mastery", "Entry", "[:BASED_ON]", "[:SUPERSEDES]"]
     print(f"{a.store}: " + ", ".join(f"{k} {c.get(k, 0)}" for k in keys))
@@ -284,13 +290,20 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     p = sub.add_parser("teacher-report", help="write the teacher report HTML from a class store")
     p.add_argument("--store", default=str(STORES / "class.rl")); p.add_argument("-o", "--output", default="report.html")
-    p.add_argument("--title", default="Class report (synthetic students)"); p.set_defaults(fn=cmd_teacher_report)
+    p.add_argument("--title", help="page title (default says whether the students are synthetic)"); p.set_defaults(fn=cmd_teacher_report)
 
     p = sub.add_parser("export-web-fixtures", help="write shared step-engine fixtures for the TypeScript tests")
     p.add_argument("--out", default=str(ROOT / "web" / "src" / "fixtures")); p.set_defaults(fn=cmd_export_web_fixtures)
 
     a = ap.parse_args(argv)
-    return a.fn(a)
+    from .graph.importer import ImportError_
+    from .procedures.base import ConstraintError
+    try:
+        return a.fn(a)
+    except (ImportError_, ConstraintError, FileNotFoundError, json.JSONDecodeError) as e:
+        # bad input, not a bug: one line instead of a traceback
+        print(f"error: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

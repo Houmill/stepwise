@@ -28,6 +28,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .addition import Addition
 from .base import (
+    is_digits,
     E_UNCLASSIFIED,
     BugModel,
     Context,
@@ -56,7 +57,7 @@ def digits_only(value: Optional[str]) -> Optional[str]:
     if value is None:
         return None
     v = str(value).strip()
-    if v.count(".") > 1 or not v.replace(".", "").isdigit():
+    if v.count(".") > 1 or not is_digits(v.replace(".", "")):
         return None
     return v.replace(".", "").lstrip("0").rstrip("0") or "0"
 
@@ -183,7 +184,7 @@ class Decimals(Procedure):
             written = []
             for s in cols:
                 v = prior_entries.get(s.index)
-                ok_digit = v is not None and v.strip().isdigit() and len(v.strip()) == 1
+                ok_digit = v is not None and is_digits(v.strip()) and len(v.strip()) == 1
                 written.append(v.strip() if ok_digit else None)
             if misaligned or any(w is None for w in written):
                 expected = None

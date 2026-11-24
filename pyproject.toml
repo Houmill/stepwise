@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-live = ["anthropic>=0.40"]
+live = ["anthropic>=2.13"]  # agent/llm.py uses output_config and server-side fallbacks
 
 [project.scripts]
 stepwise = "stepwise.cli:main"
