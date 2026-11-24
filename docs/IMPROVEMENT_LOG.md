@@ -321,3 +321,43 @@ digit 0–9 and then corrected, and one attempt typed loosely): 607 problems, 5,
 agrees with Python on all of them.
 
 437 tests pass (8 new), 1,225 web unit tests, 6 browser tests.
+
+## Judgements cite newer practice: rules r5 (2026-11-24, author's request; not tuning)
+
+Found in a browser walkthrough: a student failed regrouping in five divisions, then in six subtraction
+problems. `sub_regroup` became `struggling` during the fifth division and, because a Mastery node was written
+only on a status change, the judgement kept citing those five divisions; the six subtraction problems (about 20
+more regrouping errors) appeared nowhere as evidence, while `diagnose` said "on its last 7 opportunities".
+
+- Change: a new Mastery version is written when the status changes **or** the window's evidence differs; it
+  SUPERSEDES the previous one. Unchanged evidence still writes nothing. Statuses are computed as before.
+  `rules_version` r4 → r5; stores rebuilt. The report timeline collapses renewals into one run per status.
+- Dev diagnosis table: identical (top-1 94%, FP 22%, abstain 67%).
+- Dev agents (rule policies): graph stable 18/18 → 17/18, median 7.0 → 7.0, final correct 18 → 17; final-answers
+  17/18, median 5.0 (mean when found 6.8 → 6.6); fixed sequence median 9.0 → 8.0; random unchanged.
+- The lost student, dev-28 (gap `mult_facts_high`): ends on `quotient_estimate`. The first explanation given
+  here (the r2 lowest-accuracy clause ranking on fresher numbers) was wrong; see the correction below.
+- Cost: the dev class store grows from 1,224 to 5,528 Mastery nodes and 14,310 to 77,581 relationships
+  (`class.rl` 18 MB → 31 MB).
+
+### Correction, and iteration B4 on r5 (2026-11-24, author's request, dev only)
+
+**Correction.** The explanation above for dev-28 was wrong. At the end of its run `mult_facts_high` is `unknown`
+(3 opportunities), not outranked on accuracy: under r5 the graph agent spent problems 11–20 on subtraction because
+`sub_regroup` (true level "ok", 0.84) stayed `struggling` through the repeat-error rule alone while its accuracy
+rose to 0.79 (4 `E_SUB_REGROUP` among 20–24 opportunities in a window widened to the last 4 attempts). Under r4
+the agent's earlier choices differed (it read the older counts) and it never entered that run. The root-cause
+ranking is not involved, so the ranking iteration that was proposed would not address it.
+
+- Hypothesis (stated before the change): a repeated error type counts toward `struggling` only when it is also on at
+  least 25% of the window's opportunities. Skills exercised many times per problem then stop being flagged by a
+  handful of slips, and the graph agent stops chasing them. This is tracking trial T2a, rejected there because the
+  tracking score did not move; it was never measured on the agent.
+- Change: `repeat_error_min_share: 0.25` in `rules/config.json` (the key already exists).
+- Accept only if, on dev: the graph agent's stable count or median improves; diagnosis top-1 does not fall,
+  false positives do not rise, abstention does not fall; `pytest -q` passes; no other reported number gets
+  clearly worse. Otherwise revert.
+- Result: diagnosis table identical (top-1 94%, FP 22%, abstain 67%). Graph agent **stable 17/18 → 16/18**, median
+  7.0 → 7.0, final correct 17 → 16. dev-28 still does not stabilise; dev-22 (gap `mult_facts_low`) now never does.
+  Final-answers, random and fixed-sequence unchanged.
+- **REVERTED** (the agent got worse, the target case did not recover). r5 stays. One iteration so far in this loop.

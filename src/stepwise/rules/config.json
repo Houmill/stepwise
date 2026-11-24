@@ -1,5 +1,5 @@
 {
-  "rules_version": "r4",
+  "rules_version": "r5",
   "window": 12,
   "min_window_attempts": 4,
   "min_opportunities": 6,

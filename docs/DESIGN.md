@@ -51,7 +51,7 @@ in a long division is one error, not five. A step whose given-prior value does n
 `None` and is not an opportunity. Mastery and classification use `correct_given_prior` on **first** entries;
 replacements are kept (`REPLACED_BY`) but do not count.
 
-## Mastery (rules_version r4, `rules/config.json`)
+## Mastery (rules_version r5, `rules/config.json`)
 
 Per skill, window of the last 12 opportunities, widened to all opportunities of the last 4 attempts when
 those are more (one problem can hold five opportunities of a skill): `unknown` below 6 or older than 30 days; `struggling` at
@@ -59,9 +59,12 @@ accuracy ≤ 0.60 or the same error type (not `E_UNCLASSIFIED`) on ≥ 4 opportu
 otherwise `developing`. Whole-procedure skills (`long_division`, `multi_subtraction`, `multi_multiplication`)
 count one opportunity per attempt, judged by the final answer.
 
-A Mastery node is written **only when a status changes**; it is `BASED_ON` the window at that moment and its
-`opportunities` / `first_entry_accuracy` describe that moment (the report prints the date). Unchanged evidence
-writes nothing, so recomputation is idempotent and history is a `SUPERSEDES` chain.
+A Mastery node is written when a status changes **or the window holds different evidence** (r5; up to r4 only
+on a status change, so a judgement could keep citing old attempts while newer practice piled up). It is
+`BASED_ON` the window at that moment, and its `opportunities` / `first_entry_accuracy` describe it; the current
+node therefore always cites the newest practice ("last N … up to <time>"). Unchanged evidence writes nothing,
+so recomputation is idempotent, and history is a `SUPERSEDES` chain; the report collapses renewals of one
+status into a single run. Statuses are computed exactly as in r4.
 
 ## Root cause (`queries/root_cause.cypher`)
 

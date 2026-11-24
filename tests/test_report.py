@@ -34,19 +34,23 @@ def test_report_sections_and_wording(store_copy):
     assert "sub_regroup" in html
 
 
-def test_judgement_wording_says_when_not_last_n(store_copy):
-    """A judgement is renewed only when its status changes, so its evidence can predate newer practice:
-    the wording must give the time it was judged, never claim to be "the last N" opportunities."""
+def test_judgement_wording_and_timeline(store_copy):
+    """Judgements are renewed with newer practice, so "last N ... (up to <time>)" is true; the timeline
+    collapses renewals of one status into a single run."""
     from stepwise.diagnosis import format_diagnosis, judged_at
+    from stepwise.report.teacher import status_runs
 
     with open_store(store_copy("student_single_gap.rl"), read_only=True) as c:
         d = diagnose(c, alias_of(c))
         text = format_diagnosis(d)
-    with open_store(store_copy("class.rl"), read_only=True) as c:
-        html = build_report(c, "Class report (synthetic students)")
     stamp = judged_at(d.causes[0].as_of)
     assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d", stamp)
-    assert f"judged {stamp} (renewed only when the status changes)" in text
-    assert "its last" not in text
-    assert "of the last" not in html and "(judged " in html
+    assert f"on its last {d.causes[0].opportunities} opportunities (up to {stamp})" in text
     assert judged_at("2026-11-02") == "2026-11-02"
+    tl = [{"status": "unknown", "as_of": "2026-11-01T10:00:00Z", "evidence": 1},
+          {"status": "struggling", "as_of": "2026-11-02T10:00:00Z", "evidence": 7},
+          {"status": "struggling", "as_of": "2026-11-03T10:00:00Z", "evidence": 9},
+          {"status": "struggling", "as_of": "2026-11-04T10:00:00Z", "evidence": 12}]
+    assert status_runs(tl) == [
+        {"status": "unknown", "text": "2026-11-01, latest on 1 entry"},
+        {"status": "struggling", "text": "2026-11-02 to 2026-11-04, renewed 2 times, latest on 12 entries"}]

@@ -179,10 +179,9 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
         acc = "n/a" if c.accuracy is None else f"{c.accuracy:.0%}"
         out.append(f"  {label}: {c.skill} ({c.name})")
         out.append(f"    path: {' -> '.join(c.path)}   (REQUIRES, depth {c.depth})")
-        # The judgement is renewed only when its status changes, so its evidence is the window at that moment,
-        # not necessarily the newest practice: say when it was judged rather than "the last N".
-        when = f", judged {judged_at(c.as_of)} (renewed only when the status changes)" if c.as_of else ""
-        out.append(f"    first-entry accuracy {acc} on {c.opportunities} opportunities{when}")
+        # The judgement is renewed whenever newer practice reaches its window, so "last N" holds up to as_of.
+        when = f" (up to {judged_at(c.as_of)})" if c.as_of else ""
+        out.append(f"    first-entry accuracy {acc} on its last {c.opportunities} opportunities{when}")
         out.append(f"    explains struggling {', '.join(c.explains)}")
         if c.unresolved_below:
             out.append(f"    beneath it, not yet resolved: {', '.join(c.unresolved_below)}")

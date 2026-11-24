@@ -179,10 +179,10 @@ policies pick among all seven procedures, the final-answers and fixed-sequence p
 
 | policy | median dev / test* / test2* | final correct dev / test* / test2* |
 |---|---|---|
-| graph rules (reads mastery, root cause, evidence) | 7.0 / 6.0 / 4.5 | **18 / 18 / 18** |
+| graph rules (reads mastery, root cause, evidence) | 7.0 / 6.0 / 4.5 | **17** / **18** / **18** |
 | final-answers rules (sees only right/wrong) | **5.0** / 6.0 / 5.5 | 17 / 18 / 17 |
 | random | 21.5 / 6.0 / 9.0 | 9 / 15 / 18 |
-| fixed easy-to-hard sequence | 9.0 / 6.0 / 10.0 | 15 / 15 / 17 |
+| fixed easy-to-hard sequence | 8.0 / 6.0 / 10.0 | 15 / 15 / 17 |
 
 `dev` is the current code. \*`test` and `test2` were each run once, when the agents could choose only the three
 original procedures (`test` also before both fixes). They have not been rerun since the four new procedures were
@@ -190,7 +190,13 @@ added, so `--split test|test2 --agents` now gives different numbers.
 
 **What held and what did not.** On both held-out splits, the diagnosis kept its top-1 and its low
 false-positive rate, and it abstained on every thin-data student. The graph agent ended correct for all 18 gap
-students on every split. It is **not** faster. With three procedures it was one problem faster than the
+students on both held-out splits; on `dev` it now ends correct for 17. Since rules r5 a judgement is renewed
+with each newer practice instead of keeping the numbers it had when its status last changed. The policy reads
+those numbers, so its choices changed: for one student (dev-28, gap `mult_facts_high`) it spent ten problems on
+subtraction, because a handful of slips kept `sub_regroup` flagged through the repeat-error rule, and ran out of
+budget before multiplication facts had enough evidence. Requiring the repeated error on a quarter of the window
+did not fix it and lost another student (reverted; [Improvement log](docs/IMPROVEMENT_LOG.md)).
+It is **not** faster. With three procedures it was one problem faster than the
 final-answers policy on `test2` and no faster on `test`. Since the four new procedures were added, it is slower
 on `dev` (median 7.0 against 5.0). When long division does not reveal the gap, it probes sub-skills of
 procedures the student has not tried, and the simulator never plants gaps there. Two attempts to search outward
@@ -202,7 +208,7 @@ off the graph, noisy students, irregular practice) each have a tuning and a held
 problem, the rule's status for each skill is compared with the simulator's true state. Fourteen plain-rule
 changes were tried (`eval/trackers.py`). Only deciding on less evidence scored better (held out: +0.61 vs
 +0.52 for r4), and on `dev` it made the diagnosis abstain less on thin data (67% → 33%) and the agent slower, so
-r4 stays. BKT, run only as a reference, scored +0.13: it calls real gaps mastered too often. Results:
+r4's statuses stay (r5 changes only when judgements are rewritten, not what they say). BKT, run only as a reference, scored +0.13: it calls real gaps mastered too often. Results:
 [eval/tracking_results.md](eval/tracking_results.md).
 
 Full tables, per archetype, with every failure listed: [eval/results.md](eval/results.md). Improvement

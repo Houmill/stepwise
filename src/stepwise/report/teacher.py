@@ -71,6 +71,27 @@ def _ev_id(entry_id: str) -> str:
     return "ev-" + "".join(ch if ch.isalnum() else "-" for ch in entry_id)
 
 
+def status_runs(timeline: List[Dict[str, Any]]) -> List[Dict[str, str]]:
+    """Collapse a skill's versions into runs of one status: a judgement is renewed with each newer practice,
+    so "struggling → struggling → struggling" reads as one run with its dates and how often it was renewed."""
+    runs: List[List[Dict[str, Any]]] = []
+    for t in timeline:
+        if runs and runs[-1][-1]["status"] == t["status"]:
+            runs[-1].append(t)
+        else:
+            runs.append([t])
+    out = []
+    for r in runs:
+        first, last = r[0]["as_of"][:10], r[-1]["as_of"][:10]
+        n = r[-1]["evidence"]
+        text = first if first == last else f"{first} to {last}"
+        if len(r) > 1:
+            text += f", renewed {len(r) - 1} time{'s' if len(r) > 2 else ''}"
+        text += f", latest on {n} entr{'y' if n == 1 else 'ies'}"
+        out.append({"status": r[0]["status"], "text": text})
+    return out
+
+
 def _sentence(d: Diagnosis) -> str:
     if d.causes:
         c = d.causes[0]
@@ -82,12 +103,12 @@ def _sentence(d: Diagnosis) -> str:
         n = c.opportunities or 0
         right = None if c.accuracy is None else round(c.accuracy * n)
         miss = "–" if right is None else n - right
-        # Evidence as it stood when the status was set (it is renewed only on a status change), so no "last N".
-        detail = f"{miss} of {n} first attempts on {c.name.lower()} steps were wrong"
+        # The judgement is renewed whenever newer practice reaches its window, so "last N" holds up to as_of.
+        detail = f"{miss} of the last {n} first attempts on {c.name.lower()} steps were wrong"
         if common:
             detail += f", most often {common}"
         if c.as_of:
-            detail += f" (judged {judged_at(c.as_of)})"
+            detail += f" (up to {judged_at(c.as_of)})"
         return f"Practise <b>{_e(c.name)}</b>: {detail}."
     if d.not_enough_evidence:
         return "Not enough evidence yet on " + ", ".join(_e(c.skill) for c in d.not_enough_evidence) + "."
@@ -176,8 +197,8 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
             tl = s["timelines"].get(c.skill, [])
             if tl:
                 w("<p class='note'>Timeline of " + _e(c.skill) + ": " + " → ".join(
-                    f"<span class='st st-{_e(t['status'])}'>{_e(STATUS_LABEL[t['status']])}</span> ({_e(t['as_of'][:10])}, {t['evidence']} entries)"
-                    for t in tl) + "</p>")
+                    f"<span class='st st-{_e(r['status'])}'>{_e(STATUS_LABEL[r['status']])}</span> ({_e(r['text'])})"
+                    for r in status_runs(tl)) + "</p>")
         if d.not_enough_evidence:
             w("<p class='note'>Not enough evidence yet: " + ", ".join(_e(c.skill) for c in d.not_enough_evidence) + "</p>")
         w("<table><tr><th>Skill</th><th>Judgement</th><th>First-entry accuracy</th><th>Based on</th></tr>")

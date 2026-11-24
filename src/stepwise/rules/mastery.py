@@ -18,10 +18,11 @@ Status, in this order:
   mastered    accuracy >= ``mastered_min_accuracy``
   developing  everything else
 
-A new Mastery node is written only when a skill's status changes: it is
-``current``, SUPERSEDES the previous one (set ``current: false``), and is
-BASED_ON every entry of the window. Unchanged evidence creates nothing.
-Time never decides a status.
+A new Mastery node is written when a skill's status changes *or* its window holds
+different evidence (newer practice came in): it is ``current``, SUPERSEDES the
+previous one (set ``current: false``), and is BASED_ON every entry of the window.
+So the current judgement always cites the newest practice, and history is kept as
+a chain of versions. Unchanged evidence creates nothing. Time never decides a status.
 
 Two optional keys exist only for the tracking trials in eval/trackers.py and are off in the
 shipped config: ``repeat_error_min_share`` and ``max_window`` (a cap on the widened window).
@@ -132,7 +133,8 @@ ORDER BY skill, at, attempt
 
 CURRENT = """
 MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill)
-RETURN k.id AS skill, m.id AS id, m.status AS status, m.as_of AS as_of
+OPTIONAL MATCH (m)-[:BASED_ON]->(e:Entry)
+RETURN k.id AS skill, m.id AS id, m.status AS status, m.as_of AS as_of, collect(e.id) AS evidence
 """
 
 MASTERY_COUNT = """
@@ -161,7 +163,7 @@ def collect_opportunities(conn, alias: str, as_of: str) -> Dict[str, List[Opport
 
 def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]] = None,
                       registry=None) -> List[Judgement]:
-    """Recompute every skill with evidence; write Mastery nodes on status change.
+    """Recompute every skill with evidence; write a Mastery node when the status or the evidence changes.
 
     Returns the judgements that produced a new Mastery node."""
     cfg = cfg or load_config()
@@ -173,7 +175,7 @@ def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]
     for skill in sorted(opps):
         j = judge(skill, opps[skill], latest, cfg)
         cur = current.get(skill)
-        if cur and cur["status"] == j.status:
+        if cur and cur["status"] == j.status and set(cur["evidence"]) == set(j.evidence):
             continue
         mid = f"m:{alias}:{skill}:{seq.get(skill, 0) + 1}"
         conn.execute(

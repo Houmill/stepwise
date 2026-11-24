@@ -87,6 +87,27 @@ def test_history_and_idempotent_recompute(mem):
     assert based == 6
 
 
+def test_judgement_is_renewed_when_newer_practice_arrives(mem):
+    """Same status, newer evidence: a new version cites the newest practice and supersedes the old one."""
+    import_events(mem, _wrong_regroup_divisions(6))
+    first = mem.execute("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'sub_regroup'}) "
+                        "RETURN m.id AS id, m.status AS s").single()
+    proc = get("long_division")
+    newer = solve_events(proc, proc.problem((53, 7)), "r-new", "r", day=4, minute=0, wrong={2: "16"})
+    import_events(mem, newer)
+    cur = mem.execute(
+        "MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'sub_regroup'}) "
+        "OPTIONAL MATCH (m)-[:SUPERSEDES]->(old:Mastery) "
+        "RETURN m.id AS id, m.status AS s, old.id AS old, "
+        "[(m)-[:BASED_ON]->(e:Entry) | e.id] AS ev").single()
+    assert cur["s"] == first["s"] == "struggling"
+    assert cur["id"] != first["id"] and cur["old"] == first["id"]
+    assert any(e.startswith("r-new") for e in cur["ev"])
+    assert mem.execute("MATCH (m:Mastery {id: $id}) RETURN m.current AS c", {"id": first["id"]}).single()["c"] is False
+    d = diagnose(mem, "r")
+    assert any(e["entry"].startswith("r-new") for e in d.causes[0].evidence)
+
+
 def test_cross_procedure_evidence_changes_the_division_root_cause(mem):
     import_events(mem, _wrong_regroup_divisions(6))
     d = diagnose(mem, "r")

@@ -55,8 +55,13 @@ def test_error_patterns(two_students):
 
 def test_skill_timeline_and_summary(two_students):
     tl = run_query(two_students, "skill_timeline", {"alias": "q1", "skill": "sub_regroup"})
-    assert [r["status"] for r in tl] == ["unknown", "struggling"]
-    assert tl[-1]["current"] and tl[-1]["supersedes"] == tl[0]["mastery"]
+    # one version per change of evidence (r5); the statuses run unknown, then struggling
+    statuses = [r["status"] for r in tl]
+    assert [s for i, s in enumerate(statuses) if i == 0 or s != statuses[i - 1]] == ["unknown", "struggling"]
+    assert tl[0]["supersedes"] is None
+    assert all(tl[i]["supersedes"] == tl[i - 1]["mastery"] for i in range(1, len(tl)))
+    assert [r["current"] for r in tl] == [False] * (len(tl) - 1) + [True]
+    assert tl[-1]["evidence"] == 6
     ms = {r["skill"]: r for r in run_query(two_students, "mastery_summary", {"alias": "q2"})}
     assert ms["mult_facts_low"]["status"] == "mastered"
     assert ms["zero_in_quotient"]["status"] == "unknown" and ms["zero_in_quotient"]["opportunities"] == 0
