@@ -1,0 +1,48 @@
+"""`diagnose`: which sub-skills it calls unknown, and when a recorded agent decision is replayed."""
+
+import json
+
+from stepwise import cli
+from stepwise.agent import llm
+from stepwise.agent.tools import GraphView
+from stepwise.diagnosis import diagnose
+from stepwise.graph.store import open_store
+
+
+def test_unknown_lists_only_skills_of_practised_procedures(store_copy):
+    with open_store(store_copy("student_thin_data.rl"), read_only=True) as c:
+        d = diagnose(c, "dev-09")
+    assert d.practised == ["long_division", "subtraction"]
+    assert "sub_regroup" in d.unknown and "remainder" in d.unknown
+    assert not [s for s in d.unknown if s.startswith(("dec_", "frac_", "add_"))]
+
+
+def test_teacher_store_finds_the_same_practised_procedures(store_copy):
+    with open_store(store_copy("student_thin_data.rl"), read_only=True) as c:
+        student = diagnose(c, "dev-09")
+    with open_store(store_copy("class.rl"), read_only=True) as c:
+        teacher = diagnose(c, "dev-09")
+    assert teacher.practised == student.practised and teacher.unknown == student.unknown
+
+
+def _recording(tmp_path, monkeypatch, observation):
+    monkeypatch.setattr(llm, "RECORDED", tmp_path)
+    (tmp_path / "diagnose").mkdir()
+    (tmp_path / "diagnose" / "dev-18.json").write_text(json.dumps({
+        "label": "LLM graph agent (test, live)", "observation": observation, "procedure": "subtraction",
+        "constraints": {"needs_regroup": "one"}, "target_skill": "sub_regroup", "rationale": "recorded"}),
+        encoding="utf-8")
+
+
+def test_recorded_decision_is_replayed_on_the_data_it_was_made_on(store_copy, tmp_path, monkeypatch):
+    with open_store(store_copy("student_single_gap.rl"), read_only=True) as c:
+        _recording(tmp_path, monkeypatch, llm.digest(GraphView(c, "dev-18").observation()))
+        label, d, v = cli.next_problem(c, "dev-18", live=False)
+    assert "RECORDED decision" in label and d.rationale == "recorded" and v.accepted
+
+
+def test_recorded_decision_for_other_data_is_not_replayed(store_copy, tmp_path, monkeypatch):
+    _recording(tmp_path, monkeypatch, "0000000000000000")
+    with open_store(store_copy("student_single_gap.rl"), read_only=True) as c:
+        label, d, v = cli.next_problem(c, "dev-18", live=False)
+    assert "RECORDED" not in label and "made on different data" in label and d.rationale != "recorded"

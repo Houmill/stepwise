@@ -52,12 +52,17 @@ def cmd_build_curriculum(a) -> int:
 def cmd_import_session(a) -> int:
     from .graph.importer import import_session_file
     from .graph.store import open_store, totals
+    skipped: List[dict] = []
     with open_store(a.store) as conn:
-        judged = import_session_file(conn, Path(a.file))
+        judged = import_session_file(conn, Path(a.file), skipped=skipped)
         t = totals(conn)
     wrong = sum(1 for j in judged for e in j.entries if e.correct_given_prior is False)
     print(f"imported {len(judged)} attempts, {sum(len(j.entries) for j in judged)} entries "
           f"({wrong} wrong given prior) into {a.store}: {t['nodes']} nodes, {t['relationships']} relationships")
+    if skipped:
+        ids = sorted({str(e.get("attempt_id")) for e in skipped})
+        print(f"warning: skipped {len(skipped)} entries whose attempt has no attempt_start in the file "
+              f"(the session was probably cleared mid-problem): {', '.join(ids)}", file=sys.stderr)
     return 0
 
 
@@ -71,28 +76,35 @@ def _single_alias(conn, alias: Optional[str]) -> str:
     return aliases[0]
 
 
-def next_problem(conn, alias: str, recorded: bool, live: bool):
-    """What the agent would ask next: (label, Decision, problem or reason)."""
-    from .agent.llm import RECORDED, LLMAgent
+def next_problem(conn, alias: str, live: bool):
+    """What the agent would ask next: (label, Decision, problem or reason).
+
+    A live decision is recorded with a digest of what the agent saw. Without --live it is replayed
+    only when the store still shows the agent the same thing; otherwise the rule-based policy decides."""
+    from .agent.llm import RECORDED, LLMAgent, digest
     from .agent.policies import GraphRulesPolicy
     from .agent.tools import GraphView
     from .agent.validator import Decision, validate
     view = GraphView(conn, alias)
     rec = RECORDED / "diagnose" / f"{alias}.json"
+    seen = digest(view.observation())
+    r = json.loads(rec.read_text(encoding="utf-8")) if (rec.exists() and not live) else None
     if live:
         agent = LLMAgent("graph")
         d = agent.decide(view)
         rec.parent.mkdir(parents=True, exist_ok=True)
-        rec.write_text(json.dumps({"label": agent.label, "procedure": d.procedure, "constraints": d.constraints,
-                                   "target_skill": d.target_skill, "rationale": d.rationale}, indent=1) + "\n", encoding="utf-8")
+        rec.write_text(json.dumps({"label": agent.label, "observation": seen, "procedure": d.procedure,
+                                   "constraints": d.constraints, "target_skill": d.target_skill,
+                                   "rationale": d.rationale}, indent=1) + "\n", encoding="utf-8")
         label = agent.label
-    elif rec.exists():
-        r = json.loads(rec.read_text(encoding="utf-8"))
+    elif r is not None and r.get("observation") == seen:
         d = Decision(r["procedure"], r["constraints"], r["target_skill"], r["rationale"], "recorded")
         label = f"{r['label']}, RECORDED decision"
     else:
         d = GraphRulesPolicy().decide(view)
         label = GraphRulesPolicy.label
+        if r is not None:
+            label += f"; the recorded decision in {rec.name} was made on different data, so it is not replayed"
     v = validate(conn, alias, d, seed="diagnose")
     return label, d, v
 
@@ -112,7 +124,7 @@ def cmd_diagnose(a) -> int:
             if notes:
                 print(notes)
         if not a.no_agent:
-            label, dec, v = next_problem(conn, alias, a.recorded or not a.live, a.live)
+            label, dec, v = next_problem(conn, alias, a.live)
             print(f"\n  Next problem, chosen by the {label}:")
             print(f"    target {dec.target_skill}: {dec.procedure} with {json.dumps(dec.constraints, sort_keys=True)}")
             print(f"    why: {dec.rationale}")

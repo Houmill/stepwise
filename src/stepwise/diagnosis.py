@@ -47,7 +47,8 @@ class Diagnosis:
     not_enough_evidence: List[Candidate] = field(default_factory=list)
     possible: List[Candidate] = field(default_factory=list)
     unexplained: List[str] = field(default_factory=list)  # struggling, nothing non-mastered beneath
-    unknown: List[str] = field(default_factory=list)  # sub-skills without enough evidence (any reason)
+    unknown: List[str] = field(default_factory=list)  # sub-skills of practised procedures without enough evidence
+    practised: List[str] = field(default_factory=list)  # procedures the student has attempted
 
     @property
     def top(self) -> List[str]:
@@ -97,11 +98,28 @@ def diagnose(conn, alias: str) -> Diagnosis:
     d.not_enough_evidence = sorted((c for c in deep.values() if c.status == "unknown"), key=lambda c: c.skill)
     d.possible = sorted((c for c in deep.values() if c.status == "developing"), key=lambda c: c.skill)
     d.unexplained = [s for s in struggling if s not in with_path]
+    d.practised = practised_procedures(conn, alias)
+    # Sub-skills of the procedures the student worked; a procedure never practised says nothing about them.
+    # (With nothing practised at all, every sub-skill is unknown.)
     d.unknown = [r["skill"] for r in rows(conn,
         "MATCH (k:Skill {kind: 'subskill'}) WHERE coalesce(k.whole_procedure, false) = false "
+        "AND (size($procs) = 0 OR EXISTS { MATCH (p:Procedure)-[:USES]->(k) WHERE p.id IN $procs }) "
         "OPTIONAL MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k) "
-        "WITH k, m WHERE m IS NULL OR m.status = 'unknown' RETURN k.id AS skill ORDER BY skill", {"alias": alias})]
+        "WITH k, m WHERE m IS NULL OR m.status = 'unknown' RETURN k.id AS skill ORDER BY skill",
+        {"alias": alias, "procs": d.practised})]
     return d
+
+
+def practised_procedures(conn, alias: str) -> List[str]:
+    """Procedures the student has attempted: from Attempt nodes in a student store, from the
+    evidence entries' procedure in a teacher store (which holds no attempts)."""
+    found = {r["p"] for r in rows(conn,
+        "MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:ON]->(pr:Problem) RETURN DISTINCT pr.procedure AS p",
+        {"alias": alias})}
+    found |= {r["p"] for r in rows(conn,
+        "MATCH (:Student {alias: $alias})-[:HAS]->(:Mastery)-[:BASED_ON]->(e:Entry) WHERE e.procedure IS NOT NULL "
+        "RETURN DISTINCT e.procedure AS p", {"alias": alias})}
+    return sorted(found)
 
 
 def student_aliases(conn) -> List[str]:
@@ -118,8 +136,9 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
         elif d.struggling:
             out.append("  Root cause: none named. No struggling sub-skill: errors are spread across steps.")
         elif d.unknown:
-            out.append(f"  Root cause: not enough evidence. {len(d.unknown)} sub-skills have too few recent "
-                       f"opportunities to judge: {', '.join(d.unknown)}")
+            worked = f" of the procedures practised ({', '.join(d.practised)})" if d.practised else ""
+            out.append(f"  Root cause: not enough evidence. {len(d.unknown)} sub-skills{worked} have too few "
+                       f"recent opportunities to judge: {', '.join(d.unknown)}")
         else:
             out.append("  Root cause: none. No skill is struggling.")
     for i, c in enumerate(d.causes[:3], 1):

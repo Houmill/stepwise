@@ -60,3 +60,45 @@ def test_timeline_links_attempts_in_order(mem):
     chain = [r["x"] for r in mem.execute("MATCH (a:Attempt)-[:NEXT]->(b:Attempt) RETURN a.id AS x ORDER BY a.started_at")]
     assert chain == ["tl-a2", "tl-a1"]
     assert counts(mem)["[:NEXT]"] == 2
+
+
+def _short_division(aid, sub_value="3"):
+    # 756 / 4, the first three steps only; the subtraction 7 - 4 written as `sub_value`
+    t = lambda s: f"2026-11-02T09:00:{s:02d}.000Z"
+    return [ev_start(aid, "orph", "long_division", (756, 4), t(0)),
+            ev_entry(aid, 0, 0, "estimate", "1", t(1)), ev_entry(aid, 1, 1, "multiply", "4", t(2)),
+            ev_entry(aid, 2, 2, "subtract", sub_value, t(3)), ev_end(aid, t(4))]
+
+
+def test_entry_without_attempt_start_is_an_error_unless_skipping(mem):
+    orphan = ev_entry("gone-a1", 0, 2, "subtract", "3", "2026-11-02T08:59:00.000Z")
+    events = [orphan] + _short_division("kept-a1")
+    import pytest
+    from stepwise.graph.importer import ImportError_
+    with pytest.raises(ImportError_, match="unknown attempt gone-a1"):
+        import_events(mem, events)
+    skipped = []
+    (ja,) = import_events(mem, events, skipped=skipped)
+    assert ja.id == "kept-a1" and skipped == [orphan]
+
+
+def test_import_session_cli_warns_about_skipped_entries(tmp_path, capsys):
+    import json
+    from stepwise.cli import main
+    session = tmp_path / "session.jsonl"
+    events = [ev_entry("gone-a1", 0, 2, "subtract", "3", "2026-11-02T08:59:00.000Z")] + _short_division("kept-a1")
+    session.write_text("".join(json.dumps(e) + "\n" for e in events), encoding="utf-8")
+    assert main(["import-session", str(session), "--store", str(tmp_path / "s.rl")]) == 0
+    out = capsys.readouterr()
+    assert "imported 1 attempts, 3 entries" in out.out
+    assert "skipped 1 entries" in out.err and "gone-a1" in out.err
+
+
+def test_reimport_replaces_error_types_after_a_classifier_change(mem, monkeypatch):
+    shows = ("MATCH (:Entry {id: 'cls-a1:e2'})-[:SHOWS]->(t:ErrorType) RETURN t.id AS t ORDER BY t")
+    events = _short_division("cls-a1", sub_value="2")
+    import_events(mem, events)
+    assert [r["t"] for r in mem.execute(shows)] == ["E_SUB_BASIC"]
+    monkeypatch.setattr(get("long_division"), "classify", lambda step, value, ctx: "E_SUB_REGROUP")
+    import_events(mem, events)
+    assert [r["t"] for r in mem.execute(shows)] == ["E_SUB_REGROUP"]

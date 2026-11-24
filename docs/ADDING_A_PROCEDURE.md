@@ -18,7 +18,7 @@ Create `src/stepwise/procedures/<name>.py` with a subclass of `stepwise.procedur
 | `error_types` | `ErrorTypeDef(id, name, description, points_to)`; always include `E_UNCLASSIFIED` |
 | `features` | `FeatureSpec(name, values, multi, description)`: the closed constraint list the agent may use |
 | `bug_models` | `BugModel(name, step_kinds, fn, weight)`: how the simulator produces plausible wrong values |
-| `entry_difficulty` | level a new student may start at; the validator allows +1 above the hardest attempted |
+| `entry_difficulty` | base difficulty level; the validator allows one level above this or above the hardest problem attempted, whichever is higher |
 
 and the methods:
 

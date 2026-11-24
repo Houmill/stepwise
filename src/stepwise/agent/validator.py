@@ -7,7 +7,8 @@ Checks, in order:
      (or its whole-procedure skill)
   4. the generator can produce a problem the student has not attempted
   5. the difficulty step is allowed: at most one level above the hardest problem
-     already attempted in that procedure (or its entry level)
+     already attempted in that procedure, or above its entry level, whichever is higher
+     (so with nothing attempted yet, entry level + 1)
 """
 
 from __future__ import annotations

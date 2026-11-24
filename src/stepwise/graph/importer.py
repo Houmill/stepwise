@@ -80,7 +80,12 @@ def read_events(path: Path) -> List[dict]:
     return out
 
 
-def group_attempts(events: Iterable[dict]) -> List[Dict[str, Any]]:
+def group_attempts(events: Iterable[dict], skipped: Optional[List[dict]] = None) -> List[Dict[str, Any]]:
+    """Events grouped per attempt, in start order.
+
+    An entry whose attempt has no ``attempt_start`` earlier in the file is an error, unless
+    ``skipped`` is given: then it is left out and appended there. (A browser session cleared in
+    the middle of a problem, before that was fixed, holds such entries.)"""
     attempts: Dict[str, Dict[str, Any]] = {}
     order: List[str] = []
     for ev in events:
@@ -93,7 +98,10 @@ def group_attempts(events: Iterable[dict]) -> List[Dict[str, Any]]:
             order.append(aid)
         elif t == "entry":
             if aid not in attempts:
-                raise ImportError_(f"entry for unknown attempt {aid}")
+                if skipped is None:
+                    raise ImportError_(f"entry for unknown attempt {aid}")
+                skipped.append(ev)
+                continue
             attempts[aid]["entries"].append(ev)
         elif t == "attempt_end":
             if aid in attempts:
@@ -238,6 +246,13 @@ def write_attempt(conn, ja: JudgedAttempt) -> None:
             "UNWIND $rows AS r MATCH (o:Entry {id: r.old}), (n:Entry {id: r.new}) MERGE (o)-[:REPLACED_BY]->(n)",
             {"rows": reps},
         )
+    # SHOWS and FITS come from the classifier, so they are rewritten, not merged: after a
+    # classifier change, a re-import must not leave an entry linked to its old error type too.
+    for rel in ("SHOWS", "FITS"):
+        conn.execute(
+            f"MATCH (:Attempt {{id: $aid}})-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(:Entry)-[r:{rel}]->() DELETE r",
+            {"aid": ja.id},
+        )
     errs = [{"id": e.id, "et": e.error_type} for e in ja.entries if e.error_type]
     if errs:
         conn.execute(
@@ -268,12 +283,14 @@ def link_timeline(conn, alias: str) -> None:
 
 
 def import_events(conn, events: List[dict], registry: Optional[Dict[str, Procedure]] = None,
-                  recompute: bool = True, vocabulary: bool = True) -> List[JudgedAttempt]:
-    """Judge and write every attempt; recompute mastery after each one (history)."""
+                  recompute: bool = True, vocabulary: bool = True,
+                  skipped: Optional[List[dict]] = None) -> List[JudgedAttempt]:
+    """Judge and write every attempt; recompute mastery after each one (history).
+    ``skipped``: see :func:`group_attempts`."""
     cfg = load_config()
     if vocabulary:
         load_vocabulary(conn, registry)
-    raws = group_attempts(events)
+    raws = group_attempts(events, skipped)
     judged = [judge_attempt(r, registry, cfg["idle_cap_ms"]) for r in raws]
     judged.sort(key=lambda j: (j.started_at, j.id))
     aliases = sorted({j.student for j in judged})
@@ -291,5 +308,6 @@ def import_events(conn, events: List[dict], registry: Optional[Dict[str, Procedu
     return judged
 
 
-def import_session_file(conn, path: Path, registry: Optional[Dict[str, Procedure]] = None) -> List[JudgedAttempt]:
-    return import_events(conn, read_events(path), registry)
+def import_session_file(conn, path: Path, registry: Optional[Dict[str, Procedure]] = None,
+                        skipped: Optional[List[dict]] = None) -> List[JudgedAttempt]:
+    return import_events(conn, read_events(path), registry, skipped=skipped)
