@@ -265,3 +265,23 @@ test2 agent numbers in the README predate the new procedures too. Both splits ar
 procedure being worked (median 4.0 in both iterations), but any breadth-first coverage spends problems on
 sub-skills the simulator never makes weak. The current committed policy (r4) is unchanged: dev median 7.0,
 18/18 stable, against 5.0, 17/18 for the final-answers baseline.
+
+## Repository review fixes (2026-11-24, author's request; not tuning)
+
+Bugs and gaps found by reading the whole repository, fuzzing the seven procedure modules (400 problems each,
+garbage and random entries) and trying edge cases through the CLI. No threshold, rule or policy changed: the dev
+diagnosis and agent tables are identical before and after, and rebuilt stores have the same counts per label.
+
+| Problem | Fix |
+|---|---|
+| A value such as `²` passes `str.isdigit` but `int` rejects it, so one entry aborted a whole session import; `٣` counted as 3 in Python but not in the browser engine | Digits are ASCII 0–9 only (`procedures/base.py::is_digits`); such values are wrong entries |
+| A browser session downloaded mid-problem and again later left mastery stale: the attempt was known, so its new entries never triggered a recompute (2026-11-24 fix above, "recompute only for attempts new to the store", was too narrow) | Recompute also when a known attempt has more entries or a later end; an unchanged re-import still writes nothing |
+| Two students with the same pseudonym were merged silently in the class store (the browser defaulted everyone to `me-01`) | `import-summary` refuses a summary whose mastery versions differ from those held under the alias; each browser gets its own random pseudonym. Not caught: two students under one alias with no skill in common |
+| `diagnose` and the teacher report always said the data is synthetic, also for a captured session | Both state the source from `Attempt.mode`; summary entries carry `mode`, and `stores/class.rl` was rebuilt with it (7,001 nodes, 14,310 relationships, as before) |
+| `diagnose --alias` with an unknown alias printed a diagnosis for nobody | Error naming the students in the store |
+| Malformed events, a missing store or an unknown query printed a traceback | One `error:` line, exit code 2 |
+| `replaces` was not checked; times were compared as strings whatever their form; the session fallback was not checked for rejection | `replaces` must be an earlier entry on the same step; times are stored as UTC `…sssZ`; a rejected fallback raises |
+| `anthropic>=0.40` predates the parameters the live agent sends | `anthropic>=2.13` (parameters checked in that release; the live agent is still unrun) |
+| README did not say that the agent policies choose among different numbers of procedures, or that the diagnosis tables cover three procedures only | Stated above the agent table and under Limits |
+
+429 tests pass (9 new), 763 web unit tests, 6 browser tests, `scripts/verify_relate_cli.py` ALL OK.
