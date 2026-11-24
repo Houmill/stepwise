@@ -112,14 +112,18 @@ judged entries. `npm run e2e` drives a real browser through a division with one 
 ### Explore with an agent (MCP, optional)
 
 With the Relate CLI installed ([install page](https://relatedb.ai/docs/get-started/install)), any MCP client can
-query a store read-only, for example in Claude Code:
+query a store read-only through two tools, `read_cypher` and `get_schema`. For example, in Claude Code:
 
 ```
-claude mcp add stepwise-class -- relate serve --mcp stdio --database stores/class.rl --read-only
+cp stores/class.rl class.rl
+claude mcp add stepwise-class -- relate serve --mcp stdio --database "$PWD/class.rl" --read-only
 ```
 
 Then ask, for example: *"Which sub-skills block the most students, and what evidence supports each?"* The
 named queries in `queries/` are good starting points. Stepwise itself does not need the CLI.
+`python scripts/verify_relate_cli.py` checks that the CLI and the MCP server return exactly the Python rows for
+every named query on every committed store. The CLI sends anonymous usage metrics unless you set
+`DO_NOT_TRACK=1` or run `relate telemetry off`; the script sets `DO_NOT_TRACK=1`.
 
 ## Where the data lives
 
@@ -200,8 +204,8 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 
 - **Relate 1.2.0**: embedded Python library (`relate-db`), single-file `.rl` stores, in-memory stores,
   WebAssembly build (`@relate/relate-wasm`), Cypher path queries (bounded variable-length `REQUIRES*0..8`,
-  `EXISTS {}` subqueries, pattern comprehensions, `reduce`), uniqueness constraints, and MCP for external agents
-  (documented above; optional).
+  `EXISTS {}` subqueries, pattern comprehensions, `reduce`), uniqueness constraints, the `relate` CLI and its
+  MCP server for external agents (optional; cross-checked against the Python results).
 - **Libraries**: Python standard library and pytest; TypeScript, Vite, Vitest and Playwright for the browser tool;
   the Anthropic Python SDK (optional, live agent mode only).
 - **AI use**: Claude Code (Anthropic) was used to design, write and test this project under the author's direction,

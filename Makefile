@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: test eval agents stores fixtures web e2e report verify
+.PHONY: test eval agents stores fixtures web e2e report verify verify-cli
 
 test:            ## Python tests
 	$(PY) -m pytest -q
@@ -20,3 +20,5 @@ report:          ## teacher report from a copy of the class store
 	cp stores/class.rl class.tmp.rl && $(PY) -m stepwise teacher-report --store class.tmp.rl -o report.html; rm -f class.tmp.rl
 verify:          ## Relate VERIFY evidence
 	$(PY) scripts/verify_relate.py
+verify-cli:      ## CLI and MCP server give the same rows as Python (needs the relate CLI)
+	$(PY) scripts/verify_relate_cli.py

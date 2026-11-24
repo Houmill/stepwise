@@ -59,6 +59,21 @@ by anything in this repository.
 `tests/test_report.py`, `tests/test_agent.py`. **Confirmed**: CI run 45361530999 (2026-11-24) passed on
 ubuntu-latest, macos-latest and windows-latest, including the quick start `diagnose` on the committed store.
 
+### 6. The `relate` CLI and MCP server agree with the Python library — confirmed
+
+CLI v1.2.0 installed 2026-11-24 with the install page's `install.sh` (downloaded and read first; it verified the
+release signature and SHA-256: `Good "relate-release" signature ... relate-darwin-arm64: OK`). Evidence:
+`python scripts/verify_relate_cli.py` (every check on its own temp copy, `DO_NOT_TRACK=1`):
+- all three committed stores: node/relationship/label/type counts and every named query (root cause, mastery
+  summary, error patterns, recent attempts/evidence, skill timeline, proposal audit, attempt replay, class
+  queries) return **identical rows** from `relate --database X --read-only --json` and from `relate-db`;
+- `--read-only` refuses a write (`WriteOnReadOnlyAccessDatabase`);
+- a node written by the CLI is read back by Python;
+- `relate serve --mcp stdio --database class.rl --read-only` (server `relate-mcp 1.2.0`, MCP protocol
+  2025-06-18) exposes `read_cypher` (parameters supported) and `get_schema`; every named query through
+  `read_cypher` gives the Python rows; a `CREATE` is refused.
+Result: `ALL OK`, 85 checks.
+
 ## Surprises and working patterns
 
 | What | Message | Fix |
@@ -70,6 +85,11 @@ ubuntu-latest, macos-latest and windows-latest, including the quick start `diagn
 | Batched loads | ~1 ms per `UNWIND $rows` statement for our sizes | Use `UNWIND` batches; one transaction per attempt. |
 | Properties | lists of ints/strings, `null`, bools round-trip | Structured values (`Proposal.constraints`) are stored as JSON strings. |
 | `NOT EXISTS { MATCH ... WHERE ... }` nested twice | works | used in `queries/root_cause.cypher` |
+| `relate.connect(Path(...))` | `TypeError: argument 'path': 'PosixPath' object cannot be converted to 'PyString'` | Pass `str(path)`. |
+| CLI telemetry | `relate telemetry status` → `enabled (default)` | Set `DO_NOT_TRACK=1` (or `RELATE_TELEMETRY=off`) per process; `relate telemetry off` persists it. |
+| MCP `read_cypher` result | one text block holding the JSON envelope (`columns`, `rows`, `plan`, timings, `error`) | Parse the text as JSON. |
+| MCP `read_cypher` with a write | `Only MATCH queries are allowed for read-query` (`isError: true`) | Expected on `--read-only`; all ten named queries pass. |
+| `relate info --database X.rl` | prints counts at the last checkpoint without opening the store | Quick look at a store. |
 | WASM `RelateDb.open('opfs://x')` outside a worker | `storage error: OPFS needs a dedicated worker` | The web tool uses `new RelateDb()` (`:memory:`) on the main thread. |
 
 ## Not used, on purpose
