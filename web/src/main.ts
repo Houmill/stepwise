@@ -36,13 +36,17 @@ function now(): string {
   return new Date().toISOString();
 }
 
-function parseOperands(text: string): number[] | null {
+function parseOperands(pid: string, text: string): number[] | null {
+  const proc = PROCEDURES[pid];
+  if (proc.parseOperands) return proc.parseOperands(text);
   const ops = text.split(/[^0-9]+/).filter(Boolean).map((x) => parseInt(x, 10));
   return ops.length === 2 ? ops : null;
 }
 
 function describe(p: Problem): string {
   const [a, b] = p.operands;
+  const proc = PROCEDURES[p.procedure];
+  if (proc.describe) return proc.describe(p);
   if (p.procedure === "long_division") return `Divide ${a} by ${b}. Write each quotient digit, product, difference and brought-down digit, then the remainder.`;
   if (p.procedure === "subtraction") return `Subtract ${b} from ${a}. Write regrouped digits in the small boxes above.`;
   return `Multiply ${a} by ${b}. Write carries in the small boxes above.`;
@@ -53,7 +57,7 @@ function startProblem() {
   const alias = ($("alias") as HTMLInputElement).value.trim() || "me-01";
   const pid = ($("procedure") as HTMLSelectElement).value;
   const proc = PROCEDURES[pid];
-  let ops = parseOperands(($("operands") as HTMLInputElement).value);
+  let ops = parseOperands(pid, ($("operands") as HTMLInputElement).value);
   if (!ops || !proc.validOperands(ops)) {
     if (ops) setResult(`Those numbers are outside what this procedure supports; using a random problem.`, "");
     do ops = proc.randomOperands(Math.random); while (!proc.validOperands(ops));
@@ -88,7 +92,7 @@ function renderGrid() {
     el.className = `cell text ${cell.role ?? ""}`;
     el.textContent = cell.text ?? "";
     el.setAttribute("aria-hidden", "true");
-    place(el, cell.r, cell.c);
+    place(el, cell.r, cell.c, cell.w ?? 1);
     grid.appendChild(el);
   }
   for (const ln of lay.lines) {
@@ -111,10 +115,11 @@ function renderGrid() {
       wrap.appendChild(pre);
     }
     const input = document.createElement("input");
-    input.inputMode = "numeric";
+    const decimal = st.kind === "align" || st.kind === "point";
+    input.inputMode = decimal ? "decimal" : "numeric";
     input.autocomplete = "off";
-    input.setAttribute("pattern", "[0-9]*");
-    input.maxLength = Math.max(2, (cell.w ?? 1) + 1);
+    input.setAttribute("pattern", decimal ? "[0-9.]*" : "[0-9]*");
+    input.maxLength = Math.max(decimal ? 6 : 2, (cell.w ?? 1) + 1);
     input.dataset.step = String(st.index);
     input.setAttribute("aria-label", `Step ${st.index + 1}: ${st.kind.replace("_", " ")}`);
     input.addEventListener("keydown", (e) => {
@@ -210,7 +215,10 @@ const SVG = "http://www.w3.org/2000/svg";
 const SHORT: Record<string, string> = {
   estimate: "estimate", multiply: "multiply", subtract: "subtract", bring_down: "bring dn", remainder: "remain.",
   regroup: "regroup", subtract_column: "column", result_digit: "digit", multiply_digit: "multiply",
-  carry: "carry", shift: "shift", add_column: "add",
+  carry: "carry", shift: "shift", add_column: "add", lead_digit: "lead",
+  align: "align", point: "point", common_den: "common", convert_num1: "convert", convert_num2: "convert",
+  combine_num: "combine", result_den: "denom.", simplify_num: "simplify", simplify_den: "simplify",
+  mul_num: "num ×", mul_den: "den ×",
 };
 
 function el(tag: string, attrs: Record<string, string | number>, parent: Element, text?: string): SVGElement {
@@ -274,7 +282,8 @@ function refreshGraph() {
     el("line", { class: "edge", x1: x, y1: stepY + 30, x2: x, y2: y - 13 }, edges);
     const gg = el("g", { class: `entry ${e.ok === false ? "wrong" : e.ok === null ? "unjudged" : ""}` }, svg);
     el("circle", { cx: x, cy: y, r: 13 }, gg);
-    el("text", { x, y: y + 4, "text-anchor": "middle" }, gg, e.value);
+    const label = e.value.length > 4 ? `${e.value.slice(0, 4)}…` : e.value;
+    el("text", { x, y: y + 4, "text-anchor": "middle", style: `font-size: ${e.value.length > 3 ? 8 : e.value.length > 2 ? 10 : 12}px` }, gg, label);
     if (e.error) el("path", { class: "edge", d: `M${x},${y + 13} L${errX(e.error) + errW / 2},${errY}` }, edges);
   }
   for (const e of g.entries) {

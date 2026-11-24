@@ -29,6 +29,8 @@ SOURCE_URL = f"https://cdn.learningcommons.org/knowledge-graph/{VERSION}/exports
 CORE_CODES = [
     "3.OA.C.7", "3.NBT.A.2", "4.NBT.A.1", "4.NBT.B.4", "4.NBT.B.5",
     "4.NBT.B.6", "5.NBT.B.5", "5.NBT.B.6", "6.NS.B.2",
+    # added with column addition, decimals and fractions
+    "2.NBT.B.5", "4.NF.A.1", "4.NF.B.3", "5.NF.A.1", "5.NF.B.4", "5.NBT.B.7",
 ]
 
 

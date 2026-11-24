@@ -21,3 +21,10 @@ web/playwright-report/
 /browser.rl
 /s.json
 stepwise-session-*.jsonl
+
+# simulator-variant splits: regenerate with `make variants` (deterministic)
+/data/synth/*-a/
+/data/synth/*-b/
+/data/truth/*-a/
+/data/truth/*-b/
+/.cache/

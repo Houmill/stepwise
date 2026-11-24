@@ -5,7 +5,10 @@ from __future__ import annotations
 from typing import Dict, Iterable, List, Optional
 
 from .base import E_UNCLASSIFIED, ErrorTypeDef, Problem, Procedure, Step  # noqa: F401
+from .addition import Addition
+from .decimals import Decimals
 from .division import LongDivision
+from .fractions import FractionAddSub, FractionMultiply
 from .multiplication import Multiplication
 from .subtraction import Subtraction
 
@@ -17,7 +20,7 @@ def register(proc: Procedure) -> Procedure:
     return proc
 
 
-for _p in (Subtraction(), LongDivision(), Multiplication()):
+for _p in (Subtraction(), LongDivision(), Multiplication(), Addition(), Decimals(), FractionAddSub(), FractionMultiply()):
     register(_p)
 
 

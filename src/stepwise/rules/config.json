@@ -1,6 +1,7 @@
 {
-  "rules_version": "r3",
+  "rules_version": "r4",
   "window": 12,
+  "min_window_attempts": 4,
   "min_opportunities": 6,
   "stale_days": 30,
   "mastered_min_accuracy": 0.85,

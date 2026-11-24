@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
@@ -207,6 +208,12 @@ class Procedure(ABC):
         wrote upstream*, or None when no sensible value exists. The list of steps
         (indices, kinds, skills) never depends on ``prior_entries``."""
 
+    def accepts(self, step: Step, value: Optional[str], expected: Optional[str]) -> bool:
+        """Whether a typed value is right for a step whose expected value is ``expected``.
+        Default: the same value. A procedure overrides this where several answers are right
+        (e.g. any common denominator, not only the least)."""
+        return same(value, expected)
+
     @abstractmethod
     def classify(self, step: Step, value: str, context: Context) -> str:
         """Exactly one error type id for an entry that is wrong given prior."""
@@ -230,13 +237,22 @@ class Procedure(ABC):
         return [b for b in self.bug_models if kind in b.step_kinds]
 
 
+_DECIMAL = re.compile(r"^(\d*)\.(\d*)$")
+
+
 def norm(value: Optional[str]) -> str:
-    """Canonical comparison form of a typed value (strip spaces and leading zeros)."""
+    """Canonical comparison form of a typed value: strip spaces and leading zeros; a decimal
+    also loses trailing zeros after the point ("03.50" -> "3.5", "4.0" -> "4", ".5" -> "0.5")."""
     if value is None:
         return ""
     v = str(value).strip()
     if v.isdigit():
         return str(int(v))
+    m = _DECIMAL.match(v)
+    if m and (m.group(1) or m.group(2)):
+        whole = str(int(m.group(1) or "0"))
+        frac = m.group(2).rstrip("0")
+        return f"{whole}.{frac}" if frac else whole
     return v
 
 

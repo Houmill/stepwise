@@ -32,8 +32,12 @@ and the methods:
   steps never depends on `prior_entries`.
 - `classify(step, value, context)`: exactly one error type id for an entry that is wrong given prior. Document
   the rule order in the docstring; ambiguous cases get tests.
+- `accepts(step, value, expected)` (optional): override when a step has more than one right answer. The default
+  compares normalised values (`007` = `7`, `2.50` = `2.5`); `FractionAddSub` accepts any common denominator up to
+  144. The importer, simulator and browser all judge through this hook.
 - `final_correct(problem, final_values)`.
-- `layout(problem)`: a grid of cells (`{"r", "c", "text"}` or `{"r", "c", "step", "w"}`) and lines (`{"type": "h", "r", "c0", "c1"}`), which
+- `layout(problem)`: a grid of cells (`{"r", "c", "text"}` or `{"r", "c", "step", "w"}`; `w` widens a text or input
+  cell over several columns, for values such as `12.50`) and lines (`{"type": "h", "r", "c0", "c1"}`), which
   the browser renders generically.
 
 Shared error ids must point to the same skills in every procedure (`error_vocabulary` checks this).
@@ -53,6 +57,15 @@ cases for `correct_given_prior`, and two classifier cases per error type plus am
 
 ## 4. Browser (optional)
 
-The browser tool renders any `layout()`. To make a procedure workable in the browser, port `expected_steps` to
-`web/src/procedures/` and add it to `python -m stepwise export-web-fixtures`; `web/test/engines.test.ts`
-then checks the two implementations agree.
+The browser tool renders any `layout()`. To make a procedure workable in the browser, port it to
+`web/src/engine/<name>.ts` (steps, classifier, `accepts` if any, layout; optionally `parseOperands` for typed
+input such as `1/3 + 1/4` and `describe` for the prompt), register it in `web/src/engine/index.ts`, add an
+`<option>` in `web/index.html`, and add problems to `EXTRA` in `src/stepwise/webfixtures.py`. Then
+`python -m stepwise export-web-fixtures` and `npm test` check the two implementations agree on every step,
+judgement and error type, and `e2e/practice.spec.ts` has one browser run per procedure.
+
+## 5. Simulated students
+
+To include it in the tracking trials, add it to `ALL_PROCEDURES` and `MIX_ALL` in `synth/variants.py` (and any
+gap candidates to `GAP_CANDIDATES_ALL`). The classic splits (`dev`, `test`, `test2`) keep the original three
+procedures so they reproduce byte for byte.

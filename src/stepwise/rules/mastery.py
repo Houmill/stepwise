@@ -1,6 +1,9 @@
 """Deterministic mastery rules (BUILD_BRIEF section 10).
 
-Per skill, from the student's most recent opportunities. An opportunity is the
+Per skill, from the student's most recent opportunities: the last ``window``
+opportunities, widened to every opportunity of the last ``min_window_attempts``
+attempts when those hold more (one problem can exercise a skill five times, so
+a window of 12 could otherwise rest on two or three problems). An opportunity is the
 *first* entry on a step that exercises the skill (and has a sensible expected
 value given the student's own earlier entries). For a whole-procedure skill
 (e.g. ``long_division``) an opportunity is one attempt of that procedure,
@@ -11,6 +14,7 @@ Status, in this order:
   unknown     fewer than ``min_opportunities`` in the window, or the newest is stale
   struggling  accuracy <= ``struggling_max_accuracy``, or one error type (not
               E_UNCLASSIFIED) on >= ``repeat_error_count`` opportunities in the window
+              (and, if set, on at least ``repeat_error_min_share`` of them)
   mastered    accuracy >= ``mastered_min_accuracy``
   developing  everything else
 
@@ -18,6 +22,9 @@ A new Mastery node is written only when a skill's status changes: it is
 ``current``, SUPERSEDES the previous one (set ``current: false``), and is
 BASED_ON every entry of the window. Unchanged evidence creates nothing.
 Time never decides a status.
+
+Two optional keys exist only for the tracking trials in eval/trackers.py and are off in the
+shipped config: ``repeat_error_min_share`` and ``max_window`` (a cap on the widened window).
 """
 
 from __future__ import annotations
@@ -47,6 +54,7 @@ class Opportunity:
     ok: bool
     errors: Tuple[str, ...]
     evidence: Tuple[str, ...]
+    attempt: str = ""  # empty: the opportunity counts as its own attempt
 
 
 @dataclass
@@ -61,7 +69,20 @@ class Judgement:
 
 def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) -> Judgement:
     """Pure function: the status for one skill from its opportunities (oldest first)."""
-    window = opps[-cfg["window"]:]
+    start = max(0, len(opps) - cfg["window"])
+    k = cfg.get("min_window_attempts", 0)
+    if k:
+        seen: List[str] = []
+        for i in range(len(opps) - 1, -1, -1):
+            key = opps[i].attempt or f"#{i}"
+            if key not in seen:
+                if len(seen) == k:
+                    break
+                seen.append(key)
+            start = min(start, i)
+    if cfg.get("max_window"):
+        start = max(start, len(opps) - cfg["max_window"])
+    window = opps[start:]
     n = len(window)
     evidence: List[str] = []
     for o in window:
@@ -73,7 +94,7 @@ def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) 
     rep = None
     if counts:
         et, c = max(sorted(counts.items()), key=lambda kv: kv[1])
-        if c >= cfg["repeat_error_count"]:
+        if c >= cfg["repeat_error_count"] and c >= cfg.get("repeat_error_min_share", 0) * n:
             rep = et
     stale = False
     if window:
@@ -91,11 +112,11 @@ def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) 
 
 
 STEP_OPPS = """
-MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:HAS_STEP]->(s:Step)-[:EXERCISES]->(k:Skill)
+MATCH (:Student {alias: $alias})-[:MADE]->(a:Attempt)-[:HAS_STEP]->(s:Step)-[:EXERCISES]->(k:Skill)
 MATCH (s)-[:HAS_ENTRY]->(e:Entry {is_first: true})
 WHERE e.correct_given_prior IS NOT NULL AND e.at <= $as_of
 OPTIONAL MATCH (e)-[:SHOWS]->(t:ErrorType)
-RETURN k.id AS skill, e.id AS entry, e.at AS at, e.correct_given_prior AS ok, t.id AS error
+RETURN k.id AS skill, a.id AS attempt, e.id AS entry, e.at AS at, e.correct_given_prior AS ok, t.id AS error
 ORDER BY skill, at, entry
 """
 
@@ -124,7 +145,7 @@ def collect_opportunities(conn, alias: str, as_of: str) -> Dict[str, List[Opport
     out: Dict[str, List[Opportunity]] = {}
     for r in conn.execute(STEP_OPPS, {"alias": alias, "as_of": as_of}):
         err = (r["error"],) if r["error"] else ()
-        out.setdefault(r["skill"], []).append(Opportunity(r["at"], bool(r["ok"]), err, (r["entry"],)))
+        out.setdefault(r["skill"], []).append(Opportunity(r["at"], bool(r["ok"]), err, (r["entry"],), r["attempt"]))
     for r in conn.execute(WHOLE_OPPS, {"alias": alias, "as_of": as_of}):
         ents = sorted(r["entries"], key=lambda e: (e["at"], e["id"]))
         wrong = [e for e in ents if e["first"] and e["ok"] is False]
@@ -132,7 +153,7 @@ def collect_opportunities(conn, alias: str, as_of: str) -> Dict[str, List[Opport
         errors = tuple(sorted({e["error"] for e in wrong if e["error"]}))
         if not evidence:
             continue
-        out.setdefault(r["skill"], []).append(Opportunity(r["at"], bool(r["ok"]), errors, evidence))
+        out.setdefault(r["skill"], []).append(Opportunity(r["at"], bool(r["ok"]), errors, evidence, r["attempt"]))
     for k in out:
         out[k].sort(key=lambda o: o.at)
     return out

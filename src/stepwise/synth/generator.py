@@ -39,8 +39,8 @@ LEVELS = {"strong": 0.97, "ok": 0.85, "gap": 0.35}
 SELF_CORRECT = {"strong": 0.5, "ok": 0.3, "gap": 0.1}
 PROPAGATION = 0.25
 RANDOM_BUG_SHARE = 0.08
-SPLIT_SEEDS = {"dev": 1101, "test": 2202}
-SPLIT_SIZES = {"dev": 30, "test": 30}
+SPLIT_SEEDS = {"dev": 1101, "test": 2202, "test2": 3303}  # test2: generated after r4, run once
+SPLIT_SIZES = {"dev": 30, "test": 30, "test2": 30}
 START = datetime(2026, 11, 2, 8, 30, tzinfo=timezone.utc)
 
 ARCHETYPES: List[Tuple[str, float]] = [
@@ -111,13 +111,35 @@ class Truth:
     speed: float
     n_problems: int
     bug_log: List[Dict[str, Any]] = field(default_factory=list)
+    # variant fields (absent from classic truth files)
+    variant: str = "classic"
+    hidden_links: List[List[str]] = field(default_factory=list)  # [source, target]: a gap weakens target, off the graph
+    learning: Dict[str, float] = field(default_factory=dict)      # skill -> share of the distance to `learn_to` per opportunity
+    learn_to: float = 0.0
+    forget_half_life_days: float = 0.0
+    trace: List[Dict[str, Any]] = field(default_factory=list)     # per attempt: the learning skills' p at its start
 
     def to_json(self) -> str:
-        return json.dumps(asdict(self), indent=1, sort_keys=True)
+        d = asdict(self)
+        for k, default in _VARIANT_DEFAULTS.items():
+            if d.get(k) == default:
+                d.pop(k)
+        return json.dumps(d, indent=1, sort_keys=True)
+
+    def p_right(self, skill: str, attempt_index: Optional[int] = None) -> float:
+        """True probability of a right first entry on the skill (before attempt ``attempt_index``)."""
+        p = self.effective.get(skill, LEVELS["strong"])
+        if attempt_index is not None and self.trace and skill in self.learning:
+            p = self.trace[min(attempt_index, len(self.trace) - 1)]["p"][skill]
+        return p * (1 - self.slip)
 
     @staticmethod
     def from_json(text: str) -> "Truth":
         return Truth(**json.loads(text))
+
+
+_VARIANT_DEFAULTS = {"variant": "classic", "hidden_links": [], "learning": {}, "learn_to": 0.0,
+                     "forget_half_life_days": 0.0, "trace": []}
 
 
 def make_truth(alias: str, split: str, seed: int, archetype: str, registry=None) -> Truth:
@@ -158,9 +180,28 @@ class SimStudent:
     def __init__(self, truth: Truth, registry=None):
         self.truth = truth
         self.registry = registry if registry is not None else default_registry()
+        self.p = dict(truth.effective)      # current proficiency (changes only for learning students)
+        self.p0 = dict(truth.effective)
+        self.last_practice: Dict[str, datetime] = {}
 
     def _p_right(self, skill: str) -> float:
-        return self.truth.effective.get(skill, LEVELS["strong"]) * (1 - self.truth.slip)
+        return self.p.get(skill, LEVELS["strong"]) * (1 - self.truth.slip)
+
+    def begin_attempt(self, at: datetime) -> Dict[str, float]:
+        """Forgetting since the last practice; returns the learning skills' p at the start of the attempt."""
+        hl = self.truth.forget_half_life_days
+        for s in self.truth.learning:
+            if hl and s in self.last_practice:
+                days = (at - self.last_practice[s]).total_seconds() / 86400
+                if days > 1:
+                    self.p[s] = self.p0[s] + (self.p[s] - self.p0[s]) * 0.5 ** (days / hl)
+        return {s: round(self.p[s], 4) for s in sorted(self.truth.learning)}
+
+    def _practised(self, skill: str, at: datetime) -> None:
+        rate = self.truth.learning.get(skill)
+        if rate:
+            self.p[skill] += rate * (self.truth.learn_to - self.p[skill])
+            self.last_practice[skill] = at
 
     def _wrong_value(self, proc: Procedure, problem: Problem, step: Step, gp: str,
                      prior: Dict[int, str], rng: random.Random) -> Tuple[str, str]:
@@ -170,7 +211,7 @@ class SimStudent:
                 if b.weight <= 0:
                     continue
                 v = b.fn(problem, step, gp, prior, rng)
-                if v is not None and not same(v, gp):
+                if v is not None and not proc.accepts(step, v, gp):
                     options.append((b.weight, b.name, v))
             if options:
                 total = sum(w for w, _, _ in options)
@@ -183,7 +224,7 @@ class SimStudent:
         for b in proc.bug_models_for(step.kind):
             if b.name == "random":
                 v = b.fn(problem, step, gp, prior, rng)
-                if v is not None and not same(v, gp):
+                if v is not None and not proc.accepts(step, v, gp):
                     return v, "random"
         return str(int(gp) + 11) if gp and gp.isdigit() else "99", "random"
 
@@ -231,6 +272,8 @@ class SimStudent:
             if bug:
                 bugs.append({"entry_id": eid, "bug": bug, "skill": step.skill, "step_kind": step.kind})
             prior[step.index] = value
+            if gp is not None:
+                self._practised(step.skill, t)
             if bug and rng.random() < SELF_CORRECT[level]:
                 ms2 = int(rng.uniform(1500, 6000) * self.truth.speed)
                 t = t + timedelta(milliseconds=ms2)

@@ -102,7 +102,7 @@ class Subtraction(Procedure):
         ErrorTypeDef("E_SUB_BASIC", "Subtraction slip", "A subtraction that needs no regrouping is wrong.", ("sub_no_regroup",)),
         ErrorTypeDef("E_SUB_REGROUP", "Regrouping missed", "A subtraction that needs regrouping is wrong, including the smaller-from-larger pattern.", ("sub_regroup",)),
         ErrorTypeDef("E_REGROUP_ZERO", "Borrow across zero", "A borrow across a zero digit is wrong.", ("sub_regroup",)),
-        ErrorTypeDef("E_PLACE_VALUE", "Digits misaligned", "A digit was subtracted from the wrong column, or copied down wrongly.", ("place_value",)),
+        ErrorTypeDef("E_PLACE_VALUE", "Digits misaligned", "A digit was taken from the wrong column, or copied down wrongly.", ("place_value",)),
         ErrorTypeDef(E_UNCLASSIFIED, "Unclassified", "Wrong, but no rule matches.", ()),
     )
     features = (

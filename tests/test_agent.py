@@ -101,3 +101,30 @@ def test_rejected_proposal_is_recorded(tmp_path):
         audit = run_query(c, "proposal_audit", {"alias": "dev-11"})
     assert res.rejections == 3 and res.fallbacks == 1
     assert len(audit) == 3 and not any(a["accepted"] for a in audit) and all(a["reject_reason"] for a in audit)
+
+
+class _View:
+    """A fixed graph view: no root cause, the given sub-skill evidence."""
+
+    def __init__(self, mastery):
+        self.mastery = mastery
+
+    def get_root_cause(self):
+        return {"causes": [], "not_enough_evidence": [], "struggling": [], "developing_beneath": []}
+
+    def get_mastery_summary(self):
+        return [{"skill": s, "whole_procedure": False, "status": st, "opportunities": n, "accuracy": acc}
+                for s, (st, n, acc) in self.mastery.items()]
+
+
+def test_graph_policy_probes_an_untested_skill_when_nothing_is_weak():
+    view = _View({"mult_facts_low": ("developing", 12, 0.75), "sub_regroup": ("mastered", 12, 1.0),
+                  "mult_carry": ("unknown", 0, None)})
+    d = GraphRulesPolicy().decide(view)
+    assert d.target_skill == "mult_carry" and d.procedure == "multiplication"
+    assert "too little evidence" in d.rationale
+
+
+def test_graph_policy_practises_a_clearly_weak_skill_before_exploring():
+    view = _View({"mult_facts_low": ("developing", 12, 0.5), "mult_carry": ("unknown", 0, None)})
+    assert GraphRulesPolicy().decide(view).target_skill == "mult_facts_low"

@@ -45,6 +45,12 @@ export interface Procedure {
   classify(step: Step, value: string, p: Problem, prior: Prior): string;
   finalCorrect(p: Problem, finalValues: Prior): boolean;
   layout(p: Problem): Layout;
+  /** Whether a typed value is right where `expected` is expected (default: the same value). */
+  accepts?(step: Step, value: string | null, expected: string | null): boolean;
+  /** Operands from what the student typed in the problem box, e.g. "12.5 + 3.75" (default: two whole numbers). */
+  parseOperands?(text: string): number[] | null;
+  /** One-line instruction shown above the grid. */
+  describe?(p: Problem): string;
 }
 
 export const E_UNCLASSIFIED = "E_UNCLASSIFIED";
@@ -65,10 +71,20 @@ export function fromDigits(ds: number[]): number {
   return parseInt(ds.slice().reverse().map(String).join(""), 10);
 }
 
+const DECIMAL = /^([0-9]*)\.([0-9]*)$/;
+
+/** Port of base.norm: strip spaces and leading zeros; a decimal also loses trailing zeros after the point. */
 export function norm(value: string | null | undefined): string {
   if (value === null || value === undefined) return "";
   const v = String(value).trim();
-  return /^[0-9]+$/.test(v) ? String(parseInt(v, 10)) : v;
+  if (/^[0-9]+$/.test(v)) return String(parseInt(v, 10));
+  const m = DECIMAL.exec(v);
+  if (m && (m[1] || m[2])) {
+    const whole = String(parseInt(m[1] || "0", 10));
+    const frac = m[2].replace(/0+$/, "");
+    return frac ? `${whole}.${frac}` : whole;
+  }
+  return v;
 }
 
 export function same(a: string | null | undefined, b: string | null | undefined): boolean {
@@ -76,6 +92,18 @@ export function same(a: string | null | undefined, b: string | null | undefined)
 }
 
 export const fdiv = (a: number, b: number) => Math.floor(a / b);
+
+export function gcd(a: number, b: number): number {
+  a = Math.abs(a); b = Math.abs(b);
+  while (b) [a, b] = [b, a % b];
+  return a;
+}
+
+export const lcm = (a: number, b: number) => (a * b) / gcd(a, b);
+
+export function accepts(proc: Procedure, step: Step, value: string | null, expected: string | null): boolean {
+  return proc.accepts ? proc.accepts(step, value, expected) : same(value, expected);
+}
 
 export function randint(rng: () => number, lo: number, hi: number): number {
   return lo + Math.floor(rng() * (hi - lo + 1));

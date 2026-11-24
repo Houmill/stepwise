@@ -15,7 +15,8 @@ A teacher marks a long division wrong. The final answer does not say *why*: a wr
 digit misjudged, or a subtraction that needed regrouping. The same child may be fine at division and stuck on
 subtraction, and more division practice will not help.
 
-Stepwise records every box the student fills in (subtraction, multiplication or long division), judges each step,
+Stepwise records every box the student fills in (column addition and subtraction, multiplication, long division,
+decimals, adding and multiplying fractions), judges each step,
 and asks the graph where the errors lead. Three things here are relationships, not rows:
 
 - **Skills depend on skills.** `long_division -[:REQUIRES]-> sub_regroup`, each sub-skill `PART_OF` a real
@@ -40,7 +41,7 @@ subtraction problems that need regrouping, and a deterministic validator checks 
 | Browser practice tool (`web/`) | WebAssembly (`@relate/relate-wasm` 1.2.0), in memory | live graph of the attempt as the student types |
 | External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-with-an-agent-mcp-optional)) |
 
-What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (24 standards and 14
+What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (52 standards and 26
 sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
 deterministic code: the importer writes steps, entries and error types; the mastery rules write judgements; the
 session loop writes the agent's proposals. The agent only reads, through named read-only queries in `queries/`.
@@ -129,11 +130,12 @@ every named query on every committed store. The CLI sends anonymous usage metric
 
 | Path | What | Mode in the README examples |
 |---|---|---|
-| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 917 nodes, 1,921 relationships | copied to `work.rl`, opened read-only by `diagnose` |
-| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 110 nodes, 211 relationships | copied, read-only |
-| `stores/class.rl` | teacher store for the 30 dev students: 6,592 nodes, 13,311 relationships | copied, read-only |
-| `data/curriculum/slice.jsonl` | 24 Common Core standards and 45 `BUILDS_TOWARDS` edges from Learning Commons v1.17.0 | loaded into every store |
-| `data/synth/{dev,test}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
+| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 970 nodes, 2,014 relationships | copied to `work.rl`, opened read-only by `diagnose` |
+| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 164 nodes, 313 relationships | copied, read-only |
+| `stores/class.rl` | teacher store for the 30 dev students: 6,667 nodes, 13,621 relationships | copied, read-only |
+| `data/curriculum/slice.jsonl` | 52 Common Core standards and 91 `BUILDS_TOWARDS` edges from Learning Commons v1.17.0 | loaded into every store |
+| `data/synth/{dev,test,test2}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
+| `data/synth/*-{a,b}/` (not committed) | simulator variants for the tracking trials: `make variants` | `eval/tracking.py` only |
 | `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
 | `data/recorded/` | recorded agent decisions for no-key replay | read by `--recorded` |
 | `queries/*.cypher` | the ten named queries | read-only; a test asserts no write clause |
@@ -144,26 +146,45 @@ Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwis
 
 ## Results
 
-Split `dev`: 30 synthetic students, seed 1101, rules `r3`. Reproduce with the commands above. The frozen
-`test` split (seed 2202) has not been run yet; it is run once, at the end, and reported here.
+30 synthetic students per split, working the three original procedures (the classic splits reproduce byte for
+byte). Everything was tuned on `dev` (seed 1101). `test` (seed 2202) was run once,
+under rules r3. Two fixes followed, both measured on `dev` only (see [Improvement log](docs/IMPROVEMENT_LOG.md)).
+`test2` (seed 3303) was generated after those fixes and run once, under r4. Reproduce any column with
+`python -m eval.run --split dev|test|test2 --agents`.
 
-**Diagnosis**, top-1 = the first named cause is a true gap (18 gap students):
+**Diagnosis**: top-1 means the first named cause is a true gap (18 gap students per split):
 
-| method | top-1 | top-2 | false positives (9 no-gap students) | abstains on thin data (3) |
-|---|---|---|---|---|
-| graph root cause (`root_cause`) | **94%** (17/18) | 94% | **22%** (2/9) | 67% (2/3) |
-| baseline A: lowest step accuracy, no prerequisites | 100% (18/18) | 100% | 78% (7/9) | 0% (0/3) |
-| baseline B: final answers only | 0% | 0% | 100% | 0% |
+| method | top-1 dev / test / test2 | false positives (9 no-gap) | abstains on thin data (3) |
+|---|---|---|---|
+| graph root cause (`root_cause`) | **94% / 94% / 100%** | **22% / 11% / 11%** | 67% / 100% / 100% |
+| baseline A: lowest step accuracy, no prerequisites | 100% / 100% / 100% | 78% / 100% / 100% | 0% / 0% / 0% |
+| baseline B: final answers only | 0% / 0% / 0% | 100% / 100% / 100% | 0% / 0% / 0% |
 
-**Agent**: problems until the diagnosis is correct and stays correct for 3 problems, with the same students, the
-same first problem and the same simulated behaviour per problem (median, budget 24):
+**Agent**: problems until the diagnosis is correct and stays correct for 3 problems (median, budget 24), and
+how many of the 18 gap students end with a correct diagnosis. Every policy gets the same students, the same
+first problem and the same simulated behaviour per problem:
 
-| policy | median problems | stable within budget |
+| policy | median dev / test / test2 | final correct dev / test / test2 |
 |---|---|---|
-| graph rules (reads mastery, root cause, evidence) | **3.5** | 16/18 |
-| final-answers rules (sees only right/wrong) | 5.0 | 17/18 |
-| random | 8.5 | 16/18 |
-| fixed easy-to-hard sequence | 9.0 | 17/18 |
+| graph rules (reads mastery, root cause, evidence) | **3.5** / 6.0 / **4.5** | **18 / 18 / 18** |
+| final-answers rules (sees only right/wrong) | 5.0 / 6.0 / 5.5 | 17 / 18 / 17 |
+| random | 8.5 / 6.0 / 9.0 | 16 / 15 / 18 |
+| fixed easy-to-hard sequence | 9.0 / 6.0 / 10.0 | 15 / 15 / 17 |
+
+(`test` ran before both fixes.)
+
+**What held and what did not.** On both held-out splits, the diagnosis kept its top-1 and its low
+false-positive rate, and it abstained on every thin-data student. The graph agent ended correct for all 18 gap
+students on every split. Its speed advantage is small and not consistent: one problem faster than the
+final-answers policy on `test2`, no faster on `test`. With 18 students per split, treat that as unproven.
+
+**Tracking over time.** Five simulator variants (all seven procedures; students who learn and forget, gaps
+off the graph, noisy students, irregular practice) each have a tuning and a held-out split of 40. Every 5th
+problem, the rule's status for each skill is compared with the simulator's true state. Fourteen plain-rule
+changes were tried (`eval/trackers.py`). Only deciding on less evidence scored better (held out: +0.61 vs
++0.52 for r4), and on `dev` it made the diagnosis abstain less on thin data (67% → 33%) and the agent slower, so
+r4 stays. BKT, run only as a reference, scored +0.13: it calls real gaps mastered too often. Results:
+[eval/tracking_results.md](eval/tracking_results.md).
 
 Full tables, per archetype, with every failure listed: [eval/results.md](eval/results.md). Improvement
 iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
@@ -173,13 +194,16 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 - **Synthetic students.** The simulator and the diagnosis share the same prerequisite graph, so these numbers
   are an upper bound on what real children would give. Baseline A names the gap as often as the graph here,
   because a simulated gap lowers that skill's step accuracy directly; it also names a "gap" for 7 of 9 fluent
-  students, where the graph's rules name one for 2. The graph's other gains are the *path and evidence* (why
-  division fails), "not enough evidence" as an answer, and steering the agent.
-- **Remaining false positives**: two careless students, whose slips cluster on one skill. One gap student
-  (`zero_in_quotient`, 5 opportunities in 45 problems) gets no cause at all: too little evidence.
+  students on dev and 9 of 9 on both test splits, where the graph's rules name one for 2, 1 and 1. The graph's other gains
+  are the *path and evidence* (why division fails) and "not enough evidence" as an answer.
+- **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
+  a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
+  a true gap ranked second (test, `mult_facts_high`).
 - The agents compared above are **deterministic rule policies**. The language-model agent (`agent/llm.py`: same
   prompt and model for graph and baseline, different tools) runs with `--live` and an API key and records its
   decisions for keyless replay. No recorded LLM runs are committed yet.
+- **Students who learn are tracked worst**: on the held-out learning split the rule detects 33% of the moments a
+  skill is truly a gap and only 20% of its flags there are real, because 6 opportunities lag a changing state.
 - Classification covers documented bug patterns; about 8% of wrong entries stay `E_UNCLASSIFIED`.
 - The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
   hands over a JSONL session that Python imports (see [docs/RELATE_NOTES.md](docs/RELATE_NOTES.md)).
@@ -193,7 +217,7 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 ## Data and attribution
 
 - **Learning Commons Knowledge Graph** v1.17.0 (Common Good Learning Tools), Common Core State Standards for
-  Mathematics, filtered to 24 standards. See [data/curriculum/ATTRIBUTION.md](data/curriculum/ATTRIBUTION.md)
+  Mathematics, filtered to 52 standards. See [data/curriculum/ATTRIBUTION.md](data/curriculum/ATTRIBUTION.md)
   for source, licence and the exact filter. Rebuild with `python -m stepwise build-curriculum` after downloading
   the export to `data/curriculum/raw/`.
 - Sub-skills, `REQUIRES` edges, error types and bug models are authored for this project.

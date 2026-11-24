@@ -19,8 +19,8 @@ none contains a write clause). It never receives a connection.
 
 ## Graph
 
-Student store (one per student): `Student`, `Skill` (24 Common Core standards from Learning Commons v1.17.0 plus
-14 authored sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`.
+Student store (one per student): `Student`, `Skill` (52 Common Core standards from Learning Commons v1.17.0 plus
+26 authored sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`.
 Relationships as in BUILD_BRIEF section 7. Sub-skills are `PART_OF` real standards; `REQUIRES` between sub-skills
 is authored; `BUILDS_TOWARDS` between standards is imported.
 
@@ -34,9 +34,10 @@ in a long division is one error, not five. A step whose given-prior value does n
 `None` and is not an opportunity. Mastery and classification use `correct_given_prior` on **first** entries;
 replacements are kept (`REPLACED_BY`) but do not count.
 
-## Mastery (rules_version r3, `rules/config.json`)
+## Mastery (rules_version r4, `rules/config.json`)
 
-Per skill, window of the last 12 opportunities: `unknown` below 6 or older than 30 days; `struggling` at
+Per skill, window of the last 12 opportunities, widened to all opportunities of the last 4 attempts when
+those are more (one problem can hold five opportunities of a skill): `unknown` below 6 or older than 30 days; `struggling` at
 accuracy ≤ 0.60 or the same error type (not `E_UNCLASSIFIED`) on ≥ 4 opportunities; `mastered` ≥ 0.85;
 otherwise `developing`. Whole-procedure skills (`long_division`, `multi_subtraction`, `multi_multiplication`)
 count one opportunity per attempt, judged by the final answer.
@@ -59,7 +60,9 @@ enough evidence", not "no problem".
 Loop (`agent/session.py`): read tools → propose (procedure, constraints from a closed list, target skill,
 rationale) → validator (procedure exists, constraints allowed, skill exists and is exercised, a new problem
 exists, difficulty at most one level above the hardest attempted) → Proposal node → generator → attempt →
-import → mastery. Up to three proposals per problem; after three rejections a deterministic fallback.
+import → mastery. Up to three proposals per problem; after three rejections a deterministic fallback. The rule-based graph
+policy practises the root cause; with none, it probes an untested sub-skill while nothing seen is clearly weak,
+else the weakest one.
 
 Policies compared over the same simulated students and seeds:
 - graph agent: tools = mastery summary, root cause with evidence, recent evidence per skill, catalog with skills.
@@ -77,10 +80,20 @@ prerequisite, plus a slip rate; wrong values come from the procedure's bug model
 single gap, two gaps, late gap, careless, clean, slow, thin. Truth (archetype, gaps, levels, bug log) goes to
 `data/truth/` only; `tests/test_synth.py` asserts no truth field or archetype name is in any store.
 
+`synth/variants.py` adds five variants with all seven procedures, for testing how well mastery is *tracked*:
+`base`, `learning` (gaps close with practice, fade after breaks; the truth file records the true proficiency at
+the start of every attempt), `offgraph` (gaps anywhere, no propagation, two hidden links), `noisy` (more slips,
+partial gaps, a third of wrong values random) and `irregular` (short sessions, breaks up to 60 days). Each has a
+tuning split (`-a`) and a held-out split (`-b`). `eval/tracking.py` compares rule statuses with the true state
+every 5th problem; `eval/trackers.py` holds the plain-rule candidates tried and BKT as a reference only. Results:
+`eval/tracking_results.md`; r4 was kept (`docs/IMPROVEMENT_LOG.md`, iterations T1–T3).
+
 ## Known limits
 
 - The simulator and the diagnosis share the prerequisite graph, so results on synthetic students are an upper
   bound; baseline A (lowest step accuracy) is strong here because a gap directly lowers step accuracy.
-- False positives on no-gap students: 22% on dev at r3 (two careless students whose slips cluster on one skill).
+- False positives on no-gap students: 22% on dev, 11% on test2 at r4 (careless students whose slips cluster on one skill).
   See `docs/IMPROVEMENT_LOG.md`.
 - Classification covers the documented bug patterns; ~8% of wrong entries stay `E_UNCLASSIFIED`.
+- Students who learn are tracked worst (held out: 33% of true-gap moments detected, 20% flag precision): a status
+  needs 6 opportunities, and the state changes within them.

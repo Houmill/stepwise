@@ -95,16 +95,23 @@ class GraphRulesPolicy:
             target = rc["not_enough_evidence"][0]
             why = f"{', '.join(rc['struggling'])} struggling but {target} is unresolved; gather evidence on it."
         else:
-            cands = [m for m in sub.values() if m["status"] != "mastered"]
-            if not cands:
-                cands = list(sub.values())
+            cands = [m for m in sub.values() if m["status"] != "mastered"] or list(sub.values())
             cands.sort(key=lambda m: (m["accuracy"] if m["accuracy"] is not None else 2.0,
                                       m["opportunities"], m["skill"]))
-            target = cands[0]["skill"]
-            acc = cands[0]["accuracy"]
-            n_opp = cands[0]["opportunities"]
-            seen = "no data" if acc is None else f"{acc:.0%} right on {n_opp} opportunities"
-            why = f"No root cause yet. {target} has the weakest evidence ({seen}); probe it."
+            weakest = cands[0]["accuracy"]
+            # Coverage: when nothing seen so far is clearly weak, a sub-skill nobody has seen enough of is the
+            # likeliest hiding place for a gap; probe the one with the fewest opportunities.
+            untested = sorted((m for m in sub.values() if unresolved(m["skill"]) and best_probe(m["skill"])),
+                              key=lambda m: (m["opportunities"], m["skill"]))
+            if untested and (weakest is None or weakest > cfg["struggling_max_accuracy"]):
+                target, n_opp = untested[0]["skill"], untested[0]["opportunities"]
+                why = (f"No root cause yet and nothing seen so far is clearly weak. {target} has too little "
+                       f"evidence to judge ({n_opp} opportunities, {cfg['min_opportunities']} needed); probe it.")
+            else:
+                target = cands[0]["skill"]
+                acc, n_opp = cands[0]["accuracy"], cands[0]["opportunities"]
+                seen = "no data" if acc is None else f"{acc:.0%} right on {n_opp} opportunities"
+                why = f"No root cause yet. {target} has the weakest evidence ({seen}); probe it."
         probe = best_probe(target, avoid=attempt)
         if probe is None:
             return Decision("long_division", {}, None, why + " (no procedure isolates it)", self.name)

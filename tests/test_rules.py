@@ -107,3 +107,20 @@ def test_cross_procedure_evidence_changes_the_division_root_cause(mem):
     assert sup["n"] == len(chain) - 1 and not any(sup["cur"])
     d2 = diagnose(mem, "r")
     assert "long_division" in d2.struggling and "sub_regroup" not in d2.top
+
+
+def test_window_spans_the_last_attempts_not_one_lucky_problem():
+    """Five opportunities per problem: one fully right problem must not outvote three weak ones."""
+    k = CFG["min_window_attempts"]
+    assert CFG["window"] < 5 * k  # otherwise the widening never applies here
+    o = []
+    for a, pattern in enumerate(["10000", "01000", "00100", "10000", "11111"]):  # oldest first
+        for i, c in enumerate(pattern):
+            o.append(Opportunity(f"2026-11-10T09:{a * 5 + i:02d}:00Z", c == "1", () if c == "1" else ("E_SUB_REGROUP",),
+                                 (f"a{a}:e{i}",), f"a{a}"))
+    j = judge("sub_regroup", o, AS_OF, CFG)
+    assert j.opportunities == 5 * k  # the last k attempts, not just the last 12 opportunities
+    assert j.status == "struggling" and j.accuracy == round(8 / 20, 4)
+    # Without attempt ids every opportunity is its own attempt: the plain window of 12.
+    plain = [Opportunity(x.at, x.ok, x.errors, x.evidence) for x in o]
+    assert judge("sub_regroup", plain, AS_OF, CFG).opportunities == CFG["window"]

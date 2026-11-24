@@ -90,7 +90,7 @@ class Multiplication(Procedure):
         ErrorTypeDef("E_MULT_FACT", "Multiplication fact", "A product is not the factor times the other factor (a neighbouring fact or near miss).", ("mult_facts_low", "mult_facts_high")),
         ErrorTypeDef("E_MULT_CARRY", "Carry dropped or wrong", "A carry was not added, or the wrong carry was added or written.", ("mult_carry",)),
         ErrorTypeDef("E_SHIFT", "Partial product not shifted", "The placeholder zero of the second row is missing or wrong.", ("partial_products",)),
-        ErrorTypeDef("E_ADD_CARRY", "Error adding rows", "A column of the sum of partial products is wrong.", ("add_carry",)),
+        ErrorTypeDef("E_ADD_CARRY", "Carrying error", "A column addition that takes or gives a carry is wrong (including adding the rows of a multiplication).", ("add_carry",)),
         ErrorTypeDef(E_UNCLASSIFIED, "Unclassified", "Wrong, but no rule matches.", ()),
     )
     features = (

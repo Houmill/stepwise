@@ -32,8 +32,12 @@ def cmd_show_steps(a) -> int:
 
 
 def cmd_generate(a) -> int:
-    from .synth.generator import generate_split
-    truths = generate_split(a.split, n=a.n, seed=a.seed)
+    from .synth.variants import SPLITS, generate_split
+    if a.seed is not None:
+        from .synth import generator
+        truths = generator.generate_split(a.split, n=a.n, seed=a.seed)
+    else:
+        truths = generate_split(a.split, n=a.n)
     from collections import Counter
     print(f"generated {len(truths)} students for split '{a.split}': {dict(Counter(t.archetype for t in truths))}")
     return 0
@@ -232,7 +236,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("procedure"); p.add_argument("operands", nargs="+"); p.set_defaults(fn=cmd_show_steps)
 
     p = sub.add_parser("generate", help="generate synthetic students and truth files")
-    p.add_argument("--split", default="dev", choices=["dev", "test"])
+    p.add_argument("--split", default="dev", choices=sorted(__import__("stepwise.synth.variants", fromlist=["SPLITS"]).SPLITS))
     p.add_argument("--n", type=int); p.add_argument("--seed", type=int); p.set_defaults(fn=cmd_generate)
 
     p = sub.add_parser("build-curriculum", help="filter the Learning Commons export to data/curriculum/slice.jsonl")

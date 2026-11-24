@@ -58,3 +58,107 @@ Metric: graph root-cause top-1 on dev (gap students, n=18). Guard: false-positiv
 `python -m eval.run --split dev --agents` on r3 (18 gap students, budget 24, stable = 3 in a row), deterministic
 policies only (no API key available): graph-rules median 3.5 problems to stable (final top-1 15/18), baseline-rules 5.0 (17/18),
 random 8.5, fixed sequence 9.0. Loop C (LLM prompt changes) needs live runs and has not started.
+
+## Test split — run once (2026-11-24, rules r3)
+
+`python -m eval.run --split test --agents`, run once at the author's request after tuning ended; no change was
+made in response and none will be tuned against it.
+- Diagnosis: top-1 94% (17/18), top-2 100%, FP 11% (1/9), abstain 100% (3/3), unclassified 9.8%. Baseline A:
+  top-1 100%, FP 100%. Failures: test-05 (careless, false positive), test-13 (truth `mult_facts_high`, ranked second
+  behind `quotient_estimate`).
+- Agents: median problems to stable 6.0 for all four policies; graph-rules and baseline-rules end correct for
+  18/18, random and fixed for 15/18. The dev advantage (3.5 vs 5.0) did not generalise.
+
+## Fixing false negatives (2026-11-24, author's request, measured on dev only)
+
+Diagnosis of the misses (dev agent runs, r3): dev-02 and dev-10 (gap `mult_carry`) never stabilised because the
+graph policy sorted sub-skills with no data last, so it never offered multiplication; dev-18 (gap `sub_regroup`)
+lost a correct diagnosis at problem 22 because the 12-opportunity window rested on 2–3 problems (≈5 opportunities
+each) and one fully correct problem lifted it to 10/12. dev-24 (`zero_in_quotient`, seen once in the log) is
+"not enough evidence" by design; the graph agent already finds it by probing. test-13 was not used (test is spent).
+
+### Agent iteration A — probe untested sub-skills first — REJECTED
+- Change: with no root cause, probe the sub-skill with the fewest opportunities before the weakest one.
+- Before: graph-rules stable 16/18, median 3.5, final top-1 15/18. After: stable 18/18, final 16/18, median
+  **5.5** (worse than the final-answers baseline's 5.0). Rejected: the median got clearly worse.
+
+### Agent iteration B — probe untested sub-skills only when nothing seen is clearly weak — ACCEPTED
+- Change (`GraphRulesPolicy`): as A, but only while the weakest known sub-skill is above
+  `struggling_max_accuracy`; otherwise practise the weakest as before.
+- After: stable **18/18**, median 3.5 (unchanged), final top-1 **17/18**; mean when found 4.2 → 4.7 only because
+  the two runs that never stabilised now do. Remaining miss: dev-18. 206 tests pass (2 new policy tests).
+
+### Loop B iteration 4 — window spans at least the last 4 attempts — ACCEPTED (r4)
+- Hypothesis: a window of the last 12 opportunities can rest on 2–3 problems; widening it to every opportunity
+  of the last `min_window_attempts` = 4 attempts (when that is more) stops one lucky or unlucky problem from
+  flipping a status, in either direction. The value 4 was fixed before measuring; no other value was tried.
+- After: diagnosis on dev unchanged (top-1 94%, top-2 94%, FP 22%, abstain 67%, unclassified 8.2%); graph agent
+  final top-1 17/18 → **18/18**, stable 18/18, median 3.5. 207 tests pass (1 new window test). Stores rebuilt.
+
+## Held-out split `test2` — run once (2026-11-24, rules r4)
+
+Seed 3303, generated after both fixes and run once with `python -m eval.run --split test2 --agents`.
+- Diagnosis: top-1 100% (18/18), top-2 100%, FP 11% (1/9: test2-01, careless), abstain 100% (3/3), unclassified
+  7.3%. Baseline A: top-1 100%, FP 100%.
+- Agents: graph-rules stable 18/18, median 4.5, final 18/18; baseline-rules 17/18, 5.5, 17/18; random 18/18,
+  9.0, 18/18; fixed 17/18, 10.0, 17/18.
+
+## New subjects (2026-11-24, author's request)
+
+Four procedures added in Python and TypeScript with shared fixtures: column addition, decimals add/subtract,
+fractions add/subtract, multiply fractions. 12 new sub-skills, 6 new Common Core codes (slice: 52 standards, 91
+buildsTowards). New `Procedure.accepts` hook: a step may accept more than one value (any common denominator up to
+144; decimals compared after normalising `2.50` = `2.5`). A mutation check showed the shared fixtures never compare
+trailing-zero decimals; `web/test/base.test.ts` closes that gap. The classic splits (dev, test, test2) are generated
+with the original three procedures and reproduce the committed files byte for byte (tested).
+
+## Tracking mastery: simulator variants and rule trials (2026-11-24, author's request)
+
+**Question.** How well does the mastery rule follow the true state of a student, and does a different plain rule
+do better? The author chose plain rules only (rule 3); BKT runs as a reference to beat, never in the product.
+
+**Data.** Five simulator variants (`src/stepwise/synth/variants.py`), each with a tuning split (`-a`) and a
+held-out split (`-b`), 40 students, all seven procedures, 60–90 problems per student:
+`base`; `learning` (gaps close with practice, fade after breaks: the true state changes); `offgraph` (gaps
+anywhere, no propagation, two hidden links the graph does not have); `noisy` (more slips, partial gaps 0.35–0.65,
+a third of wrong values random); `irregular` (2–8 problems per session, breaks up to 60 days, two favourite
+procedures). Splits are regenerated deterministically (`make variants`), not committed.
+
+**Metric (fixed before any trial).** Every 5th problem, every tracker judges every sub-skill with evidence; the
+judgement is compared with the simulator's true success rate at that moment (< 0.6 gap, ≥ 0.75 fine, between not
+scored). Score = detect − false alarm − 2 × false mastery, averaged over the five tuning splits. Coverage and, added
+after the first run as a stricter extra check, flag precision (share of struggling flags that are real gaps) are
+reported. Acceptance as in the loop protocol, plus: the classic dev diagnosis and agent results must not get
+clearly worse.
+
+**Baseline r4 (tuning).** Mean score +0.511: detect 70% on base, 40% learning, 70% offgraph, 63% noisy, 28%
+irregular; false alarm 1–4%; false mastery ≤ 1%; precision 22–57%. BKT reference: +0.188 (precise flags but false
+mastery up to 23% on noisy students). Diagnosis of the misses: 98–115 gap judgements per split are `unknown`
+(fewer than 6 opportunities); 54 noisy-split gaps are `developing` (partial gaps near 0.6); 19 irregular-split gaps
+are stale. Of the false flags, about two thirds come from accuracy noise on skills truly near 0.8 and about a
+third from the repeat-error rule, mostly on `add_carry` (it is exercised many times per problem, so four identical errors is easy to reach).
+
+### Iteration T1 — decide earlier — T1c chosen on tracking, then REJECTED on the product evals
+- Candidates, one change each from r4: min_opportunities 4 (T1a, +0.643); struggling ≤ 0.65 (+0.515); flag
+  struggling once 3 first entries are wrong, before 6 opportunities (T1c, +0.621); same with 4 (+0.549); stale
+  after 60 days (+0.515); window 8 (+0.482); recovery after 4 right (+0.508); repeat error 3 (+0.491).
+- T1a has the best score but lowers precision on four of five splits (base 57% → 51%); T1c raises score and
+  precision, so T1c was tried in the real rule.
+- Dev product evals with T1c: diagnosis top-1 94% → 100%, FP 22% unchanged, **abstain on thin data 67% → 33%**,
+  graph agent **median 3.5 → 5.5** problems. Rejected: two product metrics clearly worse. Reverted; results restored.
+
+### Iteration T2 — fewer false flags — REJECTED
+- T2a: a repeated error must also be on ≥ 25% of the window: precision +1–3 points, score +0.000. T2b: cap the
+  widened window at 24: no change at all (the cap never binds). The target did not improve.
+
+### Iteration T3 — follow students who learn — REJECTED
+- T3a window spans 3 attempts (+0.513), T3b struggling with the newer half of the window at mastery → developing
+  (+0.512), T3c window 8 spanning 3 attempts (+0.470). Gains of 0.002 are noise.
+
+### Held-out splits — run once
+- r4 +0.517 (tuning +0.511): the measurement transfers. T1c +0.612, T1a +0.610, BKT +0.130; no other candidate
+  moves. The hardest case stays students who learn: detect 33%, precision 20%, false mastery 4% (learning-b).
+
+**Conclusion.** r4 stays. Among plain rules the only lever with a real effect is how much evidence a status needs,
+and spending less evidence buys detection at the cost of abstention and agent speed. A rule cannot both wait for
+6 opportunities and follow a student whose state changes within those 6; that limit is stated in the README.

@@ -124,8 +124,8 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         prior = dict(latest)
         gp_steps = proc.expected_steps(problem, prior)
         gp = gp_steps[i].expected
-        correct_abs = same(value, step.expected)
-        correct_gp: Optional[bool] = None if gp is None else same(value, gp)
+        correct_abs = proc.accepts(step, value, step.expected)
+        correct_gp: Optional[bool] = None if gp is None else proc.accepts(gp_steps[step.index], value, gp)
         err = None
         if correct_gp is False:
             err = proc.classify(step, value, Context(problem, steps_abs, prior, gp))

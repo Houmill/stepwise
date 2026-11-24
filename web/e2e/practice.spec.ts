@@ -52,3 +52,45 @@ test("work a division, replace one entry, download the session", async ({ page }
   await download.saveAs(OUT);
   console.log(`session saved to ${OUT}`);
 });
+
+const SUBJECTS: { name: string; procedure: string; operands: string; answers: string[]; wrong: [number, string, string] }[] = [
+  // 1/3 + 1/4 = 4/12 + 3/12 = 7/12; the result denominator first written as 24 (denominators added)
+  { name: "fractions", procedure: "fraction_addsub", operands: "1/3 + 1/4", answers: ["12", "4", "3", "7", "12", "7", "12"], wrong: [4, "24", "E_FRAC_ADD_DEN"] },
+  // 12.5 + 3.75: 12.50, columns 5, 2 carry 1, 6, 1, answer 16.25; the point first misplaced
+  { name: "decimals", procedure: "decimals", operands: "12.5 + 3.75", answers: ["12.50", "5", "2", "1", "6", "1", "16.25"], wrong: [6, "162.5", "E_DEC_POINT"] },
+  // 2/3 x 3/4 = 6/12 = 1/2; the simplified numerator first left as 6
+  { name: "fraction multiply", procedure: "fraction_multiply", operands: "2/3 x 3/4", answers: ["6", "12", "1", "2"], wrong: [2, "6", "E_FRAC_SIMPLIFY"] },
+  // 358 + 267 = 625; the tens column first written without its carry
+  { name: "addition", procedure: "addition", operands: "358, 267", answers: ["5", "1", "2", "1", "6"], wrong: [2, "1", "E_ADD_CARRY"] },
+];
+
+for (const s of SUBJECTS) {
+  test(`work ${s.name} with one wrong entry, then fix it`, async ({ page }) => {
+    await page.goto(`/?procedure=${s.procedure}&operands=${encodeURIComponent(s.operands)}&feedback=end`);
+    await expect(page.locator("body")).toHaveAttribute("data-graph", "ready");
+    await page.click("#new");
+    const box = (i: number) => page.locator(`#grid input[data-step='${i}']`);
+    await expect(box(s.answers.length - 1)).toBeVisible();
+    await expect(page.locator("#grid input")).toHaveCount(s.answers.length);
+    const [wi, wv, werr] = s.wrong;
+    // right up to the wrong entry; the student then notices it and replaces it before going on
+    for (let i = 0; i < wi; i++) {
+      await box(i).fill(s.answers[i]);
+      await box(i).press("Enter");
+    }
+    await box(wi).fill(wv);
+    await box(wi).press("Tab");
+    await expect(page.locator("#graphview .err text")).toHaveText([werr]);
+    await box(wi).fill(s.answers[wi]);
+    await box(wi).press("Enter");
+    await expect(page.locator("#graphview .edge.replaced")).toHaveCount(1);
+    for (let i = wi + 1; i < s.answers.length; i++) {
+      await box(i).fill(s.answers[i]);
+      await box(i).press("Enter");
+    }
+    await page.click("#finish");
+    await expect(page.locator("#result")).toHaveText(/Right answer/);
+    await page.setViewportSize({ width: 1180, height: 860 });
+    await page.screenshot({ path: resolve(dirname(OUT), `practice-${s.procedure}.png`) });
+  });
+}
