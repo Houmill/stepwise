@@ -1,0 +1,10 @@
+{
+  "rules_version": "r3",
+  "window": 12,
+  "min_opportunities": 6,
+  "stale_days": 30,
+  "mastered_min_accuracy": 0.85,
+  "struggling_max_accuracy": 0.60,
+  "repeat_error_count": 4,
+  "idle_cap_ms": 120000
+}

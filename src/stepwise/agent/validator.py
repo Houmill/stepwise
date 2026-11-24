@@ -1,0 +1,77 @@
+"""Validator for agent proposals. Deterministic; the agent only proposes.
+
+Checks, in order:
+  1. the procedure exists
+  2. every constraint is in that procedure's closed list, with an allowed value
+  3. the target skill exists in the graph and is one the procedure exercises
+     (or its whole-procedure skill)
+  4. the generator can produce a problem the student has not attempted
+  5. the difficulty step is allowed: at most one level above the hardest problem
+     already attempted in that procedure (or its entry level)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+
+from ..graph.store import rows
+from ..procedures import Problem, Procedure, default_registry
+from ..procedures.base import ConstraintError
+
+
+@dataclass
+class Decision:
+    procedure: str
+    constraints: Dict[str, Any]
+    target_skill: Optional[str]
+    rationale: str
+    agent: str = ""
+    meta: Dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class Verdict:
+    accepted: bool
+    reason: Optional[str]
+    problem: Optional[Problem] = None
+
+
+def attempted(conn, alias: str) -> List[Dict[str, Any]]:
+    return rows(conn, "MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:ON]->(p:Problem) "
+                      "RETURN p.id AS id, p.procedure AS procedure, p.operands AS operands", {"alias": alias})
+
+
+def validate(conn, alias: str, d: Decision, seed: Any = 0,
+             registry: Optional[Dict[str, Procedure]] = None, tries: int = 40) -> Verdict:
+    reg = registry if registry is not None else default_registry()
+    if d.procedure not in reg:
+        return Verdict(False, f"unknown procedure '{d.procedure}'")
+    proc = reg[d.procedure]
+    if not isinstance(d.constraints, dict):
+        return Verdict(False, "constraints must be an object")
+    try:
+        proc.check_constraints(d.constraints)
+    except ConstraintError as e:
+        return Verdict(False, str(e))
+    if d.target_skill is not None:
+        found = rows(conn, "MATCH (k:Skill {id: $id}) RETURN k.id AS id", {"id": d.target_skill})
+        if not found:
+            return Verdict(False, f"unknown skill '{d.target_skill}'")
+        if d.target_skill not in proc.skills_used and d.target_skill != proc.whole_skill:
+            return Verdict(False, f"{proc.id} does not exercise '{d.target_skill}'")
+    done = attempted(conn, alias)
+    seen = [r["id"] for r in done]
+    levels = [proc.difficulty(proc.problem(r["operands"])) for r in done if r["procedure"] == proc.id]
+    cap = max(levels + [proc.entry_difficulty]) + 1
+    too_hard = 0
+    for k in range(tries):
+        try:
+            p = proc.generate_problem(d.constraints, seed=f"{seed}:{k}", exclude=seen)
+        except ConstraintError as e:
+            return Verdict(False, f"no new problem satisfies the constraints ({e})")
+        if proc.difficulty(p) <= cap:
+            return Verdict(True, None, p)
+        too_hard += 1
+        seen = seen + [p.id]
+    return Verdict(False, f"difficulty jump: every candidate is above level {cap}")

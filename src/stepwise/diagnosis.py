@@ -1,0 +1,142 @@
+"""Diagnosis: aggregate and rank what the `root_cause` query returns.
+
+Each `root_cause` row is one REQUIRES path from a struggling skill down to a
+deepest non-mastered prerequisite. The path's *cause* is its deepest sub-skill
+that is itself struggling. Causes are ranked, most likely first, by:
+  1. lower first-entry accuracy (the strongest evidence of failure)
+  2. how many struggling skills it explains (a real gap breaks many things)
+  3. depth below the struggling skill (deeper is more fundamental)
+  4. skill id (deterministic)
+Deepest prerequisites that are `unknown` are reported as "not enough evidence";
+ones that are `developing` as possible contributors. Neither is named as a cause.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, List, Optional
+
+from .graph.store import rows, run_query
+
+
+@dataclass
+class Candidate:
+    skill: str
+    name: str
+    status: str
+    explains: List[str]
+    path: List[str]
+    depth: int
+    accuracy: Optional[float]
+    opportunities: Optional[int]
+    mastery: Optional[str]
+    evidence: List[Dict[str, Any]]
+    as_of: Optional[str] = None
+    unresolved_below: List[str] = field(default_factory=list)
+
+    @property
+    def kind(self) -> str:
+        return {"struggling": "cause", "developing": "possible contributor"}.get(self.status, "not enough evidence")
+
+
+@dataclass
+class Diagnosis:
+    alias: str
+    struggling: List[str]
+    causes: List[Candidate] = field(default_factory=list)
+    not_enough_evidence: List[Candidate] = field(default_factory=list)
+    possible: List[Candidate] = field(default_factory=list)
+    unexplained: List[str] = field(default_factory=list)  # struggling, nothing non-mastered beneath
+    unknown: List[str] = field(default_factory=list)  # sub-skills without enough evidence (any reason)
+
+    @property
+    def top(self) -> List[str]:
+        return [c.skill for c in self.causes]
+
+    def to_dict(self) -> Dict[str, Any]:
+        d = asdict(self)
+        d["top"] = self.top
+        return d
+
+
+def diagnose(conn, alias: str) -> Diagnosis:
+    struggling = [r["skill"] for r in rows(conn,
+        "MATCH (:Student {alias: $alias})-[:HAS]->(:Mastery {current: true, status: 'struggling'})-[:OF]->(k:Skill) "
+        "RETURN k.id AS skill ORDER BY skill", {"alias": alias})]
+    causes: Dict[str, Candidate] = {}
+    deep: Dict[str, Candidate] = {}
+    with_path = set()
+    for r in run_query(conn, "root_cause", {"alias": alias}):
+        with_path.add(r["struggling"])
+        if r["cause"]:
+            k = r["cause_depth"]
+            c = causes.get(r["cause"])
+            if c is None:
+                c = Candidate(r["cause"], r["cause_name"], "struggling", [], r["path"][: k + 1], k,
+                              r["accuracy"], r["opportunities"], r["mastery"], [e for e in r["evidence"] if e],
+                              r.get("as_of"))
+                causes[r["cause"]] = c
+            if r["struggling"] not in c.explains:
+                c.explains.append(r["struggling"])
+            if k > c.depth:
+                c.depth, c.path = k, r["path"][: k + 1]
+            if r["deepest"] != r["cause"] and r["deepest"] not in c.unresolved_below:
+                c.unresolved_below.append(r["deepest"])
+        if r["deep_status"] in ("unknown", "developing") and r["deepest"] != r["cause"]:
+            d = deep.get(r["deepest"])
+            if d is None:
+                d = Candidate(r["deepest"], r["deepest_name"], r["deep_status"], [], r["path"],
+                              len(r["path"]) - 1, None, None, None, [])
+                deep[r["deepest"]] = d
+            if r["struggling"] not in d.explains:
+                d.explains.append(r["struggling"])
+    ranked = sorted(causes.values(), key=lambda c: (
+        c.accuracy if c.accuracy is not None else 1.0, -len(c.explains), -c.depth, c.skill))
+    d = Diagnosis(alias, struggling)
+    d.causes = ranked
+    d.not_enough_evidence = sorted((c for c in deep.values() if c.status == "unknown"), key=lambda c: c.skill)
+    d.possible = sorted((c for c in deep.values() if c.status == "developing"), key=lambda c: c.skill)
+    d.unexplained = [s for s in struggling if s not in with_path]
+    d.unknown = [r["skill"] for r in rows(conn,
+        "MATCH (k:Skill {kind: 'subskill'}) WHERE coalesce(k.whole_procedure, false) = false "
+        "OPTIONAL MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k) "
+        "WITH k, m WHERE m IS NULL OR m.status = 'unknown' RETURN k.id AS skill ORDER BY skill", {"alias": alias})]
+    return d
+
+
+def student_aliases(conn) -> List[str]:
+    return [r["alias"] for r in rows(conn, "MATCH (s:Student) RETURN s.alias AS alias ORDER BY alias")]
+
+
+def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
+    out: List[str] = [f"Student {d.alias}"]
+    out.append(f"  Struggling skills: {', '.join(d.struggling) if d.struggling else 'none'}")
+    if not d.causes:
+        if d.not_enough_evidence:
+            out.append("  Root cause: not enough evidence yet (unresolved: "
+                       f"{', '.join(c.skill for c in d.not_enough_evidence)})")
+        elif d.struggling:
+            out.append("  Root cause: none named. No struggling sub-skill: errors are spread across steps.")
+        elif d.unknown:
+            out.append(f"  Root cause: not enough evidence. {len(d.unknown)} sub-skills have too few recent "
+                       f"opportunities to judge: {', '.join(d.unknown)}")
+        else:
+            out.append("  Root cause: none. No skill is struggling.")
+    for i, c in enumerate(d.causes[:3], 1):
+        label = "Root cause" if i == 1 else f"Also ({i})"
+        acc = "n/a" if c.accuracy is None else f"{c.accuracy:.0%}"
+        out.append(f"  {label}: {c.skill} ({c.name})")
+        out.append(f"    path: {' -> '.join(c.path)}   (REQUIRES, depth {c.depth})")
+        since = f" (judged {c.as_of[:10]})" if c.as_of else ""
+        out.append(f"    first-entry accuracy {acc} on its last {c.opportunities} opportunities{since}; "
+                   f"explains struggling {', '.join(c.explains)}")
+        if c.unresolved_below:
+            out.append(f"    beneath it, not yet resolved: {', '.join(c.unresolved_below)}")
+        for e in c.evidence[:max_evidence]:
+            out.append(f"    evidence {e['entry']}: {e['step_kind']} step, wrote {e['value']!r}, "
+                       f"expected {e['expected']!r} -> {e['error']}")
+    if d.causes and d.not_enough_evidence:
+        out.append(f"  Not enough evidence yet: {', '.join(c.skill for c in d.not_enough_evidence)}")
+    if d.possible:
+        out.append(f"  Developing (watch): {', '.join(c.skill for c in d.possible)}")
+    return "\n".join(out)

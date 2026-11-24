@@ -1,0 +1,129 @@
+"""The practice loop (BUILD_BRIEF section 13).
+
+1. the agent reads the student's graph through read-only tools
+2. it proposes a problem; the validator checks it
+3. deterministic code writes the Proposal node (accepted or rejected)
+4. the generator builds the problem; the student (simulated here) attempts it
+5. importer, classifier and mastery rules update the graph
+6. repeat until the budget is spent
+
+Only steps 3 and 5 write, and both are deterministic code.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import dataclass, field
+from datetime import timedelta
+from typing import Any, Dict, List, Optional
+
+from ..diagnosis import diagnose
+from ..graph.importer import import_events
+from ..graph.schema import load_vocabulary
+from ..procedures import default_registry
+from ..synth.generator import START, SimStudent, Truth, iso
+from .llm import Recorder, digest
+from .tools import BaselineView, GraphView
+from .validator import Decision, validate
+
+FIRST_PROBLEM = ("long_division", (756, 4))  # every run starts from the same problem
+
+
+@dataclass
+class StepLog:
+    step: int
+    problem: str
+    target_skill: Optional[str]
+    rationale: str
+    rejected: List[str]
+    top: List[str]
+    correct: Optional[bool]
+
+
+@dataclass
+class RunResult:
+    alias: str
+    policy: str
+    label: str
+    steps: List[StepLog] = field(default_factory=list)
+    rejections: int = 0
+    fallbacks: int = 0
+
+
+def write_proposal(conn, alias: str, n: int, at: str, d: Decision, accepted: bool,
+                   reason: Optional[str], attempt_id: Optional[str]) -> None:
+    pid = f"p:{alias}:{n}"
+    conn.execute(
+        "MERGE (p:Proposal {id: $id}) SET p.student = $alias, p.at = $at, p.agent = $agent, "
+        "p.procedure = $proc, p.constraints = $cons, p.rationale = $why, p.accepted = $ok, p.reject_reason = $reason",
+        {"id": pid, "alias": alias, "at": at, "agent": d.agent, "proc": d.procedure,
+         "cons": json.dumps(d.constraints, sort_keys=True), "why": d.rationale, "ok": accepted, "reason": reason},
+    )
+    if d.target_skill:
+        conn.execute("MATCH (p:Proposal {id: $id}), (k:Skill {id: $k}) MERGE (p)-[:FOR]->(k)",
+                     {"id": pid, "k": d.target_skill})
+    if attempt_id:
+        conn.execute("MATCH (p:Proposal {id: $id}), (a:Attempt {id: $a}) MERGE (p)-[:LED_TO]->(a)",
+                     {"id": pid, "a": attempt_id})
+
+
+def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional[Recorder] = None,
+                max_tries: int = 3) -> RunResult:
+    """Run one policy on one simulated student in an (empty) store ``conn``."""
+    reg = default_registry()
+    load_vocabulary(conn)
+    sim = SimStudent(truth, reg)
+    alias = truth.alias
+    view = GraphView(conn, alias) if policy.view_kind == "graph" else BaselineView(conn, alias)
+    result = RunResult(alias, policy.name, getattr(policy, "label", policy.name))
+    t = START
+    proposals = 0
+    gaps = set(truth.gaps)
+    for step in range(1, budget + 1):
+        rejected: List[str] = []
+        problem = None
+        d: Optional[Decision] = None
+        if step == 1:
+            problem = reg[FIRST_PROBLEM[0]].problem(FIRST_PROBLEM[1])
+            d = Decision(FIRST_PROBLEM[0], {}, None, "fixed first problem for every run", "session")
+        else:
+            feedback = None
+            for k in range(max_tries):
+                obs = digest(view.observation())
+                d = policy.decide(view, feedback, attempt=k)
+                if recorder:
+                    recorder.write(step, k, obs, d, feedback)
+                v = validate(conn, alias, d, seed=f"{alias}:{step}:{k}", registry=reg)
+                proposals += 1
+                if v.accepted:
+                    problem = v.problem
+                    break
+                rejected.append(v.reason)
+                result.rejections += 1
+                write_proposal(conn, alias, proposals, iso(t), d, False, v.reason, None)
+                feedback = v.reason
+            if problem is None:  # deterministic fallback after repeated rejection
+                result.fallbacks += 1
+                d = Decision("long_division", {}, None, "fallback after rejected proposals", "session")
+                problem = validate(conn, alias, d, seed=f"{alias}:{step}:fb", registry=reg).problem
+        aid = f"{alias}-{policy.name}-a{step:03d}"
+        rng = random.Random(f"agent-eval|{alias}|{problem.id}")
+        events, t_end, _ = sim.attempt(problem, aid, t, rng)
+        import_events(conn, events, reg, vocabulary=False)
+        if d.agent != "session":
+            write_proposal(conn, alias, proposals, iso(t), d, True, None, aid)
+        t = t_end + timedelta(seconds=30)
+        top = diagnose(conn, alias).top
+        correct = (bool(top) and top[0] in gaps) if gaps else None
+        result.steps.append(StepLog(step, problem.id, d.target_skill, d.rationale, rejected, top[:3], correct))
+    return result
+
+
+def problems_to_stable(result: RunResult, n_stable: int = 3) -> Optional[int]:
+    """First problem count after which top-1 is correct for n_stable consecutive problems."""
+    flags = [s.correct for s in result.steps]
+    for i in range(len(flags) - n_stable + 1):
+        if all(flags[i:i + n_stable]):
+            return i + 1
+    return None

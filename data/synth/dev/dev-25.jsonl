@@ -1,0 +1,423 @@
+{"at": "2026-11-02T08:30:00.000Z", "attempt_id": "dev-25-a001", "feedback": "end", "mode": "synthetic", "problem": {"operands": [337, 5], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:30:04.527Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e0", "ms_since_prev": 4527, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:30:09.135Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e1", "ms_since_prev": 4608, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "35"}
+{"at": "2026-11-02T08:30:18.154Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e2", "ms_since_prev": 9019, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:30:21.436Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e3", "ms_since_prev": 3282, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:30:32.618Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e4", "ms_since_prev": 11182, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:30:36.980Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e5", "ms_since_prev": 4362, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "28"}
+{"at": "2026-11-02T08:30:40.575Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e6", "ms_since_prev": 3595, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:30:43.861Z", "attempt_id": "dev-25-a001", "entry_id": "dev-25-a001:e7", "ms_since_prev": 3286, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:30:46.691Z", "attempt_id": "dev-25-a001", "type": "attempt_end"}
+{"at": "2026-11-02T08:31:21.704Z", "attempt_id": "dev-25-a002", "feedback": "end", "mode": "synthetic", "problem": {"operands": [8479, 4093], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:31:25.118Z", "attempt_id": "dev-25-a002", "entry_id": "dev-25-a002:e0", "ms_since_prev": 3414, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:31:28.831Z", "attempt_id": "dev-25-a002", "entry_id": "dev-25-a002:e1", "ms_since_prev": 3713, "replaces": null, "step_index": 1, "step_kind": "regroup", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:31:32.840Z", "attempt_id": "dev-25-a002", "entry_id": "dev-25-a002:e2", "ms_since_prev": 4009, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:31:34.219Z", "attempt_id": "dev-25-a002", "entry_id": "dev-25-a002:e3", "ms_since_prev": 1379, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:31:41.746Z", "attempt_id": "dev-25-a002", "entry_id": "dev-25-a002:e4", "ms_since_prev": 7527, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:31:43.837Z", "attempt_id": "dev-25-a002", "type": "attempt_end"}
+{"at": "2026-11-02T08:31:56.879Z", "attempt_id": "dev-25-a003", "feedback": "end", "mode": "synthetic", "problem": {"operands": [42, 2], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:32:04.322Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e0", "ms_since_prev": 7443, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:32:09.002Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e1", "ms_since_prev": 4680, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:32:16.954Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e2", "ms_since_prev": 7952, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:32:19.595Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e3", "ms_since_prev": 2641, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:32:22.892Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e4", "ms_since_prev": 3297, "replaces": "dev-25-a003:e3", "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:32:39.817Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e5", "ms_since_prev": 16925, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:32:42.896Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e6", "ms_since_prev": 3079, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:32:46.955Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e7", "ms_since_prev": 4059, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:32:51.035Z", "attempt_id": "dev-25-a003", "entry_id": "dev-25-a003:e8", "ms_since_prev": 4080, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:32:53.102Z", "attempt_id": "dev-25-a003", "type": "attempt_end"}
+{"at": "2026-11-02T08:33:33.000Z", "attempt_id": "dev-25-a004", "feedback": "end", "mode": "synthetic", "problem": {"operands": [628, 303], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:33:34.914Z", "attempt_id": "dev-25-a004", "entry_id": "dev-25-a004:e0", "ms_since_prev": 1914, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-02T08:33:41.502Z", "attempt_id": "dev-25-a004", "entry_id": "dev-25-a004:e1", "ms_since_prev": 6588, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:33:43.933Z", "attempt_id": "dev-25-a004", "entry_id": "dev-25-a004:e2", "ms_since_prev": 2431, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:33:45.921Z", "attempt_id": "dev-25-a004", "type": "attempt_end"}
+{"at": "2026-11-02T08:34:04.079Z", "attempt_id": "dev-25-a005", "feedback": "end", "mode": "synthetic", "problem": {"operands": [679, 4], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:34:11.767Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e0", "ms_since_prev": 7688, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:34:20.202Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e1", "ms_since_prev": 8435, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:34:27.470Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e2", "ms_since_prev": 7268, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:34:29.287Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e3", "ms_since_prev": 1817, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:34:34.293Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e4", "ms_since_prev": 5006, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:34:38.743Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e5", "ms_since_prev": 4450, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "24"}
+{"at": "2026-11-02T08:34:49.364Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e6", "ms_since_prev": 10621, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "42"}
+{"at": "2026-11-02T08:34:53.581Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e7", "ms_since_prev": 4217, "replaces": "dev-25-a005:e6", "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "43"}
+{"at": "2026-11-02T08:34:56.042Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e8", "ms_since_prev": 2461, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:35:07.711Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e9", "ms_since_prev": 11669, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:35:11.795Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e10", "ms_since_prev": 4084, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "36"}
+{"at": "2026-11-02T08:35:15.899Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e11", "ms_since_prev": 4104, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "403"}
+{"at": "2026-11-02T08:35:17.303Z", "attempt_id": "dev-25-a005", "entry_id": "dev-25-a005:e12", "ms_since_prev": 1404, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "403"}
+{"at": "2026-11-02T08:35:19.540Z", "attempt_id": "dev-25-a005", "type": "attempt_end"}
+{"at": "2026-11-02T08:35:48.437Z", "attempt_id": "dev-25-a006", "feedback": "end", "mode": "synthetic", "problem": {"operands": [16, 4], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:35:57.655Z", "attempt_id": "dev-25-a006", "entry_id": "dev-25-a006:e0", "ms_since_prev": 9218, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:36:01.829Z", "attempt_id": "dev-25-a006", "entry_id": "dev-25-a006:e1", "ms_since_prev": 4174, "replaces": "dev-25-a006:e0", "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:36:03.315Z", "attempt_id": "dev-25-a006", "entry_id": "dev-25-a006:e2", "ms_since_prev": 1486, "replaces": null, "step_index": 1, "step_kind": "carry", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:36:08.035Z", "attempt_id": "dev-25-a006", "entry_id": "dev-25-a006:e3", "ms_since_prev": 4720, "replaces": null, "step_index": 2, "step_kind": "multiply_digit", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:36:09.712Z", "attempt_id": "dev-25-a006", "type": "attempt_end"}
+{"at": "2026-11-02T08:36:15.319Z", "attempt_id": "dev-25-a007", "feedback": "end", "mode": "synthetic", "problem": {"operands": [622, 36], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:36:25.861Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e0", "ms_since_prev": 10542, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "5"}
+{"at": "2026-11-02T08:36:28.195Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e1", "ms_since_prev": 2334, "replaces": null, "step_index": 1, "step_kind": "carry", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:36:33.826Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e2", "ms_since_prev": 5631, "replaces": null, "step_index": 2, "step_kind": "multiply_digit", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:36:35.274Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e3", "ms_since_prev": 1448, "replaces": null, "step_index": 3, "step_kind": "carry", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:36:42.316Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e4", "ms_since_prev": 7042, "replaces": null, "step_index": 4, "step_kind": "multiply_digit", "type": "entry", "value": "37"}
+{"at": "2026-11-02T08:36:43.633Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e5", "ms_since_prev": 1317, "replaces": null, "step_index": 5, "step_kind": "shift", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:36:45.339Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e6", "ms_since_prev": 1706, "replaces": "dev-25-a007:e5", "step_index": 5, "step_kind": "shift", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:36:49.486Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e7", "ms_since_prev": 4147, "replaces": null, "step_index": 6, "step_kind": "multiply_digit", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:36:54.859Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e8", "ms_since_prev": 5373, "replaces": null, "step_index": 7, "step_kind": "multiply_digit", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:36:59.926Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e9", "ms_since_prev": 5067, "replaces": null, "step_index": 8, "step_kind": "multiply_digit", "type": "entry", "value": "18"}
+{"at": "2026-11-02T08:37:02.398Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e10", "ms_since_prev": 2472, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "5"}
+{"at": "2026-11-02T08:37:04.413Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e11", "ms_since_prev": 2015, "replaces": null, "step_index": 10, "step_kind": "add_column", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:37:06.742Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e12", "ms_since_prev": 2329, "replaces": null, "step_index": 11, "step_kind": "add_column", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:37:09.322Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e13", "ms_since_prev": 2580, "replaces": null, "step_index": 12, "step_kind": "add_column", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:37:12.073Z", "attempt_id": "dev-25-a007", "entry_id": "dev-25-a007:e14", "ms_since_prev": 2751, "replaces": null, "step_index": 13, "step_kind": "add_column", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:37:13.478Z", "attempt_id": "dev-25-a007", "type": "attempt_end"}
+{"at": "2026-11-02T08:37:20.321Z", "attempt_id": "dev-25-a008", "feedback": "end", "mode": "synthetic", "problem": {"operands": [7152, 7], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:37:31.604Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e0", "ms_since_prev": 11283, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:37:44.778Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e1", "ms_since_prev": 13174, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:37:47.651Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e2", "ms_since_prev": 2873, "replaces": "dev-25-a008:e1", "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:37:53.516Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e3", "ms_since_prev": 5865, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:37:56.767Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e4", "ms_since_prev": 3251, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:38:03.154Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e5", "ms_since_prev": 6387, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:38:09.782Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e6", "ms_since_prev": 6628, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:38:18.856Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e7", "ms_since_prev": 9074, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "71"}
+{"at": "2026-11-02T08:38:20.962Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e8", "ms_since_prev": 2106, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "5"}
+{"at": "2026-11-02T08:46:29.711Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e9", "ms_since_prev": 488749, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:46:38.005Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e10", "ms_since_prev": 8294, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "14"}
+{"at": "2026-11-02T08:46:45.089Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e11", "ms_since_prev": 7084, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "701"}
+{"at": "2026-11-02T08:46:48.921Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e12", "ms_since_prev": 3832, "replaces": null, "step_index": 11, "step_kind": "bring_down", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:46:58.988Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e13", "ms_since_prev": 10067, "replaces": null, "step_index": 12, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:47:05.466Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e14", "ms_since_prev": 6478, "replaces": null, "step_index": 13, "step_kind": "multiply", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:47:08.077Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e15", "ms_since_prev": 2611, "replaces": null, "step_index": 14, "step_kind": "subtract", "type": "entry", "value": "7004"}
+{"at": "2026-11-02T08:47:12.487Z", "attempt_id": "dev-25-a008", "entry_id": "dev-25-a008:e16", "ms_since_prev": 4410, "replaces": null, "step_index": 15, "step_kind": "remainder", "type": "entry", "value": "7004"}
+{"at": "2026-11-02T08:47:14.036Z", "attempt_id": "dev-25-a008", "type": "attempt_end"}
+{"at": "2026-11-02T08:47:47.378Z", "attempt_id": "dev-25-a009", "feedback": "end", "mode": "synthetic", "problem": {"operands": [5130, 572], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:47:50.296Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e0", "ms_since_prev": 2918, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:47:53.821Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e1", "ms_since_prev": 3525, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:47:57.968Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e2", "ms_since_prev": 4147, "replaces": null, "step_index": 2, "step_kind": "regroup", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:48:03.725Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e3", "ms_since_prev": 5757, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-02T08:48:05.890Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e4", "ms_since_prev": 2165, "replaces": null, "step_index": 4, "step_kind": "regroup", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:48:09.166Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e5", "ms_since_prev": 3276, "replaces": null, "step_index": 5, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-02T08:48:11.872Z", "attempt_id": "dev-25-a009", "entry_id": "dev-25-a009:e6", "ms_since_prev": 2706, "replaces": null, "step_index": 6, "step_kind": "result_digit", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:48:13.591Z", "attempt_id": "dev-25-a009", "type": "attempt_end"}
+{"at": "2026-11-02T08:48:40.807Z", "attempt_id": "dev-25-a010", "feedback": "end", "mode": "synthetic", "problem": {"operands": [4477, 9], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:48:48.951Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e0", "ms_since_prev": 8144, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:49:03.693Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e1", "ms_since_prev": 14742, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "36"}
+{"at": "2026-11-02T08:49:06.854Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e2", "ms_since_prev": 3161, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:49:09.622Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e3", "ms_since_prev": 2768, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:49:19.618Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e4", "ms_since_prev": 9996, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:49:28.965Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e5", "ms_since_prev": 9347, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "70"}
+{"at": "2026-11-02T08:49:33.097Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e6", "ms_since_prev": 4132, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "17"}
+{"at": "2026-11-02T08:49:35.218Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e7", "ms_since_prev": 2121, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:49:43.445Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e8", "ms_since_prev": 8227, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:49:55.947Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e9", "ms_since_prev": 12502, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "56"}
+{"at": "2026-11-02T08:50:00.603Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e10", "ms_since_prev": 4656, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "121"}
+{"at": "2026-11-02T08:50:03.067Z", "attempt_id": "dev-25-a010", "entry_id": "dev-25-a010:e11", "ms_since_prev": 2464, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "121"}
+{"at": "2026-11-02T08:50:05.023Z", "attempt_id": "dev-25-a010", "type": "attempt_end"}
+{"at": "2026-11-02T08:50:34.045Z", "attempt_id": "dev-25-a011", "feedback": "end", "mode": "synthetic", "problem": {"operands": [47, 40], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:50:42.796Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e0", "ms_since_prev": 8751, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:50:45.743Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e1", "ms_since_prev": 2947, "replaces": null, "step_index": 1, "step_kind": "multiply_digit", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:50:46.930Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e2", "ms_since_prev": 1187, "replaces": null, "step_index": 2, "step_kind": "shift", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:50:53.391Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e3", "ms_since_prev": 6461, "replaces": null, "step_index": 3, "step_kind": "multiply_digit", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:50:56.689Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e4", "ms_since_prev": 3298, "replaces": null, "step_index": 4, "step_kind": "carry", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:50:59.434Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e5", "ms_since_prev": 2745, "replaces": null, "step_index": 5, "step_kind": "multiply_digit", "type": "entry", "value": "16"}
+{"at": "2026-11-02T08:51:03.296Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e6", "ms_since_prev": 3862, "replaces": null, "step_index": 6, "step_kind": "add_column", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:51:05.768Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e7", "ms_since_prev": 2472, "replaces": null, "step_index": 7, "step_kind": "add_column", "type": "entry", "value": "8"}
+{"at": "2026-11-02T08:51:11.624Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e8", "ms_since_prev": 5856, "replaces": null, "step_index": 8, "step_kind": "add_column", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:51:15.354Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e9", "ms_since_prev": 3730, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:51:17.062Z", "attempt_id": "dev-25-a011", "entry_id": "dev-25-a011:e10", "ms_since_prev": 1708, "replaces": "dev-25-a011:e9", "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:51:18.485Z", "attempt_id": "dev-25-a011", "type": "attempt_end"}
+{"at": "2026-11-02T08:51:51.228Z", "attempt_id": "dev-25-a012", "feedback": "end", "mode": "synthetic", "problem": {"operands": [56, 17], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-02T08:51:53.587Z", "attempt_id": "dev-25-a012", "entry_id": "dev-25-a012:e0", "ms_since_prev": 2359, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "4"}
+{"at": "2026-11-02T08:51:57.787Z", "attempt_id": "dev-25-a012", "entry_id": "dev-25-a012:e1", "ms_since_prev": 4200, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:51:59.643Z", "attempt_id": "dev-25-a012", "entry_id": "dev-25-a012:e2", "ms_since_prev": 1856, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:52:02.537Z", "attempt_id": "dev-25-a012", "type": "attempt_end"}
+{"at": "2026-11-03T09:31:00.000Z", "attempt_id": "dev-25-a013", "feedback": "end", "mode": "synthetic", "problem": {"operands": [297, 4], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:31:07.809Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e0", "ms_since_prev": 7809, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:31:11.856Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e1", "ms_since_prev": 4047, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "32"}
+{"at": "2026-11-03T09:31:16.331Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e2", "ms_since_prev": 4475, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:31:17.467Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e3", "ms_since_prev": 1136, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:31:31.300Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e4", "ms_since_prev": 13833, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:31:38.010Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e5", "ms_since_prev": 6710, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "12"}
+{"at": "2026-11-03T09:31:45.412Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e6", "ms_since_prev": 7402, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:31:49.281Z", "attempt_id": "dev-25-a013", "entry_id": "dev-25-a013:e7", "ms_since_prev": 3869, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:31:51.414Z", "attempt_id": "dev-25-a013", "type": "attempt_end"}
+{"at": "2026-11-03T09:32:17.120Z", "attempt_id": "dev-25-a014", "feedback": "end", "mode": "synthetic", "problem": {"operands": [896, 791], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:32:20.315Z", "attempt_id": "dev-25-a014", "entry_id": "dev-25-a014:e0", "ms_since_prev": 3195, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:32:24.397Z", "attempt_id": "dev-25-a014", "entry_id": "dev-25-a014:e1", "ms_since_prev": 4082, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:32:26.544Z", "attempt_id": "dev-25-a014", "entry_id": "dev-25-a014:e2", "ms_since_prev": 2147, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:32:28.201Z", "attempt_id": "dev-25-a014", "type": "attempt_end"}
+{"at": "2026-11-03T09:33:00.528Z", "attempt_id": "dev-25-a015", "feedback": "end", "mode": "synthetic", "problem": {"operands": [600, 5], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:33:06.867Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e0", "ms_since_prev": 6339, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:33:12.606Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e1", "ms_since_prev": 5739, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "10"}
+{"at": "2026-11-03T09:33:18.201Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e2", "ms_since_prev": 5595, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:33:20.975Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e3", "ms_since_prev": 2774, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:33:33.791Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e4", "ms_since_prev": 12816, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:33:41.650Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e5", "ms_since_prev": 7859, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "10"}
+{"at": "2026-11-03T09:33:46.723Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e6", "ms_since_prev": 5073, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:38:02.861Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e7", "ms_since_prev": 256138, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:38:07.524Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e8", "ms_since_prev": 4663, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:38:13.621Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e9", "ms_since_prev": 6097, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:38:17.699Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e10", "ms_since_prev": 4078, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:38:21.285Z", "attempt_id": "dev-25-a015", "entry_id": "dev-25-a015:e11", "ms_since_prev": 3586, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:38:23.995Z", "attempt_id": "dev-25-a015", "type": "attempt_end"}
+{"at": "2026-11-03T09:38:49.452Z", "attempt_id": "dev-25-a016", "feedback": "end", "mode": "synthetic", "problem": {"operands": [425, 2], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:38:54.264Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e0", "ms_since_prev": 4812, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:38:59.431Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e1", "ms_since_prev": 5167, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:39:04.278Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e2", "ms_since_prev": 4847, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:39:05.368Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e3", "ms_since_prev": 1090, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:39:18.830Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e4", "ms_since_prev": 13462, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:39:26.262Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e5", "ms_since_prev": 7432, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:39:30.199Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e6", "ms_since_prev": 3937, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "20"}
+{"at": "2026-11-03T09:39:34.244Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e7", "ms_since_prev": 4045, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:39:43.068Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e8", "ms_since_prev": 8824, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:39:50.126Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e9", "ms_since_prev": 7058, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:39:53.263Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e10", "ms_since_prev": 3137, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "201"}
+{"at": "2026-11-03T09:40:00.512Z", "attempt_id": "dev-25-a016", "entry_id": "dev-25-a016:e11", "ms_since_prev": 7249, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "201"}
+{"at": "2026-11-03T09:40:02.845Z", "attempt_id": "dev-25-a016", "type": "attempt_end"}
+{"at": "2026-11-03T09:40:39.518Z", "attempt_id": "dev-25-a017", "feedback": "end", "mode": "synthetic", "problem": {"operands": [718, 8], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:40:48.060Z", "attempt_id": "dev-25-a017", "entry_id": "dev-25-a017:e0", "ms_since_prev": 8542, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:40:49.675Z", "attempt_id": "dev-25-a017", "entry_id": "dev-25-a017:e1", "ms_since_prev": 1615, "replaces": null, "step_index": 1, "step_kind": "carry", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:40:52.359Z", "attempt_id": "dev-25-a017", "entry_id": "dev-25-a017:e2", "ms_since_prev": 2684, "replaces": "dev-25-a017:e1", "step_index": 1, "step_kind": "carry", "type": "entry", "value": "6"}
+{"at": "2026-11-03T09:40:55.636Z", "attempt_id": "dev-25-a017", "entry_id": "dev-25-a017:e3", "ms_since_prev": 3277, "replaces": null, "step_index": 2, "step_kind": "multiply_digit", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:40:57.411Z", "attempt_id": "dev-25-a017", "entry_id": "dev-25-a017:e4", "ms_since_prev": 1775, "replaces": null, "step_index": 3, "step_kind": "carry", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:41:00.391Z", "attempt_id": "dev-25-a017", "entry_id": "dev-25-a017:e5", "ms_since_prev": 2980, "replaces": null, "step_index": 4, "step_kind": "multiply_digit", "type": "entry", "value": "58"}
+{"at": "2026-11-03T09:41:02.711Z", "attempt_id": "dev-25-a017", "type": "attempt_end"}
+{"at": "2026-11-03T09:41:29.499Z", "attempt_id": "dev-25-a018", "feedback": "end", "mode": "synthetic", "problem": {"operands": [7207, 7], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:41:36.003Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e0", "ms_since_prev": 6504, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:41:42.174Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e1", "ms_since_prev": 6171, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:41:50.554Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e2", "ms_since_prev": 8380, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:41:52.264Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e3", "ms_since_prev": 1710, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:41:59.643Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e4", "ms_since_prev": 7379, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:42:19.727Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e5", "ms_since_prev": 20084, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:42:24.453Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e6", "ms_since_prev": 4726, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:42:26.926Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e7", "ms_since_prev": 2473, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "0"}
+{"at": "2026-11-03T09:42:37.787Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e8", "ms_since_prev": 10861, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:42:45.858Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e9", "ms_since_prev": 8071, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "21"}
+{"at": "2026-11-03T09:42:50.373Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e10", "ms_since_prev": 4515, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "6"}
+{"at": "2026-11-03T09:42:53.817Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e11", "ms_since_prev": 3444, "replaces": null, "step_index": 11, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:43:04.770Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e12", "ms_since_prev": 10953, "replaces": null, "step_index": 12, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:43:09.461Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e13", "ms_since_prev": 4691, "replaces": null, "step_index": 13, "step_kind": "multiply", "type": "entry", "value": "49"}
+{"at": "2026-11-03T09:43:18.503Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e14", "ms_since_prev": 9042, "replaces": null, "step_index": 14, "step_kind": "subtract", "type": "entry", "value": "28"}
+{"at": "2026-11-03T09:43:20.297Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e15", "ms_since_prev": 1794, "replaces": "dev-25-a018:e14", "step_index": 14, "step_kind": "subtract", "type": "entry", "value": "18"}
+{"at": "2026-11-03T09:43:22.918Z", "attempt_id": "dev-25-a018", "entry_id": "dev-25-a018:e16", "ms_since_prev": 2621, "replaces": null, "step_index": 15, "step_kind": "remainder", "type": "entry", "value": "18"}
+{"at": "2026-11-03T09:43:24.549Z", "attempt_id": "dev-25-a018", "type": "attempt_end"}
+{"at": "2026-11-03T09:43:50.717Z", "attempt_id": "dev-25-a019", "feedback": "end", "mode": "synthetic", "problem": {"operands": [127, 2], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:43:55.711Z", "attempt_id": "dev-25-a019", "entry_id": "dev-25-a019:e0", "ms_since_prev": 4994, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "688"}
+{"at": "2026-11-03T09:43:57.851Z", "attempt_id": "dev-25-a019", "entry_id": "dev-25-a019:e1", "ms_since_prev": 2140, "replaces": null, "step_index": 1, "step_kind": "carry", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:44:01.857Z", "attempt_id": "dev-25-a019", "entry_id": "dev-25-a019:e2", "ms_since_prev": 4006, "replaces": null, "step_index": 2, "step_kind": "multiply_digit", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:44:06.372Z", "attempt_id": "dev-25-a019", "entry_id": "dev-25-a019:e3", "ms_since_prev": 4515, "replaces": null, "step_index": 3, "step_kind": "multiply_digit", "type": "entry", "value": "12"}
+{"at": "2026-11-03T09:44:08.609Z", "attempt_id": "dev-25-a019", "type": "attempt_end"}
+{"at": "2026-11-03T09:44:26.042Z", "attempt_id": "dev-25-a020", "feedback": "end", "mode": "synthetic", "problem": {"operands": [61, 28], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:44:28.331Z", "attempt_id": "dev-25-a020", "entry_id": "dev-25-a020:e0", "ms_since_prev": 2289, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:44:31.106Z", "attempt_id": "dev-25-a020", "entry_id": "dev-25-a020:e1", "ms_since_prev": 2775, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:44:37.103Z", "attempt_id": "dev-25-a020", "entry_id": "dev-25-a020:e2", "ms_since_prev": 5997, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:44:38.989Z", "attempt_id": "dev-25-a020", "type": "attempt_end"}
+{"at": "2026-11-03T09:44:59.998Z", "attempt_id": "dev-25-a021", "feedback": "end", "mode": "synthetic", "problem": {"operands": [9158, 5330], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:45:04.943Z", "attempt_id": "dev-25-a021", "entry_id": "dev-25-a021:e0", "ms_since_prev": 4945, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-03T09:45:10.214Z", "attempt_id": "dev-25-a021", "entry_id": "dev-25-a021:e1", "ms_since_prev": 5271, "replaces": "dev-25-a021:e0", "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:45:14.677Z", "attempt_id": "dev-25-a021", "entry_id": "dev-25-a021:e2", "ms_since_prev": 4463, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:45:18.180Z", "attempt_id": "dev-25-a021", "entry_id": "dev-25-a021:e3", "ms_since_prev": 3503, "replaces": null, "step_index": 2, "step_kind": "regroup", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:45:24.745Z", "attempt_id": "dev-25-a021", "entry_id": "dev-25-a021:e4", "ms_since_prev": 6565, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:45:28.134Z", "attempt_id": "dev-25-a021", "entry_id": "dev-25-a021:e5", "ms_since_prev": 3389, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:45:29.516Z", "attempt_id": "dev-25-a021", "type": "attempt_end"}
+{"at": "2026-11-03T09:45:54.260Z", "attempt_id": "dev-25-a022", "feedback": "end", "mode": "synthetic", "problem": {"operands": [8979, 4232], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:45:56.165Z", "attempt_id": "dev-25-a022", "entry_id": "dev-25-a022:e0", "ms_since_prev": 1905, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:45:59.039Z", "attempt_id": "dev-25-a022", "entry_id": "dev-25-a022:e1", "ms_since_prev": 2874, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:46:01.786Z", "attempt_id": "dev-25-a022", "entry_id": "dev-25-a022:e2", "ms_since_prev": 2747, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:46:09.464Z", "attempt_id": "dev-25-a022", "entry_id": "dev-25-a022:e3", "ms_since_prev": 7678, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:46:11.832Z", "attempt_id": "dev-25-a022", "type": "attempt_end"}
+{"at": "2026-11-03T09:46:46.865Z", "attempt_id": "dev-25-a023", "feedback": "end", "mode": "synthetic", "problem": {"operands": [9537, 5156], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:46:49.555Z", "attempt_id": "dev-25-a023", "entry_id": "dev-25-a023:e0", "ms_since_prev": 2690, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "2"}
+{"at": "2026-11-03T09:46:53.960Z", "attempt_id": "dev-25-a023", "entry_id": "dev-25-a023:e1", "ms_since_prev": 4405, "replaces": "dev-25-a023:e0", "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "1"}
+{"at": "2026-11-03T09:46:56.981Z", "attempt_id": "dev-25-a023", "entry_id": "dev-25-a023:e2", "ms_since_prev": 3021, "replaces": null, "step_index": 1, "step_kind": "regroup", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:47:01.482Z", "attempt_id": "dev-25-a023", "entry_id": "dev-25-a023:e3", "ms_since_prev": 4501, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:47:06.796Z", "attempt_id": "dev-25-a023", "entry_id": "dev-25-a023:e4", "ms_since_prev": 5314, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:47:08.927Z", "attempt_id": "dev-25-a023", "entry_id": "dev-25-a023:e5", "ms_since_prev": 2131, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-03T09:47:10.694Z", "attempt_id": "dev-25-a023", "type": "attempt_end"}
+{"at": "2026-11-03T09:47:35.269Z", "attempt_id": "dev-25-a024", "feedback": "end", "mode": "synthetic", "problem": {"operands": [997, 2], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-03T09:47:51.943Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e0", "ms_since_prev": 16674, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:47:57.820Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e1", "ms_since_prev": 5877, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:48:01.110Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e2", "ms_since_prev": 3290, "replaces": "dev-25-a024:e1", "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "6"}
+{"at": "2026-11-03T09:48:06.320Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e3", "ms_since_prev": 5210, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "3"}
+{"at": "2026-11-03T09:48:10.086Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e4", "ms_since_prev": 3766, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "9"}
+{"at": "2026-11-03T09:48:19.250Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e5", "ms_since_prev": 9164, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "9"}
+{"at": "2026-11-03T09:48:24.024Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e6", "ms_since_prev": 4774, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "18"}
+{"at": "2026-11-03T09:48:28.828Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e7", "ms_since_prev": 4804, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "21"}
+{"at": "2026-11-03T09:48:31.399Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e8", "ms_since_prev": 2571, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:48:43.966Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e9", "ms_since_prev": 12567, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-03T09:48:46.924Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e10", "ms_since_prev": 2958, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "16"}
+{"at": "2026-11-03T09:48:51.290Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e11", "ms_since_prev": 4366, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "201"}
+{"at": "2026-11-03T09:48:54.672Z", "attempt_id": "dev-25-a024", "entry_id": "dev-25-a024:e12", "ms_since_prev": 3382, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "201"}
+{"at": "2026-11-03T09:48:57.327Z", "attempt_id": "dev-25-a024", "type": "attempt_end"}
+{"at": "2026-11-04T08:33:00.000Z", "attempt_id": "dev-25-a025", "feedback": "end", "mode": "synthetic", "problem": {"operands": [6045, 4482], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:33:03.784Z", "attempt_id": "dev-25-a025", "entry_id": "dev-25-a025:e0", "ms_since_prev": 3784, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-04T08:33:06.926Z", "attempt_id": "dev-25-a025", "entry_id": "dev-25-a025:e1", "ms_since_prev": 3142, "replaces": null, "step_index": 1, "step_kind": "regroup", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:33:11.889Z", "attempt_id": "dev-25-a025", "entry_id": "dev-25-a025:e2", "ms_since_prev": 4963, "replaces": null, "step_index": 2, "step_kind": "regroup", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:33:15.192Z", "attempt_id": "dev-25-a025", "entry_id": "dev-25-a025:e3", "ms_since_prev": 3303, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:33:17.293Z", "attempt_id": "dev-25-a025", "entry_id": "dev-25-a025:e4", "ms_since_prev": 2101, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:33:20.713Z", "attempt_id": "dev-25-a025", "entry_id": "dev-25-a025:e5", "ms_since_prev": 3420, "replaces": null, "step_index": 5, "step_kind": "subtract_column", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:33:22.076Z", "attempt_id": "dev-25-a025", "type": "attempt_end"}
+{"at": "2026-11-04T08:33:56.554Z", "attempt_id": "dev-25-a026", "feedback": "end", "mode": "synthetic", "problem": {"operands": [81, 3], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:34:21.761Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e0", "ms_since_prev": 25207, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-04T08:34:24.810Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e1", "ms_since_prev": 3049, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:34:27.477Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e2", "ms_since_prev": 2667, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "2"}
+{"at": "2026-11-04T08:34:30.178Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e3", "ms_since_prev": 2701, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:34:40.167Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e4", "ms_since_prev": 9989, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:34:44.701Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e5", "ms_since_prev": 4534, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "18"}
+{"at": "2026-11-04T08:34:51.837Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e6", "ms_since_prev": 7136, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "3"}
+{"at": "2026-11-04T08:34:55.364Z", "attempt_id": "dev-25-a026", "entry_id": "dev-25-a026:e7", "ms_since_prev": 3527, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "3"}
+{"at": "2026-11-04T08:34:57.416Z", "attempt_id": "dev-25-a026", "type": "attempt_end"}
+{"at": "2026-11-04T08:35:10.350Z", "attempt_id": "dev-25-a027", "feedback": "end", "mode": "synthetic", "problem": {"operands": [437, 8], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:35:17.756Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e0", "ms_since_prev": 7406, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:35:29.226Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e1", "ms_since_prev": 11470, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "42"}
+{"at": "2026-11-04T08:35:31.903Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e2", "ms_since_prev": 2677, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:35:36.101Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e3", "ms_since_prev": 4198, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:35:47.302Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e4", "ms_since_prev": 11201, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "3"}
+{"at": "2026-11-04T08:35:57.149Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e5", "ms_since_prev": 9847, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "960"}
+{"at": "2026-11-04T08:36:02.898Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e6", "ms_since_prev": 5749, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:36:05.895Z", "attempt_id": "dev-25-a027", "entry_id": "dev-25-a027:e7", "ms_since_prev": 2997, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:36:08.336Z", "attempt_id": "dev-25-a027", "type": "attempt_end"}
+{"at": "2026-11-04T08:36:23.351Z", "attempt_id": "dev-25-a028", "feedback": "end", "mode": "synthetic", "problem": {"operands": [6017, 2238], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:36:30.097Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e0", "ms_since_prev": 6746, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "0"}
+{"at": "2026-11-04T08:36:33.461Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e1", "ms_since_prev": 3364, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:36:36.177Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e2", "ms_since_prev": 2716, "replaces": null, "step_index": 2, "step_kind": "regroup", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:36:41.918Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e3", "ms_since_prev": 5741, "replaces": null, "step_index": 3, "step_kind": "regroup", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:36:44.776Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e4", "ms_since_prev": 2858, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:36:49.730Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e5", "ms_since_prev": 4954, "replaces": null, "step_index": 5, "step_kind": "subtract_column", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:36:55.224Z", "attempt_id": "dev-25-a028", "entry_id": "dev-25-a028:e6", "ms_since_prev": 5494, "replaces": null, "step_index": 6, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-04T08:36:57.811Z", "attempt_id": "dev-25-a028", "type": "attempt_end"}
+{"at": "2026-11-04T08:37:14.565Z", "attempt_id": "dev-25-a029", "feedback": "end", "mode": "synthetic", "problem": {"operands": [8925, 980], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:37:17.887Z", "attempt_id": "dev-25-a029", "entry_id": "dev-25-a029:e0", "ms_since_prev": 3322, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:37:22.395Z", "attempt_id": "dev-25-a029", "entry_id": "dev-25-a029:e1", "ms_since_prev": 4508, "replaces": null, "step_index": 1, "step_kind": "regroup", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:37:24.871Z", "attempt_id": "dev-25-a029", "entry_id": "dev-25-a029:e2", "ms_since_prev": 2476, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-04T08:37:28.833Z", "attempt_id": "dev-25-a029", "entry_id": "dev-25-a029:e3", "ms_since_prev": 3962, "replaces": null, "step_index": 3, "step_kind": "regroup", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:37:30.976Z", "attempt_id": "dev-25-a029", "entry_id": "dev-25-a029:e4", "ms_since_prev": 2143, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:37:35.045Z", "attempt_id": "dev-25-a029", "entry_id": "dev-25-a029:e5", "ms_since_prev": 4069, "replaces": null, "step_index": 5, "step_kind": "result_digit", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:37:36.465Z", "attempt_id": "dev-25-a029", "type": "attempt_end"}
+{"at": "2026-11-04T08:37:52.294Z", "attempt_id": "dev-25-a030", "feedback": "end", "mode": "synthetic", "problem": {"operands": [691, 8], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:37:59.989Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e0", "ms_since_prev": 7695, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:38:12.068Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e1", "ms_since_prev": 12079, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "72"}
+{"at": "2026-11-04T08:38:20.931Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e2", "ms_since_prev": 8863, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:38:25.678Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e3", "ms_since_prev": 4747, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:38:35.426Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e4", "ms_since_prev": 9748, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:38:41.397Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e5", "ms_since_prev": 5971, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "47"}
+{"at": "2026-11-04T08:38:45.202Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e6", "ms_since_prev": 3805, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "4"}
+{"at": "2026-11-04T08:38:50.795Z", "attempt_id": "dev-25-a030", "entry_id": "dev-25-a030:e7", "ms_since_prev": 5593, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "4"}
+{"at": "2026-11-04T08:38:51.922Z", "attempt_id": "dev-25-a030", "type": "attempt_end"}
+{"at": "2026-11-04T08:39:26.496Z", "attempt_id": "dev-25-a031", "feedback": "end", "mode": "synthetic", "problem": {"operands": [8670, 175], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:39:30.043Z", "attempt_id": "dev-25-a031", "entry_id": "dev-25-a031:e0", "ms_since_prev": 3547, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:39:32.653Z", "attempt_id": "dev-25-a031", "entry_id": "dev-25-a031:e1", "ms_since_prev": 2610, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:39:37.130Z", "attempt_id": "dev-25-a031", "entry_id": "dev-25-a031:e2", "ms_since_prev": 4477, "replaces": null, "step_index": 2, "step_kind": "regroup", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:39:38.971Z", "attempt_id": "dev-25-a031", "entry_id": "dev-25-a031:e3", "ms_since_prev": 1841, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:39:41.787Z", "attempt_id": "dev-25-a031", "entry_id": "dev-25-a031:e4", "ms_since_prev": 2816, "replaces": null, "step_index": 4, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-04T08:39:43.356Z", "attempt_id": "dev-25-a031", "entry_id": "dev-25-a031:e5", "ms_since_prev": 1569, "replaces": null, "step_index": 5, "step_kind": "result_digit", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:39:46.323Z", "attempt_id": "dev-25-a031", "type": "attempt_end"}
+{"at": "2026-11-04T08:40:04.498Z", "attempt_id": "dev-25-a032", "feedback": "end", "mode": "synthetic", "problem": {"operands": [39, 2], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:40:14.641Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e0", "ms_since_prev": 10143, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-04T08:40:21.158Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e1", "ms_since_prev": 6517, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "4"}
+{"at": "2026-11-04T08:40:25.227Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e2", "ms_since_prev": 4069, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:40:27.392Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e3", "ms_since_prev": 2165, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:40:34.541Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e4", "ms_since_prev": 7149, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "428"}
+{"at": "2026-11-04T08:40:39.493Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e5", "ms_since_prev": 4952, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "856"}
+{"at": "2026-11-04T08:40:46.083Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e6", "ms_since_prev": 6590, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:40:49.287Z", "attempt_id": "dev-25-a032", "entry_id": "dev-25-a032:e7", "ms_since_prev": 3204, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:40:51.167Z", "attempt_id": "dev-25-a032", "type": "attempt_end"}
+{"at": "2026-11-04T08:41:16.656Z", "attempt_id": "dev-25-a033", "feedback": "end", "mode": "synthetic", "problem": {"operands": [5398, 9], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:41:31.465Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e0", "ms_since_prev": 14809, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:41:39.777Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e1", "ms_since_prev": 8312, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "45"}
+{"at": "2026-11-04T08:41:44.902Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e2", "ms_since_prev": 5125, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:41:48.384Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e3", "ms_since_prev": 3482, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:41:57.609Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e4", "ms_since_prev": 9225, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:42:08.507Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e5", "ms_since_prev": 10898, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "81"}
+{"at": "2026-11-04T08:42:13.359Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e6", "ms_since_prev": 4852, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:42:15.153Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e7", "ms_since_prev": 1794, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "8"}
+{"at": "2026-11-04T08:49:17.360Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e8", "ms_since_prev": 422207, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:49:21.634Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e9", "ms_since_prev": 4274, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "81"}
+{"at": "2026-11-04T08:49:26.825Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e10", "ms_since_prev": 5191, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:49:28.745Z", "attempt_id": "dev-25-a033", "entry_id": "dev-25-a033:e11", "ms_since_prev": 1920, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "7"}
+{"at": "2026-11-04T08:49:31.415Z", "attempt_id": "dev-25-a033", "type": "attempt_end"}
+{"at": "2026-11-04T08:50:05.994Z", "attempt_id": "dev-25-a034", "feedback": "end", "mode": "synthetic", "problem": {"operands": [32, 83], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:50:09.708Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e0", "ms_since_prev": 3714, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:50:13.420Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e1", "ms_since_prev": 3712, "replaces": null, "step_index": 1, "step_kind": "multiply_digit", "type": "entry", "value": "9"}
+{"at": "2026-11-04T08:50:15.576Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e2", "ms_since_prev": 2156, "replaces": null, "step_index": 2, "step_kind": "shift", "type": "entry", "value": "0"}
+{"at": "2026-11-04T08:50:19.999Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e3", "ms_since_prev": 4423, "replaces": null, "step_index": 3, "step_kind": "multiply_digit", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:50:21.192Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e4", "ms_since_prev": 1193, "replaces": null, "step_index": 4, "step_kind": "carry", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:50:25.361Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e5", "ms_since_prev": 4169, "replaces": null, "step_index": 5, "step_kind": "multiply_digit", "type": "entry", "value": "25"}
+{"at": "2026-11-04T08:50:27.537Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e6", "ms_since_prev": 2176, "replaces": null, "step_index": 6, "step_kind": "add_column", "type": "entry", "value": "6"}
+{"at": "2026-11-04T08:50:28.864Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e7", "ms_since_prev": 1327, "replaces": null, "step_index": 7, "step_kind": "add_column", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:50:32.752Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e8", "ms_since_prev": 3888, "replaces": null, "step_index": 8, "step_kind": "add_column", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:50:35.102Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e9", "ms_since_prev": 2350, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "3"}
+{"at": "2026-11-04T08:50:36.890Z", "attempt_id": "dev-25-a034", "entry_id": "dev-25-a034:e10", "ms_since_prev": 1788, "replaces": "dev-25-a034:e9", "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "2"}
+{"at": "2026-11-04T08:50:39.872Z", "attempt_id": "dev-25-a034", "type": "attempt_end"}
+{"at": "2026-11-04T08:51:15.738Z", "attempt_id": "dev-25-a035", "feedback": "end", "mode": "synthetic", "problem": {"operands": [956, 841], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T08:58:40.058Z", "attempt_id": "dev-25-a035", "entry_id": "dev-25-a035:e0", "ms_since_prev": 444320, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "5"}
+{"at": "2026-11-04T08:58:47.031Z", "attempt_id": "dev-25-a035", "entry_id": "dev-25-a035:e1", "ms_since_prev": 6973, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:58:50.232Z", "attempt_id": "dev-25-a035", "entry_id": "dev-25-a035:e2", "ms_since_prev": 3201, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "1"}
+{"at": "2026-11-04T08:58:51.529Z", "attempt_id": "dev-25-a035", "type": "attempt_end"}
+{"at": "2026-11-04T08:59:26.220Z", "attempt_id": "dev-25-a036", "feedback": "end", "mode": "synthetic", "problem": {"operands": [594, 5], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-04T09:08:21.200Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e0", "ms_since_prev": 534980, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-04T09:08:25.285Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e1", "ms_since_prev": 4085, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "5"}
+{"at": "2026-11-04T09:08:28.494Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e2", "ms_since_prev": 3209, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-04T09:08:31.133Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e3", "ms_since_prev": 2639, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "94"}
+{"at": "2026-11-04T09:08:46.667Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e4", "ms_since_prev": 15534, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-04T09:08:50.438Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e5", "ms_since_prev": 3771, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-04T09:08:53.746Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e6", "ms_since_prev": 3308, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "9"}
+{"at": "2026-11-04T09:08:55.658Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e7", "ms_since_prev": 1912, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "4"}
+{"at": "2026-11-04T09:09:06.687Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e8", "ms_since_prev": 11029, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "8"}
+{"at": "2026-11-04T09:09:11.659Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e9", "ms_since_prev": 4972, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "28"}
+{"at": "2026-11-04T09:09:15.510Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e10", "ms_since_prev": 3851, "replaces": "dev-25-a036:e9", "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "40"}
+{"at": "2026-11-04T09:09:19.758Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e11", "ms_since_prev": 4248, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "54"}
+{"at": "2026-11-04T09:09:22.576Z", "attempt_id": "dev-25-a036", "entry_id": "dev-25-a036:e12", "ms_since_prev": 2818, "replaces": null, "step_index": 11, "step_kind": "remainder", "type": "entry", "value": "54"}
+{"at": "2026-11-04T09:09:24.732Z", "attempt_id": "dev-25-a036", "type": "attempt_end"}
+{"at": "2026-11-05T09:02:00.000Z", "attempt_id": "dev-25-a037", "feedback": "end", "mode": "synthetic", "problem": {"operands": [966, 352], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-05T09:02:04.265Z", "attempt_id": "dev-25-a037", "entry_id": "dev-25-a037:e0", "ms_since_prev": 4265, "replaces": null, "step_index": 0, "step_kind": "subtract_column", "type": "entry", "value": "4"}
+{"at": "2026-11-05T09:02:06.648Z", "attempt_id": "dev-25-a037", "entry_id": "dev-25-a037:e1", "ms_since_prev": 2383, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "1"}
+{"at": "2026-11-05T09:02:09.968Z", "attempt_id": "dev-25-a037", "entry_id": "dev-25-a037:e2", "ms_since_prev": 3320, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "6"}
+{"at": "2026-11-05T09:02:12.236Z", "attempt_id": "dev-25-a037", "type": "attempt_end"}
+{"at": "2026-11-05T09:02:30.846Z", "attempt_id": "dev-25-a038", "feedback": "end", "mode": "synthetic", "problem": {"operands": [407, 5], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-05T09:02:37.726Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e0", "ms_since_prev": 6880, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "346"}
+{"at": "2026-11-05T09:02:44.209Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e1", "ms_since_prev": 6483, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "1730"}
+{"at": "2026-11-05T09:02:49.051Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e2", "ms_since_prev": 4842, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "0"}
+{"at": "2026-11-05T09:02:50.927Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e3", "ms_since_prev": 1876, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-05T09:03:00.948Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e4", "ms_since_prev": 10021, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:03:04.767Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e5", "ms_since_prev": 3819, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "10"}
+{"at": "2026-11-05T09:03:09.460Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e6", "ms_since_prev": 4693, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:03:14.582Z", "attempt_id": "dev-25-a038", "entry_id": "dev-25-a038:e7", "ms_since_prev": 5122, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:03:15.634Z", "attempt_id": "dev-25-a038", "type": "attempt_end"}
+{"at": "2026-11-05T09:03:41.724Z", "attempt_id": "dev-25-a039", "feedback": "end", "mode": "synthetic", "problem": {"operands": [59, 6], "procedure": "multiplication"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-05T09:03:48.349Z", "attempt_id": "dev-25-a039", "entry_id": "dev-25-a039:e0", "ms_since_prev": 6625, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "5"}
+{"at": "2026-11-05T09:03:52.050Z", "attempt_id": "dev-25-a039", "entry_id": "dev-25-a039:e1", "ms_since_prev": 3701, "replaces": null, "step_index": 1, "step_kind": "carry", "type": "entry", "value": "6"}
+{"at": "2026-11-05T09:03:53.930Z", "attempt_id": "dev-25-a039", "entry_id": "dev-25-a039:e2", "ms_since_prev": 1880, "replaces": "dev-25-a039:e1", "step_index": 1, "step_kind": "carry", "type": "entry", "value": "5"}
+{"at": "2026-11-05T09:03:58.679Z", "attempt_id": "dev-25-a039", "entry_id": "dev-25-a039:e3", "ms_since_prev": 4749, "replaces": null, "step_index": 2, "step_kind": "multiply_digit", "type": "entry", "value": "35"}
+{"at": "2026-11-05T09:04:00.917Z", "attempt_id": "dev-25-a039", "type": "attempt_end"}
+{"at": "2026-11-05T09:04:23.130Z", "attempt_id": "dev-25-a040", "feedback": "end", "mode": "synthetic", "problem": {"operands": [7572, 6], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-05T09:04:31.309Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e0", "ms_since_prev": 8179, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:04:41.789Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e1", "ms_since_prev": 10480, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "10"}
+{"at": "2026-11-05T09:04:48.691Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e2", "ms_since_prev": 6902, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-05T09:04:51.068Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e3", "ms_since_prev": 2377, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "5"}
+{"at": "2026-11-05T09:05:00.272Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e4", "ms_since_prev": 9204, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-05T09:05:07.770Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e5", "ms_since_prev": 7498, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "6"}
+{"at": "2026-11-05T09:05:11.864Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e6", "ms_since_prev": 4094, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "9"}
+{"at": "2026-11-05T09:05:13.709Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e7", "ms_since_prev": 1845, "replaces": null, "step_index": 7, "step_kind": "bring_down", "type": "entry", "value": "7"}
+{"at": "2026-11-05T09:05:24.136Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e8", "ms_since_prev": 10427, "replaces": null, "step_index": 8, "step_kind": "estimate", "type": "entry", "value": "6"}
+{"at": "2026-11-05T09:05:30.880Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e9", "ms_since_prev": 6744, "replaces": null, "step_index": 9, "step_kind": "multiply", "type": "entry", "value": "30"}
+{"at": "2026-11-05T09:05:36.130Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e10", "ms_since_prev": 5250, "replaces": null, "step_index": 10, "step_kind": "subtract", "type": "entry", "value": "67"}
+{"at": "2026-11-05T09:05:39.770Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e11", "ms_since_prev": 3640, "replaces": null, "step_index": 11, "step_kind": "bring_down", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:05:47.820Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e12", "ms_since_prev": 8050, "replaces": null, "step_index": 12, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:05:56.711Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e13", "ms_since_prev": 8891, "replaces": null, "step_index": 13, "step_kind": "multiply", "type": "entry", "value": "18"}
+{"at": "2026-11-05T09:06:00.864Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e14", "ms_since_prev": 4153, "replaces": null, "step_index": 14, "step_kind": "subtract", "type": "entry", "value": "654"}
+{"at": "2026-11-05T09:06:03.534Z", "attempt_id": "dev-25-a040", "entry_id": "dev-25-a040:e15", "ms_since_prev": 2670, "replaces": null, "step_index": 15, "step_kind": "remainder", "type": "entry", "value": "654"}
+{"at": "2026-11-05T09:06:06.206Z", "attempt_id": "dev-25-a040", "type": "attempt_end"}
+{"at": "2026-11-05T09:06:40.776Z", "attempt_id": "dev-25-a041", "feedback": "end", "mode": "synthetic", "problem": {"operands": [8226, 5559], "procedure": "subtraction"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-05T09:06:43.610Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e0", "ms_since_prev": 2834, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "1"}
+{"at": "2026-11-05T09:06:46.369Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e1", "ms_since_prev": 2759, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "7"}
+{"at": "2026-11-05T09:06:50.088Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e2", "ms_since_prev": 3719, "replaces": null, "step_index": 2, "step_kind": "regroup", "type": "entry", "value": "1"}
+{"at": "2026-11-05T09:09:55.805Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e3", "ms_since_prev": 185717, "replaces": null, "step_index": 3, "step_kind": "subtract_column", "type": "entry", "value": "6"}
+{"at": "2026-11-05T09:10:00.312Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e4", "ms_since_prev": 4507, "replaces": null, "step_index": 4, "step_kind": "regroup", "type": "entry", "value": "7"}
+{"at": "2026-11-05T09:10:02.453Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e5", "ms_since_prev": 2141, "replaces": null, "step_index": 5, "step_kind": "subtract_column", "type": "entry", "value": "6"}
+{"at": "2026-11-05T09:10:06.655Z", "attempt_id": "dev-25-a041", "entry_id": "dev-25-a041:e6", "ms_since_prev": 4202, "replaces": null, "step_index": 6, "step_kind": "subtract_column", "type": "entry", "value": "2"}
+{"at": "2026-11-05T09:10:08.634Z", "attempt_id": "dev-25-a041", "type": "attempt_end"}
+{"at": "2026-11-05T09:10:20.862Z", "attempt_id": "dev-25-a042", "feedback": "end", "mode": "synthetic", "problem": {"operands": [32, 8], "procedure": "long_division"}, "student": "dev-25", "type": "attempt_start"}
+{"at": "2026-11-05T09:10:37.267Z", "attempt_id": "dev-25-a042", "entry_id": "dev-25-a042:e0", "ms_since_prev": 16405, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "3"}
+{"at": "2026-11-05T09:10:46.244Z", "attempt_id": "dev-25-a042", "entry_id": "dev-25-a042:e1", "ms_since_prev": 8977, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "24"}
+{"at": "2026-11-05T09:10:49.569Z", "attempt_id": "dev-25-a042", "entry_id": "dev-25-a042:e2", "ms_since_prev": 3325, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "8"}
+{"at": "2026-11-05T09:10:52.552Z", "attempt_id": "dev-25-a042", "entry_id": "dev-25-a042:e3", "ms_since_prev": 2983, "replaces": null, "step_index": 3, "step_kind": "remainder", "type": "entry", "value": "8"}
+{"at": "2026-11-05T09:10:54.676Z", "attempt_id": "dev-25-a042", "type": "attempt_end"}

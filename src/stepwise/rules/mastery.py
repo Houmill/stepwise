@@ -1,0 +1,175 @@
+"""Deterministic mastery rules (BUILD_BRIEF section 10).
+
+Per skill, from the student's most recent opportunities. An opportunity is the
+*first* entry on a step that exercises the skill (and has a sensible expected
+value given the student's own earlier entries). For a whole-procedure skill
+(e.g. ``long_division``) an opportunity is one attempt of that procedure,
+judged by its final answer; its evidence is the attempt's wrong first entries,
+or its last entry when there were none.
+
+Status, in this order:
+  unknown     fewer than ``min_opportunities`` in the window, or the newest is stale
+  struggling  accuracy <= ``struggling_max_accuracy``, or one error type (not
+              E_UNCLASSIFIED) on >= ``repeat_error_count`` opportunities in the window
+  mastered    accuracy >= ``mastered_min_accuracy``
+  developing  everything else
+
+A new Mastery node is written only when a skill's status changes: it is
+``current``, SUPERSEDES the previous one (set ``current: false``), and is
+BASED_ON every entry of the window. Unchanged evidence creates nothing.
+Time never decides a status.
+"""
+
+from __future__ import annotations
+
+import json
+from collections import Counter
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+CONFIG_PATH = Path(__file__).with_name("config.json")
+UNCLASSIFIED = "E_UNCLASSIFIED"
+
+
+def load_config(path: Path = CONFIG_PATH) -> Dict[str, Any]:
+    return json.loads(Path(path).read_text())
+
+
+def parse_time(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+@dataclass
+class Opportunity:
+    at: str
+    ok: bool
+    errors: Tuple[str, ...]
+    evidence: Tuple[str, ...]
+
+
+@dataclass
+class Judgement:
+    skill: str
+    status: str
+    opportunities: int
+    accuracy: Optional[float]
+    evidence: List[str]
+    repeated_error: Optional[str]
+
+
+def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) -> Judgement:
+    """Pure function: the status for one skill from its opportunities (oldest first)."""
+    window = opps[-cfg["window"]:]
+    n = len(window)
+    evidence: List[str] = []
+    for o in window:
+        for e in o.evidence:
+            if e not in evidence:
+                evidence.append(e)
+    acc = None if n == 0 else round(sum(1 for o in window if o.ok) / n, 4)
+    counts = Counter(e for o in window for e in set(o.errors) if e != UNCLASSIFIED)
+    rep = None
+    if counts:
+        et, c = max(sorted(counts.items()), key=lambda kv: kv[1])
+        if c >= cfg["repeat_error_count"]:
+            rep = et
+    stale = False
+    if window:
+        age = (parse_time(as_of) - parse_time(window[-1].at)).total_seconds() / 86400
+        stale = age > cfg["stale_days"]
+    if n < cfg["min_opportunities"] or stale:
+        status = "unknown"
+    elif acc <= cfg["struggling_max_accuracy"] or rep:
+        status = "struggling"
+    elif acc >= cfg["mastered_min_accuracy"]:
+        status = "mastered"
+    else:
+        status = "developing"
+    return Judgement(skill, status, n, acc, evidence, rep)
+
+
+STEP_OPPS = """
+MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:HAS_STEP]->(s:Step)-[:EXERCISES]->(k:Skill)
+MATCH (s)-[:HAS_ENTRY]->(e:Entry {is_first: true})
+WHERE e.correct_given_prior IS NOT NULL AND e.at <= $as_of
+OPTIONAL MATCH (e)-[:SHOWS]->(t:ErrorType)
+RETURN k.id AS skill, e.id AS entry, e.at AS at, e.correct_given_prior AS ok, t.id AS error
+ORDER BY skill, at, entry
+"""
+
+WHOLE_OPPS = """
+MATCH (:Student {alias: $alias})-[:MADE]->(a:Attempt)-[:ON]->(:Problem)-[:OF]->(p:Procedure)
+WHERE p.whole_skill IS NOT NULL AND a.ended_at <= $as_of
+MATCH (a)-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(e:Entry)
+OPTIONAL MATCH (e)-[:SHOWS]->(t:ErrorType)
+RETURN p.whole_skill AS skill, a.id AS attempt, a.ended_at AS at, a.final_correct AS ok,
+       collect({id: e.id, at: e.at, first: e.is_first, ok: e.correct_given_prior, error: t.id}) AS entries
+ORDER BY skill, at, attempt
+"""
+
+CURRENT = """
+MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill)
+RETURN k.id AS skill, m.id AS id, m.status AS status, m.as_of AS as_of
+"""
+
+MASTERY_COUNT = """
+MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery)-[:OF]->(k:Skill)
+RETURN k.id AS skill, count(m) AS n
+"""
+
+
+def collect_opportunities(conn, alias: str, as_of: str) -> Dict[str, List[Opportunity]]:
+    out: Dict[str, List[Opportunity]] = {}
+    for r in conn.execute(STEP_OPPS, {"alias": alias, "as_of": as_of}):
+        err = (r["error"],) if r["error"] else ()
+        out.setdefault(r["skill"], []).append(Opportunity(r["at"], bool(r["ok"]), err, (r["entry"],)))
+    for r in conn.execute(WHOLE_OPPS, {"alias": alias, "as_of": as_of}):
+        ents = sorted(r["entries"], key=lambda e: (e["at"], e["id"]))
+        wrong = [e for e in ents if e["first"] and e["ok"] is False]
+        evidence = tuple(e["id"] for e in wrong) or ((ents[-1]["id"],) if ents else ())
+        errors = tuple(sorted({e["error"] for e in wrong if e["error"]}))
+        if not evidence:
+            continue
+        out.setdefault(r["skill"], []).append(Opportunity(r["at"], bool(r["ok"]), errors, evidence))
+    for k in out:
+        out[k].sort(key=lambda o: o.at)
+    return out
+
+
+def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]] = None,
+                      registry=None) -> List[Judgement]:
+    """Recompute every skill with evidence; write Mastery nodes on status change.
+
+    Returns the judgements that produced a new Mastery node."""
+    cfg = cfg or load_config()
+    current = {r["skill"]: r for r in conn.execute(CURRENT, {"alias": alias})}
+    latest = max([as_of] + [r["as_of"] for r in current.values() if r["as_of"]])
+    opps = collect_opportunities(conn, alias, latest)
+    seq = {r["skill"]: r["n"] for r in conn.execute(MASTERY_COUNT, {"alias": alias})}
+    changed: List[Judgement] = []
+    for skill in sorted(opps):
+        j = judge(skill, opps[skill], latest, cfg)
+        cur = current.get(skill)
+        if cur and cur["status"] == j.status:
+            continue
+        mid = f"m:{alias}:{skill}:{seq.get(skill, 0) + 1}"
+        conn.execute(
+            "MATCH (st:Student {alias: $alias}), (k:Skill {id: $skill}) "
+            "CREATE (m:Mastery {id: $mid, status: $status, as_of: $as_of, opportunities: $n, "
+            "first_entry_accuracy: $acc, current: true, rules_version: $rv, repeated_error: $rep}) "
+            "CREATE (st)-[:HAS]->(m) CREATE (m)-[:OF]->(k) "
+            "WITH m UNWIND $evidence AS eid MATCH (e:Entry {id: eid}) CREATE (m)-[:BASED_ON]->(e)",
+            {"alias": alias, "skill": skill, "mid": mid, "status": j.status, "as_of": latest,
+             "n": j.opportunities, "acc": j.accuracy, "rv": cfg["rules_version"],
+             "rep": j.repeated_error, "evidence": j.evidence},
+        )
+        if cur:
+            conn.execute(
+                "MATCH (old:Mastery {id: $old}), (m:Mastery {id: $mid}) "
+                "SET old.current = false CREATE (m)-[:SUPERSEDES]->(old)",
+                {"old": cur["id"], "mid": mid},
+            )
+        changed.append(j)
+    return changed

@@ -1,0 +1,26 @@
+{"at": "2026-11-02T08:30:00.000Z", "attempt_id": "dev-09-a001", "feedback": "end", "mode": "synthetic", "problem": {"operands": [62, 3], "procedure": "long_division"}, "student": "dev-09", "type": "attempt_start"}
+{"at": "2026-11-02T08:30:07.492Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e0", "ms_since_prev": 7492, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:30:14.095Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e1", "ms_since_prev": 6603, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "6"}
+{"at": "2026-11-02T08:30:17.695Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e2", "ms_since_prev": 3600, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "972"}
+{"at": "2026-11-02T08:30:20.560Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e3", "ms_since_prev": 2865, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "2"}
+{"at": "2026-11-02T08:30:29.462Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e4", "ms_since_prev": 8902, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:30:35.259Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e5", "ms_since_prev": 5797, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "0"}
+{"at": "2026-11-02T08:30:40.184Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e6", "ms_since_prev": 4925, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "9722"}
+{"at": "2026-11-02T08:30:41.804Z", "attempt_id": "dev-09-a001", "entry_id": "dev-09-a001:e7", "ms_since_prev": 1620, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "9722"}
+{"at": "2026-11-02T08:30:44.500Z", "attempt_id": "dev-09-a001", "type": "attempt_end"}
+{"at": "2026-11-02T08:30:52.578Z", "attempt_id": "dev-09-a002", "feedback": "end", "mode": "synthetic", "problem": {"operands": [641, 7], "procedure": "long_division"}, "student": "dev-09", "type": "attempt_start"}
+{"at": "2026-11-02T08:31:00.375Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e0", "ms_since_prev": 7797, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:31:04.057Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e1", "ms_since_prev": 3682, "replaces": null, "step_index": 1, "step_kind": "multiply", "type": "entry", "value": "63"}
+{"at": "2026-11-02T08:31:08.687Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e2", "ms_since_prev": 4630, "replaces": null, "step_index": 2, "step_kind": "subtract", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:31:12.782Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e3", "ms_since_prev": 4095, "replaces": null, "step_index": 3, "step_kind": "bring_down", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:31:21.623Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e4", "ms_since_prev": 8841, "replaces": null, "step_index": 4, "step_kind": "estimate", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:31:25.149Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e5", "ms_since_prev": 3526, "replaces": null, "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "14"}
+{"at": "2026-11-02T08:31:26.677Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e6", "ms_since_prev": 1528, "replaces": "dev-09-a002:e5", "step_index": 5, "step_kind": "multiply", "type": "entry", "value": "7"}
+{"at": "2026-11-02T08:31:32.331Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e7", "ms_since_prev": 5654, "replaces": null, "step_index": 6, "step_kind": "subtract", "type": "entry", "value": "14"}
+{"at": "2026-11-02T08:31:35.617Z", "attempt_id": "dev-09-a002", "entry_id": "dev-09-a002:e8", "ms_since_prev": 3286, "replaces": null, "step_index": 7, "step_kind": "remainder", "type": "entry", "value": "14"}
+{"at": "2026-11-02T08:31:37.575Z", "attempt_id": "dev-09-a002", "type": "attempt_end"}
+{"at": "2026-11-02T08:32:02.616Z", "attempt_id": "dev-09-a003", "feedback": "end", "mode": "synthetic", "problem": {"operands": [30, 11], "procedure": "subtraction"}, "student": "dev-09", "type": "attempt_start"}
+{"at": "2026-11-02T08:32:06.773Z", "attempt_id": "dev-09-a003", "entry_id": "dev-09-a003:e0", "ms_since_prev": 4157, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:32:09.003Z", "attempt_id": "dev-09-a003", "entry_id": "dev-09-a003:e1", "ms_since_prev": 2230, "replaces": null, "step_index": 1, "step_kind": "subtract_column", "type": "entry", "value": "9"}
+{"at": "2026-11-02T08:39:19.718Z", "attempt_id": "dev-09-a003", "entry_id": "dev-09-a003:e2", "ms_since_prev": 430715, "replaces": null, "step_index": 2, "step_kind": "subtract_column", "type": "entry", "value": "3"}
+{"at": "2026-11-02T08:39:22.630Z", "attempt_id": "dev-09-a003", "type": "attempt_end"}

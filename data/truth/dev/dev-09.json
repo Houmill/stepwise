@@ -1,0 +1,70 @@
+{
+ "alias": "dev-09",
+ "archetype": "thin",
+ "bug_log": [
+  {
+   "bug": "random",
+   "entry_id": "dev-09-a001:e2",
+   "skill": "sub_no_regroup",
+   "step_kind": "subtract"
+  },
+  {
+   "bug": "adjacent_fact",
+   "entry_id": "dev-09-a002:e5",
+   "skill": "mult_facts_high",
+   "step_kind": "multiply"
+  },
+  {
+   "bug": "borrow_no_decrement",
+   "entry_id": "dev-09-a002:e7",
+   "skill": "sub_regroup",
+   "step_kind": "subtract"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "dev-09-a003:e0",
+   "skill": "sub_regroup",
+   "step_kind": "regroup"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "dev-09-a003:e2",
+   "skill": "sub_regroup",
+   "step_kind": "subtract_column"
+  }
+ ],
+ "effective": {
+  "add_carry": 0.97,
+  "mult_carry": 0.8436,
+  "mult_facts_high": 0.9627,
+  "mult_facts_low": 0.97,
+  "partial_products": 0.9555,
+  "place_value": 0.97,
+  "quotient_estimate": 0.961,
+  "remainder": 0.97,
+  "sub_no_regroup": 0.97,
+  "sub_regroup": 0.8436,
+  "zero_in_quotient": 0.35
+ },
+ "gaps": [
+  "zero_in_quotient"
+ ],
+ "levels": {
+  "add_carry": "strong",
+  "mult_carry": "ok",
+  "mult_facts_high": "strong",
+  "mult_facts_low": "strong",
+  "partial_products": "strong",
+  "place_value": "strong",
+  "quotient_estimate": "strong",
+  "remainder": "strong",
+  "sub_no_regroup": "strong",
+  "sub_regroup": "ok",
+  "zero_in_quotient": "gap"
+ },
+ "n_problems": 3,
+ "seed": 1101,
+ "slip": 0.041,
+ "speed": 1.0,
+ "split": "dev"
+}

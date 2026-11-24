@@ -1,0 +1,215 @@
+# Stepwise
+
+**A practice agent that watches *how* a student works through written arithmetic, step by step, stores it as a
+graph on the student's own device, traces repeated errors to the earliest missing prerequisite skill, and gives
+the teacher a short, evidence-backed list of who needs help with what.**
+
+![Diagnosis of a synthetic student: long division traced to subtraction with regrouping, with evidence entries](docs/media/diagnose.png)
+
+> The curriculum is real open data (Learning Commons Knowledge Graph, Common Core math). **Every student and every
+> attempt in this repository is synthetic.** The 14 sub-skills and their prerequisite edges are authored.
+
+## Use case
+
+A teacher marks a long division wrong. The final answer does not say *why*: a wrong times-table fact, a quotient
+digit misjudged, or a subtraction that needed regrouping. The same child may be fine at division and stuck on
+subtraction, and more division practice will not help.
+
+Stepwise records every box the student fills in (subtraction, multiplication or long division), judges each step,
+and asks the graph where the errors lead. Three things here are relationships, not rows:
+
+- **Skills depend on skills.** `long_division -[:REQUIRES]-> sub_regroup`, each sub-skill `PART_OF` a real
+  Common Core standard, standards linked by `BUILDS_TOWARDS` from Learning Commons.
+- **Each step exercises one sub-skill.** `(Attempt)-[:HAS_STEP]->(Step)-[:EXERCISES]->(Skill)`, so evidence
+  from a *subtraction* problem changes the `sub_regroup` judgement that a *division* diagnosis reads.
+- **Each judgement points at its evidence.** `(Mastery)-[:BASED_ON]->(Entry)-[:SHOWS]->(ErrorType)-[:POINTS_TO]->(Skill)`,
+  and judgements are never overwritten: `(Mastery)-[:SUPERSEDES]->(Mastery)`.
+
+The root cause is a bounded path query (`queries/root_cause.cypher`): from each struggling skill follow
+`REQUIRES*0..8` to the weakest struggling prerequisite, and return the path with the wrong entries behind it.
+An agent then picks the next problem from the graph. For the student above it switches from division to
+subtraction problems that need regrouping, and a deterministic validator checks every proposal.
+
+## How it uses Relate
+
+| Where | Relate mode | Why that mode |
+|---|---|---|
+| Student store (`stores/student_*.rl`) | embedded Python (`relate-db` 1.2.0), single-file `.rl` | one file per student, on the student's device; easy to copy and inspect |
+| Teacher store (`stores/class.rl`) | single-file `.rl`, built by merging student summaries | a statement cannot read two stores, and the teacher gets judgements and cited evidence only, never raw steps |
+| Evaluation and agent runs | in-memory (`:memory:`) | each simulated student gets a fresh, isolated store |
+| Browser practice tool (`web/`) | WebAssembly (`@relate/relate-wasm` 1.2.0), in memory | live graph of the attempt as the student types |
+| External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-with-an-agent-mcp-optional)) |
+
+What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (24 standards and 14
+sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
+deterministic code: the importer writes steps, entries and error types; the mastery rules write judgements; the
+session loop writes the agent's proposals. The agent only reads, through named read-only queries in `queries/`.
+
+### The core query, abridged
+
+```cypher
+MATCH (st:Student {alias: $alias})-[:HAS]->(:Mastery {current: true, status: 'struggling'})-[:OF]->(s:Skill)
+MATCH path = (s)-[:REQUIRES*0..8]->(deep:Skill)            // bounded prerequisite paths
+WITH st, s, path,
+     [n IN nodes(path) | coalesce(head([(st)-[:HAS]->(m:Mastery {current: true})-[:OF]->(n) | m.status]),
+                                  'unknown')] AS statuses   // the student's judgement on every node
+...                                                         // cause = weakest struggling node on the path
+OPTIONAL MATCH (st)-[:HAS]->(cm:Mastery {current: true})-[:OF]->(cause)
+OPTIONAL MATCH (cm)-[:BASED_ON]->(e:Entry {correct_given_prior: false})-[:SHOWS]->(et:ErrorType)
+RETURN s.id AS struggling, cause.id AS cause, [n IN nodes(path) | n.id] AS path, collect(e) AS evidence
+```
+
+A path whose deepest prerequisite is `unknown` is reported as "not enough evidence" rather than as a cause.
+Full query with comments: [queries/root_cause.cypher](queries/root_cause.cypher).
+
+## Setup and run
+
+Needs Python 3.10+ (tested on 3.11). No API key, no server, no network after install.
+
+```
+git clone https://github.com/Houmill/stepwise && cd stepwise
+python -m venv .venv && source .venv/bin/activate
+pip install -e .
+cp stores/student_single_gap.rl work.rl
+python -m stepwise diagnose --store work.rl
+```
+
+On Windows use `.venv\Scripts\activate` and `copy` instead of `cp`. The last command prints the screenshot above:
+the struggling skills, the root-cause path, the evidence entries, and the next problem.
+
+More to try (each on a **copy**, because a store opened by one process is locked for all others):
+
+```
+cp stores/student_thin_data.rl thin.rl && python -m stepwise diagnose --store thin.rl    # "not enough evidence"
+python -m stepwise query root_cause --store work.rl --param alias=dev-18                 # the raw path query
+python -m stepwise show-steps long_division 756 4                                         # one problem's steps
+cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html
+python -m eval.run --split dev                     # diagnosis vs baselines  (≈10 s)
+python -m eval.run --split dev --agents            # agent comparison        (≈20 s)
+pip install -e ".[dev]" && pytest -q               # the test suite
+```
+
+### Practise in the browser
+
+```
+cd web && npm ci && npm run dev        # open the printed URL
+```
+
+Pick a procedure, fill the boxes (Enter or Tab commits a box, and going back to change one is recorded as a
+replacement), and watch the attempt's graph grow on the right: steps, entries, replacements, error types and
+skills. **Download session** saves the events as JSONL, which then becomes a student store:
+
+```
+python -m stepwise import-session stepwise-session-*.jsonl --store mine.rl
+python -m stepwise diagnose --store mine.rl
+```
+
+![Browser practice tool: a long division with one replaced entry and the live graph](docs/media/practice.png)
+
+`npm test` checks that the TypeScript step engines agree with the Python ones on 165 shared problems and 1,219
+judged entries. `npm run e2e` drives a real browser through a division with one replaced entry.
+
+### Explore with an agent (MCP, optional)
+
+With the Relate CLI installed ([install page](https://relatedb.ai/docs/get-started/install)), any MCP client can
+query a store read-only, for example in Claude Code:
+
+```
+claude mcp add stepwise-class -- relate serve --mcp stdio --database stores/class.rl --read-only
+```
+
+Then ask, for example: *"Which sub-skills block the most students, and what evidence supports each?"* The
+named queries in `queries/` are good starting points. Stepwise itself does not need the CLI.
+
+## Where the data lives
+
+| Path | What | Mode in the README examples |
+|---|---|---|
+| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 917 nodes, 1,921 relationships | copied to `work.rl`, opened read-only by `diagnose` |
+| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 110 nodes, 211 relationships | copied, read-only |
+| `stores/class.rl` | teacher store for the 30 dev students: 6,592 nodes, 13,311 relationships | copied, read-only |
+| `data/curriculum/slice.jsonl` | 24 Common Core standards and 45 `BUILDS_TOWARDS` edges from Learning Commons v1.17.0 | loaded into every store |
+| `data/synth/{dev,test}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
+| `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
+| `data/recorded/` | recorded agent decisions for no-key replay | read by `--recorded` |
+| `queries/*.cypher` | the ten named queries | read-only; a test asserts no write clause |
+
+Rebuild the stores with `python -m stepwise build-stores --split dev` (deterministic from seed 1101).
+Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwise/report/summary.py`):
+`python -m stepwise export-summary --store work.rl -o s.json` and `import-summary s.json --store class.rl`.
+
+## Results
+
+Split `dev`: 30 synthetic students, seed 1101, rules `r3`. Reproduce with the commands above. The frozen
+`test` split (seed 2202) has not been run yet; it is run once, at the end, and reported here.
+
+**Diagnosis**, top-1 = the first named cause is a true gap (18 gap students):
+
+| method | top-1 | top-2 | false positives (9 no-gap students) | abstains on thin data (3) |
+|---|---|---|---|---|
+| graph root cause (`root_cause`) | **94%** (17/18) | 94% | **22%** (2/9) | 67% (2/3) |
+| baseline A: lowest step accuracy, no prerequisites | 100% (18/18) | 100% | 78% (7/9) | 0% (0/3) |
+| baseline B: final answers only | 0% | 0% | 100% | 0% |
+
+**Agent**: problems until the diagnosis is correct and stays correct for 3 problems, with the same students, the
+same first problem and the same simulated behaviour per problem (median, budget 24):
+
+| policy | median problems | stable within budget |
+|---|---|---|
+| graph rules (reads mastery, root cause, evidence) | **3.5** | 16/18 |
+| final-answers rules (sees only right/wrong) | 5.0 | 17/18 |
+| random | 8.5 | 16/18 |
+| fixed easy-to-hard sequence | 9.0 | 17/18 |
+
+Full tables, per archetype, with every failure listed: [eval/results.md](eval/results.md). Improvement
+iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
+
+## Limits (read these)
+
+- **Synthetic students.** The simulator and the diagnosis share the same prerequisite graph, so these numbers
+  are an upper bound on what real children would give. Baseline A names the gap as often as the graph here,
+  because a simulated gap lowers that skill's step accuracy directly; it also names a "gap" for 7 of 9 fluent
+  students, where the graph's rules name one for 2. The graph's other gains are the *path and evidence* (why
+  division fails), "not enough evidence" as an answer, and steering the agent.
+- **Remaining false positives**: two careless students, whose slips cluster on one skill. One gap student
+  (`zero_in_quotient`, 5 opportunities in 45 problems) gets no cause at all: too little evidence.
+- The agents compared above are **deterministic rule policies**. The language-model agent (`agent/llm.py`: same
+  prompt and model for graph and baseline, different tools) runs with `--live` and an API key and records its
+  decisions for keyless replay. No recorded LLM runs are committed yet.
+- Classification covers documented bug patterns; about 8% of wrong entries stay `E_UNCLASSIFIED`.
+- The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
+  hands over a JSONL session that Python imports (see [docs/RELATE_NOTES.md](docs/RELATE_NOTES.md)).
+
+## Adding a procedure
+
+A procedure is one module that declares its steps, skills, error types, constraints and layout. Nothing else
+changes. `tests/test_framework.py` runs a toy procedure, defined only inside the test, end to end. Guide:
+[docs/ADDING_A_PROCEDURE.md](docs/ADDING_A_PROCEDURE.md).
+
+## Data and attribution
+
+- **Learning Commons Knowledge Graph** v1.17.0 (Common Good Learning Tools), Common Core State Standards for
+  Mathematics, filtered to 24 standards. See [data/curriculum/ATTRIBUTION.md](data/curriculum/ATTRIBUTION.md)
+  for source, licence and the exact filter. Rebuild with `python -m stepwise build-curriculum` after downloading
+  the export to `data/curriculum/raw/`.
+- Sub-skills, `REQUIRES` edges, error types and bug models are authored for this project.
+- Students, sessions and truth files are generated by `src/stepwise/synth/`. No real person's data is used.
+  Aliases are pseudonyms such as `dev-18`.
+
+## Tools and AI use
+
+- **Relate 1.2.0**: embedded Python library (`relate-db`), single-file `.rl` stores, in-memory stores,
+  WebAssembly build (`@relate/relate-wasm`), Cypher path queries (bounded variable-length `REQUIRES*0..8`,
+  `EXISTS {}` subqueries, pattern comprehensions, `reduce`), uniqueness constraints, and MCP for external agents
+  (documented above; optional).
+- **Libraries**: Python standard library and pytest; TypeScript, Vite, Vitest and Playwright for the browser tool;
+  the Anthropic Python SDK (optional, live agent mode only).
+- **AI use**: Claude Code (Anthropic) was used to design, write and test this project under the author's direction,
+  from a written brief (`BUILD_BRIEF.md`). At **runtime**, a language model makes exactly one kind of decision:
+  it *proposes* the next problem (procedure, constraints, target skill, rationale), and a deterministic validator
+  accepts or rejects it. A language model **never** judges mastery, classifies errors, writes evidence or writes
+  any fact about a student. The default demo uses no model at all.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Learning Commons data keeps its own licence (see the attribution file).

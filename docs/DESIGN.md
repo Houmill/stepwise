@@ -1,0 +1,86 @@
+# Design
+
+Stepwise records every step of a student's written arithmetic in a Relate graph, judges each skill with plain
+rules, and traces struggling skills along prerequisite edges to the earliest gap. An agent uses that graph to
+pick the next problem. The curriculum is real (Learning Commons Knowledge Graph); the students are synthetic.
+
+## Who writes what
+
+| Writer | Writes | Never writes |
+|---|---|---|
+| Importer (`graph/importer.py`) | Attempt, Step, Entry, `correct_abs`, `correct_given_prior`, `SHOWS` error type | Mastery |
+| Mastery rules (`rules/mastery.py`) | Mastery nodes, `BASED_ON`, `SUPERSEDES` | anything else |
+| Session loop (`agent/session.py`) | Proposal nodes (accepted and rejected), `FOR`, `LED_TO` | facts about the student |
+| Agent (rules or LLM) | nothing; it returns a proposal | — |
+| Summary import (`report/summary.py`) | teacher store: Student, Mastery, cited Entries | raw steps |
+
+The agent reads through fixed, named, read-only queries (`queries/*.cypher`; `tests/test_queries.py` asserts
+none contains a write clause). It never receives a connection.
+
+## Graph
+
+Student store (one per student): `Student`, `Skill` (24 Common Core standards from Learning Commons v1.17.0 plus
+14 authored sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`.
+Relationships as in BUILD_BRIEF section 7. Sub-skills are `PART_OF` real standards; `REQUIRES` between sub-skills
+is authored; `BUILDS_TOWARDS` between standards is imported.
+
+Teacher store (one per class): Students, skills, all Mastery versions and only the Entries they are `BASED_ON`.
+
+## Two correctness notions
+
+`correct_abs` compares with the fully correct solution. `correct_given_prior` recomputes each step's expected
+value from the student's own upstream entries (`expected_steps(problem, prior_entries)`). One wrong subtraction
+in a long division is one error, not five. A step whose given-prior value does not exist (e.g. 35 − 36) is
+`None` and is not an opportunity. Mastery and classification use `correct_given_prior` on **first** entries;
+replacements are kept (`REPLACED_BY`) but do not count.
+
+## Mastery (rules_version r3, `rules/config.json`)
+
+Per skill, window of the last 12 opportunities: `unknown` below 6 or older than 30 days; `struggling` at
+accuracy ≤ 0.60 or the same error type (not `E_UNCLASSIFIED`) on ≥ 4 opportunities; `mastered` ≥ 0.85;
+otherwise `developing`. Whole-procedure skills (`long_division`, `multi_subtraction`, `multi_multiplication`)
+count one opportunity per attempt, judged by the final answer.
+
+A Mastery node is written **only when a status changes**; it is `BASED_ON` the window at that moment and its
+`opportunities` / `first_entry_accuracy` describe that moment (the report prints the date). Unchanged evidence
+writes nothing, so recomputation is idempotent and history is a `SUPERSEDES` chain.
+
+## Root cause (`queries/root_cause.cypher`)
+
+For each struggling skill, follow `REQUIRES*0..8` to every *deepest* prerequisite (not mastered, nothing
+non-mastered beneath). On each such path the cause is the struggling sub-skill with the lowest first-entry
+accuracy (deeper on a tie); whole-procedure skills are never causes. If the deepest node is `unknown` it is
+reported as "not enough evidence"; if `developing`, as "possible". Causes are ranked by accuracy, then by how
+many struggling skills they explain, then depth. A student whose sub-skills are all `unknown` gets "not
+enough evidence", not "no problem".
+
+## Agent
+
+Loop (`agent/session.py`): read tools → propose (procedure, constraints from a closed list, target skill,
+rationale) → validator (procedure exists, constraints allowed, skill exists and is exercised, a new problem
+exists, difficulty at most one level above the hardest attempted) → Proposal node → generator → attempt →
+import → mastery. Up to three proposals per problem; after three rejections a deterministic fallback.
+
+Policies compared over the same simulated students and seeds:
+- graph agent: tools = mastery summary, root cause with evidence, recent evidence per skill, catalog with skills.
+- baseline agent: tools = the last 10 final answers (right/wrong) and the catalog without skills.
+- random, fixed sequence.
+
+Each of the first two exists as an LLM agent (`agent/llm.py`, identical prompt and model, tools differ) and as a
+deterministic rule policy (`agent/policies.py`). Without an API key only the rule policies and recorded LLM
+decisions run; outputs label which is which.
+
+## Synthetic students
+
+`synth/generator.py`: per skill a level (strong 0.97, ok 0.85, gap 0.35), weakened by 25% of the gap of each
+prerequisite, plus a slip rate; wrong values come from the procedure's bug models (8% random). Archetypes:
+single gap, two gaps, late gap, careless, clean, slow, thin. Truth (archetype, gaps, levels, bug log) goes to
+`data/truth/` only; `tests/test_synth.py` asserts no truth field or archetype name is in any store.
+
+## Known limits
+
+- The simulator and the diagnosis share the prerequisite graph, so results on synthetic students are an upper
+  bound; baseline A (lowest step accuracy) is strong here because a gap directly lowers step accuracy.
+- False positives on no-gap students: 22% on dev at r3 (two careless students whose slips cluster on one skill).
+  See `docs/IMPROVEMENT_LOG.md`.
+- Classification covers the documented bug patterns; ~8% of wrong entries stay `E_UNCLASSIFIED`.

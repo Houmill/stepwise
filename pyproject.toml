@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stepwise"
+version = "0.1.0"
+description = "Step-level learning graph: traces repeated arithmetic errors to the earliest missing prerequisite, stored in Relate."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "relate-db==1.2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+live = ["anthropic>=0.40"]
+
+[project.scripts]
+stepwise = "stepwise.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["stepwise*", "eval*"]
+
+[tool.setuptools.package-data]
+stepwise = ["agent/prompts/*.md", "rules/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

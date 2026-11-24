@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stepwise practice</title>
+  <link rel="stylesheet" href="./src/style.css" />
+</head>
+<body>
+  <header>
+    <h1>Stepwise practice</h1>
+    <p class="notice" id="notice">
+      This page records what you write on each step: every entry, every replacement, the error type it shows and
+      the time between entries, inside this tool only. It is stored on this device (in this browser) until you
+      download the session. Use a pseudonym, never your name.
+    </p>
+  </header>
+  <section class="controls" aria-label="Problem settings">
+    <label>Pseudonym <input id="alias" value="me-01" autocomplete="off" spellcheck="false" /></label>
+    <label>Procedure
+      <select id="procedure">
+        <option value="long_division">Long division</option>
+        <option value="subtraction">Column subtraction</option>
+        <option value="multiplication">Multiplication</option>
+      </select>
+    </label>
+    <label>Numbers <input id="operands" placeholder="e.g. 756, 4" inputmode="numeric" autocomplete="off" /></label>
+    <label>Feedback
+      <select id="feedback">
+        <option value="end">at the end</option>
+        <option value="step">after each step</option>
+      </select>
+    </label>
+    <button id="new">New problem</button>
+  </section>
+  <main>
+    <section class="work" aria-label="Problem">
+      <p id="prompt" class="prompt"></p>
+      <div id="grid" class="grid" role="group" aria-label="Written method"></div>
+      <div class="actions">
+        <button id="finish">Finish problem</button>
+        <button id="download">Download session (.jsonl)</button>
+        <button id="clear" class="quiet">Clear stored session</button>
+      </div>
+      <p id="result" class="result" role="status" aria-live="polite"></p>
+      <p class="hint">Fill the boxes in order (Enter or Tab moves on). You can go back and change any box; the change is
+        recorded as a replacement. Import the download with
+        <code>python -m stepwise import-session &lt;file&gt; --store work.rl</code>.</p>
+    </section>
+    <section class="graph" aria-label="Live graph of this attempt">
+      <h2>Graph of this attempt <span id="counts" class="counts"></span></h2>
+      <p class="legend"><span class="k-step">Step</span> <span class="k-skill">Skill</span> <span class="k-entry">Entry</span>
+        <span class="k-wrong">wrong given what came before</span> <span class="k-error">ErrorType</span></p>
+      <div id="graphview" class="graphview"></div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+"""Mastery rules: each status, boundaries, idempotence, history."""
+
+import pytest
+
+from stepwise.diagnosis import diagnose
+from stepwise.graph.importer import import_events
+from stepwise.rules.mastery import Opportunity, judge, load_config, recompute_mastery
+from stepwise.procedures import get
+
+from conftest import solve_events
+
+CFG = load_config()
+AS_OF = "2026-11-20T00:00:00Z"
+
+
+def opps(pattern, errors=None, day=10):
+    """pattern: string of 1/0 (oldest first)."""
+    errors = errors or {}
+    return [Opportunity(f"2026-11-{day:02d}T09:{i:02d}:00Z", c == "1", tuple(errors.get(i, ())), (f"e{i}",))
+            for i, c in enumerate(pattern)]
+
+
+@pytest.mark.parametrize("pattern,status", [
+    ("11111", "unknown"),         # 5 < min 6
+    ("111111", "mastered"),       # exactly 6
+    ("000000", "struggling"),
+    ("111110110111", "developing"),  # 10/12 = 0.833
+])
+def test_each_status_and_minimum(pattern, status):
+    assert judge("k", opps(pattern), AS_OF, CFG).status == status
+
+
+def test_boundaries():
+    # 0.85 is mastered; just below is developing
+    assert judge("k", opps("1" * 17 + "000"), AS_OF, {**CFG, "window": 20}).status == "mastered"
+    assert judge("k", opps("1" * 10 + "00"), AS_OF, CFG).status == "developing"     # 0.833
+    # 0.60 is struggling; just above is developing
+    assert judge("k", opps("1" * 6 + "0" * 4), AS_OF, CFG).status == "struggling"   # 0.60
+    assert judge("k", opps("1" * 7 + "0" * 4), AS_OF, CFG).status == "developing"   # 0.636
+
+
+def test_window_keeps_only_recent():
+    j = judge("k", opps("0" * 20 + "1" * 12), AS_OF, CFG)
+    assert j.opportunities == 12 and j.status == "mastered" and len(j.evidence) == 12
+
+
+def test_repeated_error_makes_struggling():
+    n = CFG["repeat_error_count"]  # accuracy (12 - n)/12 stays above the struggling bound
+    assert (12 - n) / 12 > CFG["struggling_max_accuracy"]
+    wrong = list(range(12 - n, 12))
+    errs = {i: ("E_SUB_REGROUP",) for i in wrong}
+    j = judge("k", opps("1" * (12 - n) + "0" * n, errs), AS_OF, CFG)
+    assert j.status == "struggling" and j.repeated_error == "E_SUB_REGROUP"
+    # one repeat fewer is not enough
+    fewer = {i: ("E_SUB_REGROUP",) for i in wrong[1:]}
+    fewer[wrong[0]] = ("E_SUB_BASIC",)
+    assert judge("k", opps("1" * (12 - n) + "0" * n, fewer), AS_OF, CFG).status == "developing"
+    # E_UNCLASSIFIED never counts as a repeated error
+    unc = {i: ("E_UNCLASSIFIED",) for i in wrong}
+    assert judge("k", opps("1" * (12 - n) + "0" * n, unc), AS_OF, CFG).status == "developing"
+
+
+def test_stale_evidence_is_unknown():
+    assert judge("k", opps("111111", day=1), "2026-12-30T00:00:00Z", CFG).status == "unknown"
+    assert judge("k", opps("111111", day=1), "2026-11-25T00:00:00Z", CFG).status == "mastered"
+
+
+def _wrong_regroup_divisions(n, day=2):
+    proc = get("long_division")
+    p = proc.problem((53, 7))
+    evs = []
+    for i in range(n):
+        evs += solve_events(proc, p, f"r-a{i}", "r", day=day, minute=i, wrong={2: "16"})
+    return evs
+
+
+def test_history_and_idempotent_recompute(mem):
+    import_events(mem, _wrong_regroup_divisions(6))
+    before = mem.execute("MATCH (m:Mastery) RETURN count(m) AS n").single()["n"]
+    assert recompute_mastery(mem, "r", "2026-11-02T10:00:00Z") == []  # same evidence: nothing new
+    assert mem.execute("MATCH (m:Mastery) RETURN count(m) AS n").single()["n"] == before
+    cur = mem.execute("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'sub_regroup'}) "
+                      "RETURN m.status AS s, m.rules_version AS rv").single()
+    assert cur["s"] == "struggling" and cur["rv"] == CFG["rules_version"]
+    based = mem.execute("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'sub_regroup'}) "
+                        "MATCH (m)-[:BASED_ON]->(e:Entry) RETURN count(e) AS n").single()["n"]
+    assert based == 6
+
+
+def test_cross_procedure_evidence_changes_the_division_root_cause(mem):
+    import_events(mem, _wrong_regroup_divisions(6))
+    d = diagnose(mem, "r")
+    assert "long_division" in d.struggling and d.top == ["sub_regroup"]
+    assert d.causes[0].path == ["long_division", "sub_regroup"]
+    # now the student practises subtraction with regrouping, all right
+    proc = get("subtraction")
+    evs = []
+    for i in range(4):
+        evs += solve_events(proc, proc.problem((503, 178)), f"r-s{i}", "r", day=3, minute=i)
+    import_events(mem, evs)
+    chain = [r["s"] for r in mem.execute(
+        "MATCH (:Student {alias: 'r'})-[:HAS]->(m:Mastery)-[:OF]->(:Skill {id: 'sub_regroup'}) "
+        "RETURN m.status AS s ORDER BY m.as_of, m.id")]
+    assert chain[0] == "unknown" and "struggling" in chain and chain[-1] == "mastered"
+    sup = mem.execute("MATCH (n:Mastery)-[:SUPERSEDES]->(o:Mastery)-[:OF]->(:Skill {id: 'sub_regroup'}) "
+                      "RETURN count(*) AS n, collect(o.current) AS cur").single()
+    assert sup["n"] == len(chain) - 1 and not any(sup["cur"])
+    d2 = diagnose(mem, "r")
+    assert "long_division" in d2.struggling and "sub_regroup" not in d2.top
