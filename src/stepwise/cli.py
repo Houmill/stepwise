@@ -98,7 +98,7 @@ def next_problem(conn, alias: str, recorded: bool, live: bool):
 
 
 def cmd_diagnose(a) -> int:
-    from .diagnosis import diagnose, format_diagnosis
+    from .diagnosis import curriculum_notes, diagnose, format_diagnosis, format_notes
     from .graph.store import open_store
     with open_store(a.store, read_only=True) as conn:
         alias = _single_alias(conn, a.alias)
@@ -107,6 +107,10 @@ def cmd_diagnose(a) -> int:
             print(json.dumps(d.to_dict(), indent=1, default=str))
             return 0
         print(format_diagnosis(d))
+        if d.causes:
+            notes = format_notes(curriculum_notes(conn, alias, d.causes[0].skill), d.causes[0].skill)
+            if notes:
+                print(notes)
         if not a.no_agent:
             label, dec, v = next_problem(conn, alias, a.recorded or not a.live, a.live)
             print(f"\n  Next problem, chosen by the {label}:")

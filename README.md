@@ -31,6 +31,12 @@ The root cause is a bounded path query (`queries/root_cause.cypher`): from each 
 An agent then picks the next problem from the graph. For the student above it switches from division to
 subtraction problems that need regrouping, and a deterministic validator checks every proposal.
 
+Diagnoses link to published curriculum data, all from the same Learning Commons export. Each error type
+`MATCHES` the published misconceptions that describe it: 29 from the Eedi Misconceptions Graph, matched by hand
+and tested against the simulator (`queries/known_misconceptions.cypher`). Each standard is linked to the
+Illustrative Mathematics 360 lessons that teach it (`queries/lessons_for.cypher`). For the student above:
+*"Believes you subtract each smaller digit from the larger digit"*, taught in Grade 4, Unit 4, Lesson 18.
+
 ## How it uses Relate
 
 | Where | Relate mode | Why that mode |
@@ -42,7 +48,7 @@ subtraction problems that need regrouping, and a deterministic validator checks 
 | External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-with-an-agent-mcp-optional)) |
 
 What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (52 standards and 26
-sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
+sub-skills), `LearningComponent`, `Lesson`, `Misconception`, `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
 deterministic code: the importer writes steps, entries and error types; the mastery rules write judgements; the
 session loop writes the agent's proposals. The agent only reads, through named read-only queries in `queries/`.
 
@@ -130,15 +136,15 @@ every named query on every committed store. The CLI sends anonymous usage metric
 
 | Path | What | Mode in the README examples |
 |---|---|---|
-| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 970 nodes, 2,014 relationships | copied to `work.rl`, opened read-only by `diagnose` |
-| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 164 nodes, 313 relationships | copied, read-only |
-| `stores/class.rl` | teacher store for the 30 dev students: 6,667 nodes, 13,621 relationships | copied, read-only |
-| `data/curriculum/slice.jsonl` | 52 Common Core standards and 91 `BUILDS_TOWARDS` edges from Learning Commons v1.17.0 | loaded into every store |
+| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,304 nodes, 2,392 relationships | copied to `work.rl`, opened read-only by `diagnose` |
+| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 498 nodes, 691 relationships | copied, read-only |
+| `stores/class.rl` | teacher store for the 30 dev students: 7,001 nodes, 13,999 relationships | copied, read-only |
+| `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
 | `data/synth/{dev,test,test2}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
 | `data/synth/*-{a,b}/` (not committed) | simulator variants for the tracking trials: `make variants` | `eval/tracking.py` only |
 | `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
 | `data/recorded/` | recorded agent decisions for no-key replay | read by `--recorded` |
-| `queries/*.cypher` | the ten named queries | read-only; a test asserts no write clause |
+| `queries/*.cypher` | the twelve named queries | read-only; a test asserts no write clause |
 
 Rebuild the stores with `python -m stepwise build-stores --split dev` (deterministic from seed 1101).
 Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwise/report/summary.py`):
@@ -196,6 +202,14 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   because a simulated gap lowers that skill's step accuracy directly; it also names a "gap" for 7 of 9 fluent
   students on dev and 9 of 9 on both test splits, where the graph's rules name one for 2, 1 and 1. The graph's other gains
   are the *path and evidence* (why division fails) and "not enough evidence" as an answer.
+- **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
+  core standards, Stepwise checks 7 step by step, 25 partly (one written method where any strategy counts,
+  or a smaller range of numbers) and 27 not at all: models, explanations, recognising, and operations it does
+  not offer (`src/stepwise/curriculum/coverage.py`, on `LearningComponent.stepwise_coverage`). Illustrative
+  Mathematics teaches grade 4–5 division with partial quotients; Stepwise checks the standard long-division
+  layout, which that curriculum reaches in grade 6.
+- **Misconceptions are possibilities.** The classifier names an error type, not which misconception produced it,
+  so a report lists every published misconception matched to that type. 8 of 23 error types have no match.
 - **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
   a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
   a true gap ranked second (test, `mult_facts_high`).
@@ -220,7 +234,11 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
   Mathematics, filtered to 52 standards. See [data/curriculum/ATTRIBUTION.md](data/curriculum/ATTRIBUTION.md)
   for source, licence and the exact filter. Rebuild with `python -m stepwise build-curriculum` after downloading
   the export to `data/curriculum/raw/`.
-- Sub-skills, `REQUIRES` edges, error types and bug models are authored for this project.
+- From the same export, under CC BY 4.0: learning components (Achievement Network), the Illustrative
+  Mathematics 360 scope and sequence (lessons aligned to the core standards), and 29 misconceptions from the
+  Eedi Misconceptions Graph v1.0 (© 2026 Eedi Ltd.).
+- Sub-skills, `REQUIRES` edges, error types, bug models, the misconception matches, lesson hints and coverage
+  levels are authored for this project.
 - Students, sessions and truth files are generated by `src/stepwise/synth/`. No real person's data is used.
   Aliases are pseudonyms such as `dev-18`.
 

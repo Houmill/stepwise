@@ -92,3 +92,36 @@ def closure(skill: str) -> List[str]:
             seen.append(s)
             stack.extend(prerequisites(s))
     return seen
+
+
+# Which of the lessons aligned to a sub-skill's standard to suggest first: a case-insensitive regular expression
+# matched against "<section>: <lesson name>" of the Illustrative Mathematics 360 lessons in the curriculum slice.
+# Authored for this project; lessons that do not match are still listed after the ones that do.
+LESSON_HINTS = {
+    "mult_facts_low": r"multiplication (table|game|center|strateg)|familiar products",
+    "mult_facts_high": r"multiplication (table|game|center|strateg)|familiar products",
+    "sub_no_regroup": r"subtract",
+    "sub_regroup": r"subtraction algorithm|zeros in the standard algorithm|standard algorithm to add and subtract",
+    "place_value": r"place value|ten times|same digit",
+    "quotient_estimate": r"multi-digit division|partial quotients|quotient",
+    "zero_in_quotient": r"multi-digit division|partial quotients",
+    "remainder": r"remainder",
+    "long_division": r"multi-digit division|partial quotients",
+    "add_carry": r"addition algorithm|add within 1,000",
+    "mult_carry": r"multi-digit multiplication|standard algorithm",
+    "partial_products": r"partial products",
+    "multi_subtraction": r"standard algorithm|within 1,000,000",
+    "multi_multiplication": r"multi-digit multiplication|standard algorithm",
+    "add_no_carry": r"add within|add and subtract within 100|tens and hundreds",
+    "multi_addition": r"standard algorithm|within 1,000,000",
+    "dec_align": r"add and subtract decimals|decimal (addition|subtraction)|addition mistakes",
+    "dec_point": r"add and subtract decimals|decimal (addition|subtraction)|addition mistakes",
+    "dec_addsub": r"add and subtract decimals",
+    "frac_common_den": r"unlike denominators|sorts of denominators",
+    "frac_equiv": r"equivalent fractions|use (multiples|factors)",
+    "frac_addsub_like": r"fractions as sums|add, subtract",
+    "frac_simplify": r"use factors to find equivalent|equivalent fractions",
+    "frac_addsub": r"unlike denominators",
+    "frac_mul": r"fraction multiplication|multiply (more )?fractions",
+    "frac_multiplication": r"fraction multiplication|multiply (more )?fractions",
+}

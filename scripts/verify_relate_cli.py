@@ -93,7 +93,9 @@ def query_plan(py_conn, store_name: str) -> list[tuple[str, str, dict]]:
                           ("recent_attempts", {"alias": a, "limit": 10}),
                           ("recent_evidence", {k: p[k] for k in ("alias", "limit", "skill")}),
                           ("skill_timeline", {"alias": a, "skill": "sub_regroup"}),
-                          ("proposal_audit", {"alias": a})]:
+                          ("proposal_audit", {"alias": a}),
+                          ("known_misconceptions", {"alias": a, "skill": "sub_regroup"}),
+                          ("lessons_for", {"skill": "sub_regroup", "limit": 3})]:
             plan.append((f"query {q} ({a})", load_query(q), params))
         if att and store_name != "class.rl":  # the teacher store holds no attempts
             plan.append((f"query attempt_replay ({att[0]['id']})", load_query("attempt_replay"), {"attempt": att[0]["id"]}))

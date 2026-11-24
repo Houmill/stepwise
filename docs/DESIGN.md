@@ -24,6 +24,18 @@ Student store (one per student): `Student`, `Skill` (52 Common Core standards fr
 Relationships as in BUILD_BRIEF section 7. Sub-skills are `PART_OF` real standards; `REQUIRES` between sub-skills
 is authored; `BUILDS_TOWARDS` between standards is imported.
 
+Curriculum context, loaded into every store from the same slice (CC BY 4.0, via Learning Commons):
+`(LearningComponent)-[:SUPPORTS]->(Skill)` (Achievement Network; each carries the authored `stepwise_coverage`
+checked / partly / not, and `(Procedure)-[:PRACTISES]->(LearningComponent)` where Stepwise observes it),
+`(Lesson)-[:TEACHES]->(Skill)` (Illustrative Mathematics 360 lessons aligned as addressing a core standard;
+sub-skills carry an authored `lesson_hint` to pick on-topic ones), and
+`(ErrorType)-[:MATCHES {strength, bug_models}]->(Misconception)` (Eedi Misconceptions Graph v1.0). Matches are
+made per bug model in `curriculum/misconceptions.py`: `same` when the published wording describes exactly what
+the bug model writes, `close` when it is a broader statement; bug models with no match are listed with the
+reason. `tests/test_curriculum_links.py` checks that every matched bug model is classified as the error type it
+is matched under. None of this changes a judgement: it is read by `known_misconceptions` and `lessons_for`
+for the diagnosis output and the teacher report.
+
 Teacher store (one per class): Students, skills, all Mastery versions and only the Entries they are `BASED_ON`.
 
 ## Two correctness notions

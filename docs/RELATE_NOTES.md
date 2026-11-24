@@ -88,7 +88,7 @@ Result: `ALL OK`, 85 checks.
 | `relate.connect(Path(...))` | `TypeError: argument 'path': 'PosixPath' object cannot be converted to 'PyString'` | Pass `str(path)`. |
 | CLI telemetry | `relate telemetry status` → `enabled (default)` | Set `DO_NOT_TRACK=1` (or `RELATE_TELEMETRY=off`) per process; `relate telemetry off` persists it. |
 | MCP `read_cypher` result | one text block holding the JSON envelope (`columns`, `rows`, `plan`, timings, `error`) | Parse the text as JSON. |
-| MCP `read_cypher` with a write | `Only MATCH queries are allowed for read-query` (`isError: true`) | Expected on `--read-only`; all ten named queries pass. |
+| MCP `read_cypher` with a write | `Only MATCH queries are allowed for read-query` (`isError: true`) | Expected on `--read-only`; all named queries pass (ten at the time; twelve since the curriculum links, still identical rows). |
 | `relate info --database X.rl` | prints counts at the last checkpoint without opening the store | Quick look at a store. |
 | WASM `RelateDb.open('opfs://x')` outside a worker | `storage error: OPFS needs a dedicated worker` | The web tool uses `new RelateDb()` (`:memory:`) on the main thread. |
 

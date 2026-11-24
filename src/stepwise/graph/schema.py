@@ -2,7 +2,9 @@
 
 Vocabulary = curriculum standards (Learning Commons slice), authored sub-skills,
 REQUIRES / PART_OF / BUILDS_TOWARDS, procedures with USES, and error types with
-POINTS_TO. All loads use MERGE on keys, so they are idempotent.
+POINTS_TO. From the same slice: learning components (SUPPORTS a standard), lessons
+(TEACHES a standard) and published misconceptions, which error types MATCHES.
+All loads use MERGE on keys, so they are idempotent.
 """
 
 from __future__ import annotations
@@ -10,7 +12,9 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 from ..curriculum import skills as authored
-from ..curriculum.learning_commons import load_slice
+from ..curriculum.learning_commons import load_extras, load_slice
+from ..curriculum.coverage import COVERAGE
+from ..curriculum.misconceptions import MATCHES as MISCONCEPTION_MATCHES
 from ..procedures import Procedure, all_procedures, error_vocabulary
 
 CONSTRAINTS = [
@@ -24,6 +28,9 @@ CONSTRAINTS = [
     ("entry_id", "Entry", "id"),
     ("mastery_id", "Mastery", "id"),
     ("proposal_id", "Proposal", "id"),
+    ("misconception_id", "Misconception", "id"),
+    ("learning_component_id", "LearningComponent", "id"),
+    ("lesson_id", "Lesson", "id"),
 ]
 
 
@@ -87,4 +94,58 @@ def load_vocabulary(conn, registry: Optional[Dict[str, Procedure]] = None) -> No
     conn.execute(
         "UNWIND $rows AS r MATCH (e:ErrorType {id: r.e}), (s:Skill {id: r.s}) MERGE (e)-[:POINTS_TO]->(s)",
         {"rows": [{"e": e.id, "s": s} for e in errs.values() for s in e.points_to]},
+    )
+    load_curriculum_extras(conn, errs)
+
+
+def load_curriculum_extras(conn, errs) -> None:
+    """Learning components, lessons, misconceptions, and the authored MATCHES and lesson hints."""
+    ex = load_extras()
+    lcs = []
+    for r in ex["learningComponent"]:
+        level, proc, note = COVERAGE.get(r["identifier"][:8], ("not", None, "not classified"))
+        lcs.append({**r, "coverage": level, "coverage_note": note, "procedure": proc})
+    conn.execute(
+        "UNWIND $rows AS r MERGE (c:LearningComponent {id: r.identifier}) "
+        "SET c.description = r.description, c.source = r.author, "
+        "c.stepwise_coverage = r.coverage, c.coverage_note = r.coverage_note "
+        "WITH c, r MATCH (s:Skill {id: r.standard}) MERGE (c)-[:SUPPORTS]->(s)",
+        {"rows": lcs},
+    )
+    conn.execute(
+        "UNWIND $rows AS r MATCH (p:Procedure {id: r.procedure}), (c:LearningComponent {id: r.identifier}) "
+        "MERGE (p)-[:PRACTISES {coverage: r.coverage}]->(c)",
+        {"rows": [r for r in lcs if r["procedure"]]},
+    )
+    conn.execute(
+        "UNWIND $rows AS r MERGE (l:Lesson {id: r.identifier}) "
+        "SET l.name = r.name, l.lesson = r.ordinal, l.course = r.course, l.unit = r.unit, "
+        "l.unit_number = r.unit_ordinal, l.section = r.section, l.section_letter = r.section_ordinal, "
+        "l.order = r.unit_position * 100 + r.position, l.source = r.author "
+        "WITH l, r MATCH (s:Skill {id: r.standard}) MERGE (l)-[:TEACHES]->(s)",
+        {"rows": ex["lesson"]},
+    )
+    by_prefix = {m["prefix"]: m for m in ex["misconception"]}
+    conn.execute(
+        "UNWIND $rows AS r MERGE (m:Misconception {id: r.identifier}) "
+        "SET m.description = r.description, m.source = r.author, m.publisher_id = r.publisher_id",
+        {"rows": ex["misconception"]},
+    )
+    links: Dict[tuple, dict] = {}
+    for et, _procs, bug, prefix, strength in MISCONCEPTION_MATCHES:
+        if et not in errs or prefix not in by_prefix:
+            continue
+        r = links.setdefault((et, prefix), {"e": et, "m": by_prefix[prefix]["identifier"], "bugs": [], "strength": "close"})
+        if bug not in r["bugs"]:
+            r["bugs"].append(bug)
+        if strength == "same":
+            r["strength"] = "same"
+    conn.execute(
+        "UNWIND $rows AS r MATCH (e:ErrorType {id: r.e}), (m:Misconception {id: r.m}) "
+        "MERGE (e)-[x:MATCHES]->(m) SET x.bug_models = r.bugs, x.strength = r.strength",
+        {"rows": list(links.values())},
+    )
+    conn.execute(
+        "UNWIND $rows AS r MATCH (s:Skill {id: r.id}) SET s.lesson_hint = r.hint",
+        {"rows": [{"id": k, "hint": "(?i).*(" + v + ").*"} for k, v in authored.LESSON_HINTS.items()]},
     )

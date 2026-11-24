@@ -140,3 +140,34 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
     if d.possible:
         out.append(f"  Developing (watch): {', '.join(c.skill for c in d.possible)}")
     return "\n".join(out)
+
+
+def curriculum_notes(conn, alias: str, skill: str, limit: int = 3) -> Dict[str, List[Dict[str, Any]]]:
+    """Published misconceptions matching the errors behind the student's judgement of ``skill``, and the
+    on-topic lessons that teach its standard (named queries known_misconceptions and lessons_for)."""
+    from .graph.store import run_query
+    mis = run_query(conn, "known_misconceptions", {"alias": alias, "skill": skill})
+    lessons = [r for r in run_query(conn, "lessons_for", {"skill": skill, "limit": limit}) if r["on_topic"]]
+    return {"misconceptions": mis, "lessons": lessons}
+
+
+def lesson_label(r: Dict[str, Any]) -> str:
+    grade = (r.get("course") or "").split(":")[-1]
+    where = ", ".join(x for x in (f"Grade {grade}" if grade.isdigit() else grade, r.get("unit_number"),
+                                  r.get("section_letter"), r.get("lesson")) if x)
+    return f"{where}: {r['name']}"
+
+
+def format_notes(notes: Dict[str, List[Dict[str, Any]]], skill: str, max_items: int = 3) -> str:
+    out: List[str] = []
+    seen = set()
+    for m in notes["misconceptions"]:
+        if m["misconception"] in seen or len(seen) == max_items:
+            continue
+        seen.add(m["misconception"])
+        out.append(f"    possible misconception behind {m['error_type']} (Eedi, {m['strength']} match): \"{m['misconception']}\"")
+    for r in notes["lessons"][:max_items]:
+        out.append(f"    taught in Illustrative Mathematics 360, {lesson_label(r)} ({r['standard']})")
+    if not out:
+        return ""
+    return f"  From the curriculum, for {skill}:\n" + "\n".join(out)

@@ -162,3 +162,29 @@ third from the repeat-error rule, mostly on `add_carry` (it is exercised many ti
 **Conclusion.** r4 stays. Among plain rules the only lever with a real effect is how much evidence a status needs,
 and spending less evidence buys detection at the cost of abstention and agent speed. A rule cannot both wait for
 6 opportunities and follow a student whose state changes within those 6; that limit is stated in the README.
+
+## Curriculum links: misconceptions, lessons, learning components (2026-11-24, author's request)
+
+**Question.** Can the real curriculum say what students should learn, how it is taught and what goes wrong?
+The Learning Commons export already on disk holds, under the same CC BY 4.0 licence: 8,117 Eedi misconceptions,
+6,454 Achievement Network learning components, the Illustrative Mathematics 360 scope and sequence and 1,022
+New Meridian mastery thresholds.
+
+**Used.**
+- Misconceptions: 29 matched by hand to 20 of our bug models (15 of 23 classified error types), `same` or
+  `close`; 11 bug models have no published match (three slips, two fact-recall errors, random values, and five procedural errors) and say why.
+  A test runs each procedure's bug models on 250 problems and checks that every matched bug model is classified
+  as the error type it is matched under (it holds for all matches, at ≥ 60% of its wrong values).
+- Lessons: 258 IM 360 lessons aligned as *addressing* a core standard, with unit and section. Many aligned
+  lessons are off topic for a sub-skill (perimeter, angles), so each sub-skill has an authored hint; every
+  sub-skill's top suggestion is on topic (tested).
+- Learning components: 59 behind the core standards, each classified by hand: Stepwise checks 7, partly 25,
+  not 27.
+
+**Not used.** The mastery thresholds are cut scores on an IRT ability scale for assessments; they do not
+translate into accuracy thresholds for the window rules.
+
+**Findings.** IM teaches grade 4–5 division with partial quotients and reaches the standard long-division layout
+in grade 6 (6.NS.B.2), while our long-division sub-skills sit under 4.NBT.B.6. Judgements are unchanged: the
+links are read-only context for the diagnosis output and the teacher report. Dev diagnosis and agent results
+are unaffected (no rule or simulator change); stores rebuilt; CLI/MCP parity holds for the two new queries.
