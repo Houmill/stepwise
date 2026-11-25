@@ -418,5 +418,6 @@ choice:
 | dev-09 | 1 | 4 |
 
 They agree where there is one clear gap, and diverge where there is no gap or little data. Haiku reached a stable
-right diagnosis on dev-28 sooner (problem 7) and on dev-08 at all (problem 20). Haiku is not a substitute for
-Sonnet here, and it is not worse either: six students cannot separate the two.
+right diagnosis on dev-28 sooner (problem 7) and on dev-08 at all (problem 20). On careless dev-06, however, its
+graph agent probed mult_facts_low 16 times in a row, and the diagnosis ended on mult_facts_low, which is false.
+Neither model is shown to be better: six students cannot separate the two.
