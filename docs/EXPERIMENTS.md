@@ -345,3 +345,78 @@ The runner has these rails:
 - A recording that contains the API key is deleted, and the run stops.
 
 `tests/test_sample.py` exercises all of this with a fake client.
+
+### The recorded sample (2026-11-25)
+
+**This is an illustration, not a measurement.** It covers six simulated dev students, with no table row and no
+medians. The full dev split was not run with the language-model agents, to limit cost. Each agent worked 24
+problems per student. The first is fixed, so 23 are chosen. "Stable from problem n" means the diagnosis's top
+skill was a true gap for three problems in a row from problem n. Replay:
+`python -m eval.sample --recorded --model claude-sonnet-5-5 --compare claude-haiku-5-5`. It needs no key and no
+network, and its output matches the live runs line for line.
+
+**Cost.**
+- Sonnet 5.5, all six students: 701 requests, 139,040 output tokens, 921,904 cache-write and 940,202 cache-read
+  input tokens, $3.79. Cache writes are the largest part.
+- Haiku 5.5, the same six: 633 requests, $0.23.
+- A discarded first Haiku run of dev-18: $0.06. It was run with the bug below.
+- About $4.10 in all. The spending limit was $30.
+
+**A harness bug found by the first live run.** The final-answers agent's proposal tool had an optional
+`target_skill` field. That agent never sees skill ids, so Haiku wrote free text into the field, and the validator
+rejected 67 of its proposals as an unknown skill. The field was removed for that agent only, and the run was
+recorded again.
+
+**Per student, Sonnet 5.5.** In what follows, "graph" is the graph agent, "final answers" is the final-answers
+agent, and "rules" is the rule-based graph policy run alongside.
+
+- **dev-18** (gap: sub_regroup). Graph targeted sub_regroup on all 23 problems and was stable from problem 3.
+  Final answers went from long division to subtraction and addition and was stable from problem 6. Rules probed
+  place_value and remainder first and was stable from problem 4.
+  - Graph agreed with rules on 21 of 23 problems.
+  - Rejections: graph 1, final answers 2. Fallbacks: none.
+- **dev-28** (gap: mult_facts_high; the student the rule policy loses). Graph tried mult_facts_low, then
+  sub_regroup five times, then mostly mult_facts_high, and was stable from problem 11. Final answers settled on
+  multiplication late and was stable from problem 22. Rules spread its probes over many sub-skills, chased
+  sub_regroup and ended on quotient_estimate, so it never found the gap.
+  - Graph agreed with rules on 2 of 23 problems.
+  - Rejections: graph 3, all "no new problem satisfies the constraints". Final answers: none.
+- **dev-08** (gaps: place_value, zero_in_quotient). Graph alternated between sub_regroup and place_value. It
+  targeted place_value on 11 problems, but the problems it chose gave only 5 place_value opportunities, so the
+  status stayed unknown and the diagnosis named nothing at the end. Final answers was stable on place_value from
+  problem 10. Rules targeted place_value 23 times and was stable from problem 3. This is the clearest case of an
+  agent's free choice doing worse than the rules.
+  - Rejections: graph 11, all "no new problem satisfies the constraints". Final answers: 3.
+- **dev-06** (careless, no gap). Graph spread its probes over multiplication facts and subtraction. Final answers
+  gave subtraction on 22 of 23 problems. Rules probed the sub-skills with least evidence. All three ended with no
+  diagnosis, which is the right answer here.
+  - Graph agreed with rules on 0 of 23 problems.
+  - Rejections: none.
+- **dev-05** (clean). Graph spread its probes across multiplication and addition sub-skills. Final answers gave
+  subtraction 23 times. Rules probed the sub-skills with least evidence. All three ended with no diagnosis, which
+  is right.
+  - Rejections: graph 1, final answers 16 (15 of them "no new problem satisfies the constraints": it kept asking
+    for problems it had already been given).
+- **dev-09** (thin data; gap: zero_in_quotient). Graph spent 20 problems on addition carrying and never came near
+  zero_in_quotient. Final answers gave subtraction 23 times. Neither named the gap. Rules ended with
+  zero_in_quotient on top, though not for three problems in a row.
+  - Rejections: graph 3, final answers 11.
+
+Fallbacks: no proposal anywhere reached the turn cap or a refusal, and no session fell back to the default
+problem after repeated rejections.
+
+**Haiku against Sonnet.** These are the problems, out of 23, on which the two models' agents made the same
+choice:
+
+| Student | Graph agent | Final-answers agent |
+|---|---|---|
+| dev-18 | 21 | 16 |
+| dev-28 | 16 | 12 |
+| dev-08 | 11 | 10 |
+| dev-06 | 3 | 22 |
+| dev-05 | 2 | 1 |
+| dev-09 | 1 | 4 |
+
+They agree where there is one clear gap, and diverge where there is no gap or little data. Haiku reached a stable
+right diagnosis on dev-28 sooner (problem 7) and on dev-08 at all (problem 20). Haiku is not a substitute for
+Sonnet here, and it is not worse either: six students cannot separate the two.

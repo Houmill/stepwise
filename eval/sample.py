@@ -118,6 +118,30 @@ def report(o: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def compare(model_a: str, model_b: str, root: Path = OUT) -> List[str]:
+    """Per student and agent: on how many accepted problems the two models' recordings chose the same target
+    (graph agent: the skill; final-answers agent: the procedure). Read from the recordings; no model call."""
+    import json
+    lines = [f"Same choice, {model_a} vs {model_b} (accepted proposals, problem by problem):"]
+    for alias, _ in SAMPLE:
+        parts = []
+        for kind in KINDS:
+            pa, pb = rec_path(model_a, alias, kind, root), rec_path(model_b, alias, kind, root)
+            if not (pa.exists() and pb.exists()):
+                continue
+            def chosen(p):
+                recs = [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+                last = {}
+                for r in recs:  # the last attempt of each problem is the one the session used (or its fallback)
+                    last[r["step"]] = r["target_skill"] if kind == "graph" else r["procedure"]
+                return [last[k] for k in sorted(last)]
+            ca, cb = chosen(pa), chosen(pb)
+            parts.append(f"{kind} {sum(x == y for x, y in zip(ca, cb))} of {min(len(ca), len(cb))}")
+        if parts:
+            lines.append(f"  {alias}: " + ", ".join(parts))
+    return lines
+
+
 def main(argv=None, client: Any = None, root: Path = OUT) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval.sample")
     mode = ap.add_mutually_exclusive_group(required=True)
@@ -127,6 +151,7 @@ def main(argv=None, client: Any = None, root: Path = OUT) -> int:
     ap.add_argument("--model", help="model id (default $ANTHROPIC_MODEL, else claude-sonnet-5-5)")
     ap.add_argument("--limit", type=float, default=30.0, help="stop before a live student once this much is spent (USD)")
     ap.add_argument("--budget", type=int, default=BUDGET)
+    ap.add_argument("--compare", metavar="MODEL", help="with --recorded: also compare choices with MODEL's recordings")
     a = ap.parse_args(argv)
     if a.live:
         from stepwise.env import load_env
@@ -158,6 +183,8 @@ def main(argv=None, client: Any = None, root: Path = OUT) -> int:
         print(report(o))
         print(f"  student total: {fmt(_sum(o))}")
         print(f"  cumulative (all recordings for {model}): {fmt(spent(model, root))}")
+    if a.recorded and a.compare:
+        print("\n".join(compare(model, a.compare, root)))
     if a.live:
         done = [s for s, _ in SAMPLE if rec_path(model, s, "graph", root).exists()]
         left = [s for s, _ in SAMPLE if s not in done]
