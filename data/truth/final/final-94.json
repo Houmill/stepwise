@@ -1,0 +1,93 @@
+{
+ "alias": "final-94",
+ "archetype": "thin",
+ "bug_log": [
+  {
+   "bug": "random",
+   "entry_id": "final-94-a004:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-94-a004:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-94-a005:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-94-a006:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "remainder_wrong",
+   "entry_id": "final-94-a007:e3",
+   "skill": "remainder",
+   "step_kind": "remainder"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-94-a008:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-94-a008:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  }
+ ],
+ "effective": {
+  "add_carry": 0.85,
+  "frac_addsub_like": 0.97,
+  "frac_common_den": 0.8421,
+  "frac_equiv": 0.961,
+  "frac_mul": 0.961,
+  "frac_simplify": 0.3467,
+  "mult_carry": 0.9627,
+  "mult_facts_high": 0.9627,
+  "mult_facts_low": 0.97,
+  "partial_products": 0.8986,
+  "place_value": 0.85,
+  "quotient_estimate": 0.961,
+  "remainder": 0.97,
+  "sub_no_regroup": 0.97,
+  "sub_regroup": 0.9627,
+  "zero_in_quotient": 0.97
+ },
+ "gaps": [
+  "frac_simplify"
+ ],
+ "levels": {
+  "add_carry": "ok",
+  "frac_addsub_like": "strong",
+  "frac_common_den": "ok",
+  "frac_equiv": "strong",
+  "frac_mul": "strong",
+  "frac_simplify": "gap",
+  "mult_carry": "strong",
+  "mult_facts_high": "strong",
+  "mult_facts_low": "strong",
+  "partial_products": "strong",
+  "place_value": "ok",
+  "quotient_estimate": "strong",
+  "remainder": "strong",
+  "sub_no_regroup": "strong",
+  "sub_regroup": "strong",
+  "zero_in_quotient": "strong"
+ },
+ "n_problems": 8,
+ "seed": 5501,
+ "slip": 0.053,
+ "speed": 1.0,
+ "split": "final",
+ "variant": "final"
+}

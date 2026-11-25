@@ -1,0 +1,411 @@
+{
+ "alias": "final-09",
+ "archetype": "single_gap",
+ "bug_log": [
+  {
+   "bug": "random",
+   "entry_id": "final-09-a002:e4",
+   "skill": "sub_regroup",
+   "step_kind": "result_digit"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a003:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a003:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "smaller_from_larger",
+   "entry_id": "final-09-a004:e2",
+   "skill": "sub_regroup",
+   "step_kind": "subtract_column"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a005:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a005:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a006:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "added_not_multiplied",
+   "entry_id": "final-09-a007:e2",
+   "skill": "frac_equiv",
+   "step_kind": "convert_num2"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a007:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a007:e7",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "partial_not_shifted",
+   "entry_id": "final-09-a009:e5",
+   "skill": "partial_products",
+   "step_kind": "shift"
+  },
+  {
+   "bug": "carry_dropped",
+   "entry_id": "final-09-a009:e7",
+   "skill": "mult_carry",
+   "step_kind": "carry"
+  },
+  {
+   "bug": "carry_dropped",
+   "entry_id": "final-09-a009:e10",
+   "skill": "mult_carry",
+   "step_kind": "multiply_digit"
+  },
+  {
+   "bug": "add_rows_carry",
+   "entry_id": "final-09-a009:e14",
+   "skill": "add_carry",
+   "step_kind": "add_column"
+  },
+  {
+   "bug": "misaligned_column",
+   "entry_id": "final-09-a010:e2",
+   "skill": "sub_no_regroup",
+   "step_kind": "subtract_column"
+  },
+  {
+   "bug": "borrow_no_decrement",
+   "entry_id": "final-09-a012:e0",
+   "skill": "sub_regroup",
+   "step_kind": "regroup"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a013:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a013:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "final-09-a014:e2",
+   "skill": "sub_no_regroup",
+   "step_kind": "subtract"
+  },
+  {
+   "bug": "borrow_no_decrement",
+   "entry_id": "final-09-a015:e0",
+   "skill": "sub_regroup",
+   "step_kind": "regroup"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a017:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "borrow_no_decrement",
+   "entry_id": "final-09-a019:e3",
+   "skill": "sub_regroup",
+   "step_kind": "regroup"
+  },
+  {
+   "bug": "quotient_one_low",
+   "entry_id": "final-09-a020:e0",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a021:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "final-09-a022:e10",
+   "skill": "sub_no_regroup",
+   "step_kind": "subtract"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a023:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a023:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "quotient_one_high",
+   "entry_id": "final-09-a026:e0",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "remainder_wrong",
+   "entry_id": "final-09-a026:e8",
+   "skill": "remainder",
+   "step_kind": "remainder"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a027:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a027:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a030:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a031:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "carry_dropped",
+   "entry_id": "final-09-a032:e4",
+   "skill": "mult_carry",
+   "step_kind": "multiply_digit"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a040:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a042:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a042:e7",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a044:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "quotient_one_high",
+   "entry_id": "final-09-a046:e0",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "quotient_one_high",
+   "entry_id": "final-09-a046:e4",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "remainder_wrong",
+   "entry_id": "final-09-a046:e12",
+   "skill": "remainder",
+   "step_kind": "remainder"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a047:e0",
+   "skill": "sub_no_regroup",
+   "step_kind": "subtract_column"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "final-09-a047:e3",
+   "skill": "sub_regroup",
+   "step_kind": "subtract_column"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a048:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a049:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a049:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a050:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a050:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "add_denominators",
+   "entry_id": "final-09-a052:e0",
+   "skill": "frac_common_den",
+   "step_kind": "common_den"
+  },
+  {
+   "bug": "add_denominators",
+   "entry_id": "final-09-a052:e5",
+   "skill": "frac_addsub_like",
+   "step_kind": "result_den"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "final-09-a053:e2",
+   "skill": "sub_regroup",
+   "step_kind": "subtract"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a054:e3",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_den"
+  },
+  {
+   "bug": "quotient_one_high",
+   "entry_id": "final-09-a057:e0",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "adjacent_fact",
+   "entry_id": "final-09-a057:e1",
+   "skill": "mult_facts_high",
+   "step_kind": "multiply"
+  },
+  {
+   "bug": "quotient_one_low",
+   "entry_id": "final-09-a057:e4",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-09-a058:e2",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  },
+  {
+   "bug": "quotient_one_low",
+   "entry_id": "final-09-a059:e4",
+   "skill": "quotient_estimate",
+   "step_kind": "estimate"
+  },
+  {
+   "bug": "adjacent_fact",
+   "entry_id": "final-09-a059:e6",
+   "skill": "mult_facts_low",
+   "step_kind": "multiply"
+  },
+  {
+   "bug": "adjacent_fact",
+   "entry_id": "final-09-a059:e10",
+   "skill": "mult_facts_low",
+   "step_kind": "multiply"
+  },
+  {
+   "bug": "random",
+   "entry_id": "final-09-a062:e5",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  }
+ ],
+ "effective": {
+  "add_carry": 0.97,
+  "frac_addsub_like": 0.97,
+  "frac_common_den": 0.961,
+  "frac_equiv": 0.961,
+  "frac_mul": 0.961,
+  "frac_simplify": 0.3467,
+  "mult_carry": 0.9627,
+  "mult_facts_high": 0.9627,
+  "mult_facts_low": 0.97,
+  "partial_products": 0.9555,
+  "place_value": 0.97,
+  "quotient_estimate": 0.8421,
+  "remainder": 0.97,
+  "sub_no_regroup": 0.97,
+  "sub_regroup": 0.8436,
+  "zero_in_quotient": 0.97
+ },
+ "gaps": [
+  "frac_simplify"
+ ],
+ "levels": {
+  "add_carry": "strong",
+  "frac_addsub_like": "strong",
+  "frac_common_den": "strong",
+  "frac_equiv": "strong",
+  "frac_mul": "strong",
+  "frac_simplify": "gap",
+  "mult_carry": "strong",
+  "mult_facts_high": "strong",
+  "mult_facts_low": "strong",
+  "partial_products": "strong",
+  "place_value": "strong",
+  "quotient_estimate": "ok",
+  "remainder": "strong",
+  "sub_no_regroup": "strong",
+  "sub_regroup": "ok",
+  "zero_in_quotient": "strong"
+ },
+ "n_problems": 62,
+ "seed": 5501,
+ "slip": 0.026,
+ "speed": 1.0,
+ "split": "final",
+ "variant": "final"
+}

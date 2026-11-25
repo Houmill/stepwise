@@ -509,3 +509,45 @@ browser menu; `tests/test_experimental.py`) and stay out of headline claims.
 - Seen before the freeze, on the tuning split base-a (all seven procedures, 60–75 problems): graph top-1 23/24,
   FP 5/12 (dev: 2/9), abstain 4/4; thresholded Baseline A FP 2/12. Expectation: the final FP rate is higher than
   dev's, because longer sessions give slips more chances to cluster. Not tuned (author's decision).
+
+**C4 result** (split `final`, run once at commit eb3335d with the frozen code; full tables in eval/results.md):
+
+| method | top-1 (144 gap) | FP (72 no-gap) | abstain (24 thin) |
+|---|---|---|---|
+| graph (`root_cause`) | 90% (129/144; 95% CI 84–94%) | 36% (26/72; 26–48%) | 83% (20/24; 64–93%) |
+| no-paths ablation | 90% (130/144; 84–94%) | 36% (26/72; 26–48%) | 83% (20/24; 64–93%) |
+| Baseline A thresholded | 91% (131/144; 85–95%) | 15% (11/72; 9–25%) | 83% (20/24; 64–93%) |
+| Baseline A (any skill below mastered) | 99% (142/144) | 92% (66/72) | 0% (0/24) |
+| Baseline B (final answers) | 0% (0/144) | 100% (72/72) | 12% (3/24) |
+
+Worse than dev on false positives (36% against 22%), as the base-a check predicted; reported as is. FP by
+archetype: careless 23/36, clean 2/24, slow 1/12. Top-1 by gap place: original sub-skills 81/96, fraction
+sub-skills 37/37, both 11/11. Misses: `zero_in_quotient` 10 of 18 (little evidence), `add_carry` 4 of 13,
+two true gaps ranked second.
+
+Shared versus siloed (`eval.silos --split final`): gap leaves unknown 131/144 both, median 12 against 14 problems;
+correct and stable 131/144 both, median 14 against 16; final top-1 129 against 131; FP 26 against 28; abstain 20
+against 21. Paired count, made after the run from the listed differences: shared evidence judged the gap sooner
+for 28 students and later for none; stable sooner for 28, later for 3.
+
+Agents (144 gap students, budget 24): graph-rules stable 122/144, median 7.0, ends correct 117/144, practice on
+gap 21% (6625/31291); baseline-rules 84/144, 13.0, 82/144, 11% (2873/26351); random 89/144, 18.0, 91/144, 7%;
+fixed-sequence 83/144, 17.0, 83/144, 9%. Breakdown by gap place, made **after** the run (a deterministic
+recomputation of the same runs, not written to results.md):
+
+| policy | original sub-skills (n=96): stable / median / ends correct | fraction (n=37) | both (n=11) |
+|---|---|---|---|
+| graph-rules | 84/96 / 6.0 / 83/96 | 27/37 / 9 / 24/37 | 11/11 / 3 / 10/11 |
+| baseline-rules | 76/96 / 7.0 / 74/96 | 0/37 / 25 / 0/37 | 8/11 / 6 / 8/11 |
+| random | 59/96 / 18.5 / 58/96 | 20/37 / 21 / 23/37 | 10/11 / 15 / 10/11 |
+| fixed-sequence | 75/96 / 10.0 / 75/96 | 0/37 / 25 / 0/37 | 8/11 / 10 / 8/11 |
+
+The final-answers and fixed policies cannot offer fraction problems, so the fraction column is out of their reach
+by construction. Where every policy can reach the gap the graph policy leads by less (84 against 76 stable,
+median 6 against 7); on dev it was slower (7.0 against 5.0). Not reliably faster.
+
+**C7 headline** (written from the tables above): *On 240 held-out synthetic students Stepwise names the true gap
+as often as a careful per-skill rule (90% against 91%), with more false alarms on careless students (36% against
+15%); what the graph adds is the prerequisite path with its evidence, earlier judgements because every procedure
+feeds the same skills (sooner for 28 of 144 students, later for none), and practice that follows the gap into other
+procedures (a stable diagnosis for 122 of 144 against 84).*

@@ -1,0 +1,79 @@
+{
+ "alias": "final-224",
+ "archetype": "thin",
+ "bug_log": [
+  {
+   "bug": "add_denominators",
+   "entry_id": "final-224-a003:e4",
+   "skill": "frac_addsub_like",
+   "step_kind": "result_den"
+  },
+  {
+   "bug": "added_not_multiplied",
+   "entry_id": "final-224-a005:e1",
+   "skill": "frac_equiv",
+   "step_kind": "convert_num1"
+  },
+  {
+   "bug": "add_denominators",
+   "entry_id": "final-224-a005:e4",
+   "skill": "frac_addsub_like",
+   "step_kind": "result_den"
+  },
+  {
+   "bug": "added_not_multiplied",
+   "entry_id": "final-224-a007:e1",
+   "skill": "frac_equiv",
+   "step_kind": "convert_num1"
+  },
+  {
+   "bug": "not_simplified",
+   "entry_id": "final-224-a007:e6",
+   "skill": "frac_simplify",
+   "step_kind": "simplify_num"
+  }
+ ],
+ "effective": {
+  "add_carry": 0.85,
+  "frac_addsub_like": 0.85,
+  "frac_common_den": 0.961,
+  "frac_equiv": 0.8421,
+  "frac_mul": 0.961,
+  "frac_simplify": 0.8421,
+  "mult_carry": 0.9627,
+  "mult_facts_high": 0.9627,
+  "mult_facts_low": 0.97,
+  "partial_products": 0.9266,
+  "place_value": 0.97,
+  "quotient_estimate": 0.961,
+  "remainder": 0.97,
+  "sub_no_regroup": 0.97,
+  "sub_regroup": 0.9627,
+  "zero_in_quotient": 0.97
+ },
+ "gaps": [],
+ "levels": {
+  "add_carry": "ok",
+  "frac_addsub_like": "ok",
+  "frac_common_den": "strong",
+  "frac_equiv": "ok",
+  "frac_mul": "strong",
+  "frac_simplify": "ok",
+  "mult_carry": "strong",
+  "mult_facts_high": "strong",
+  "mult_facts_low": "strong",
+  "partial_products": "strong",
+  "place_value": "strong",
+  "quotient_estimate": "strong",
+  "remainder": "strong",
+  "sub_no_regroup": "strong",
+  "sub_regroup": "strong",
+  "zero_in_quotient": "strong"
+ },
+ "n_problems": 8,
+ "seed": 5501,
+ "slip": 0.026,
+ "speed": 1.0,
+ "split": "final",
+ "variant": "final"
+}

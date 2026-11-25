@@ -34,3 +34,15 @@ def test_cli_marks_them(capsys):
     assert "experimental procedure" in capsys.readouterr().out
     main(["show-steps", "subtraction", "503", "178"])
     assert "experimental" not in capsys.readouterr().out
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.replace("> ", " ").replace("**Result.**", "").split())
+
+
+def test_headline_is_the_same_sentence_in_readme_and_report():
+    from stepwise.headline import HEADLINE
+    from stepwise.report.teacher import render
+    assert HEADLINE in _flat((ROOT / "README.md").read_text(encoding="utf-8"))
+    html = render({"students": [], "blockers": [], "as_of": None, "lessons": {}})
+    assert HEADLINE in html

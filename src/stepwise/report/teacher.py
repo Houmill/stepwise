@@ -119,7 +119,7 @@ def _sentence(d: Diagnosis) -> str:
 
 
 CSS = """
-td.small { font-size: 0.85em; }
+td.small { font-size: 0.85em; } footer { font-size: 0.85em; color: var(--muted); margin-top: 2em; border-top: 1px solid var(--line); }
 :root { color-scheme: light dark; --fg:#1d1d1f; --muted:#6b6b70; --line:#d9d9de; --bg:#fff; --accent:#0b5cad;
   --s-struggling:#b3261e; --s-developing:#8a5a00; --s-mastered:#1e6b35; --s-unknown:#5f6368; }
 @media (prefers-color-scheme: dark) { :root { --fg:#ececef; --muted:#a0a0a8; --line:#3a3a40; --bg:#141416; --accent:#7fb2ff;
@@ -233,6 +233,9 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
     w("<script>function openTarget(){var t=location.hash&&document.getElementById(location.hash.slice(1));"
       "for(var n=t;n;n=n.parentElement){if(n.tagName==='DETAILS'){n.open=true;}}if(t){t.scrollIntoView();}}"
       "addEventListener('hashchange',openTarget);openTarget();</script>")
+    from ..headline import HEADLINE
+    w(f"<footer class='small'><p>About Stepwise: {_e(HEADLINE)} The evaluation uses synthetic students only; "
+      "see the README for its limits.</p></footer>")
     w("</body></html>")
     return "\n".join(out)
 

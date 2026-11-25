@@ -1,0 +1,105 @@
+{
+ "alias": "final-176",
+ "archetype": "thin",
+ "bug_log": [
+  {
+   "bug": "adjacent_fact",
+   "entry_id": "final-176-a001:e5",
+   "skill": "mult_facts_low",
+   "step_kind": "multiply"
+  },
+  {
+   "bug": "adjacent_fact",
+   "entry_id": "final-176-a001:e9",
+   "skill": "mult_facts_low",
+   "step_kind": "multiply"
+  },
+  {
+   "bug": "numerator_unchanged",
+   "entry_id": "final-176-a003:e1",
+   "skill": "frac_equiv",
+   "step_kind": "convert_num1"
+  },
+  {
+   "bug": "numerator_unchanged",
+   "entry_id": "final-176-a004:e1",
+   "skill": "frac_equiv",
+   "step_kind": "convert_num1"
+  },
+  {
+   "bug": "added_not_multiplied",
+   "entry_id": "final-176-a004:e3",
+   "skill": "frac_equiv",
+   "step_kind": "convert_num2"
+  },
+  {
+   "bug": "subtraction_slip",
+   "entry_id": "final-176-a005:e2",
+   "skill": "sub_no_regroup",
+   "step_kind": "subtract"
+  },
+  {
+   "bug": "partial_not_shifted",
+   "entry_id": "final-176-a006:e3",
+   "skill": "partial_products",
+   "step_kind": "shift"
+  },
+  {
+   "bug": "add_rows_carry",
+   "entry_id": "final-176-a006:e10",
+   "skill": "add_carry",
+   "step_kind": "add_column"
+  },
+  {
+   "bug": "add_rows_carry",
+   "entry_id": "final-176-a006:e11",
+   "skill": "add_carry",
+   "step_kind": "add_column"
+  }
+ ],
+ "effective": {
+  "add_carry": 0.35,
+  "frac_addsub_like": 0.97,
+  "frac_common_den": 0.9259,
+  "frac_equiv": 0.9259,
+  "frac_mul": 0.9259,
+  "frac_simplify": 0.9259,
+  "mult_carry": 0.8181,
+  "mult_facts_high": 0.8181,
+  "mult_facts_low": 0.85,
+  "partial_products": 0.7819,
+  "place_value": 0.85,
+  "quotient_estimate": 0.9259,
+  "remainder": 0.97,
+  "sub_no_regroup": 0.85,
+  "sub_regroup": 0.8181,
+  "zero_in_quotient": 0.97
+ },
+ "gaps": [
+  "add_carry"
+ ],
+ "levels": {
+  "add_carry": "gap",
+  "frac_addsub_like": "strong",
+  "frac_common_den": "strong",
+  "frac_equiv": "strong",
+  "frac_mul": "strong",
+  "frac_simplify": "strong",
+  "mult_carry": "ok",
+  "mult_facts_high": "ok",
+  "mult_facts_low": "ok",
+  "partial_products": "strong",
+  "place_value": "ok",
+  "quotient_estimate": "strong",
+  "remainder": "strong",
+  "sub_no_regroup": "ok",
+  "sub_regroup": "ok",
+  "zero_in_quotient": "strong"
+ },
+ "n_problems": 6,
+ "seed": 5501,
+ "slip": 0.04,
+ "speed": 1.0,
+ "split": "final",
+ "variant": "final"
+}
