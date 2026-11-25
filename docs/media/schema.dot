@@ -1,0 +1,47 @@
+digraph stepwise {
+  graph [rankdir=LR, fontname="Helvetica", fontsize=11, nodesep=0.4, ranksep=0.9, labeljust=l, pad=0.2];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#555555"];
+  edge [fontname="Helvetica", fontsize=9, color="#666666", fontcolor="#333333", arrowsize=0.7];
+  subgraph cluster_0 { label="curriculum (Learning Commons + authored)"; margin=14; style="rounded"; color="#bbbbbb"; fontsize=11;
+    Skill [fillcolor="#e8f0fb"];
+    Procedure [fillcolor="#e8f0fb"];
+    LearningComponent [fillcolor="#e8f0fb"];
+    Lesson [fillcolor="#e8f0fb"];
+    ErrorType [fillcolor="#e8f0fb"];
+    Misconception [fillcolor="#e8f0fb"];
+  }
+  subgraph cluster_1 { label="evidence (one student's steps)"; margin=14; style="rounded"; color="#bbbbbb"; fontsize=11;
+    Student [fillcolor="#fdf3e1"];
+    Attempt [fillcolor="#fdf3e1"];
+    Problem [fillcolor="#fdf3e1"];
+    Step [fillcolor="#fdf3e1"];
+    Entry [fillcolor="#fdf3e1"];
+  }
+  subgraph cluster_2 { label="judgements (rules and policies)"; margin=14; style="rounded"; color="#bbbbbb"; fontsize=11;
+    Mastery [fillcolor="#e9f6ec"];
+    Proposal [fillcolor="#e9f6ec"];
+  }
+  Skill -> Skill [label="PART_OF\nREQUIRES\nBUILDS_TOWARDS"];
+  Procedure -> Skill [label="USES"];
+  Procedure -> LearningComponent [label="PRACTISES"];
+  LearningComponent -> Skill [label="SUPPORTS"];
+  Lesson -> Skill [label="TEACHES"];
+  ErrorType -> Skill [label="POINTS_TO"];
+  ErrorType -> Misconception [label="MATCHES"];
+  Student -> Attempt [label="MADE"];
+  Attempt -> Problem [label="ON"];
+  Problem -> Procedure [label="OF"];
+  Attempt -> Attempt [label="NEXT"];
+  Attempt -> Step [label="HAS_STEP"];
+  Step -> Skill [label="EXERCISES"];
+  Step -> Entry [label="HAS_ENTRY"];
+  Entry -> Entry [label="REPLACED_BY"];
+  Entry -> ErrorType [label="SHOWS"];
+  Entry -> Misconception [label="FITS"];
+  Student -> Mastery [label="HAS"];
+  Mastery -> Skill [label="OF"];
+  Mastery -> Entry [label="BASED_ON"];
+  Mastery -> Mastery [label="SUPERSEDES"];
+  Proposal -> Skill [label="FOR"];
+  Proposal -> Attempt [label="LED_TO"];
+}

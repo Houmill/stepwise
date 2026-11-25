@@ -33,6 +33,44 @@ CONSTRAINTS = [
     ("lesson_id", "Lesson", "id"),
 ]
 
+# Every relationship any store can hold, as (from label, type, to label). The README figure is drawn from this
+# list (scripts/schema_figure.py) and tests/test_schema_figure.py checks it against the stores, so neither drifts.
+RELATIONSHIPS = [
+    # curriculum and vocabulary (every store)
+    ("Skill", "PART_OF", "Skill"),            # sub-skill -> real standard
+    ("Skill", "REQUIRES", "Skill"),           # sub-skill -> prerequisite sub-skill (authored)
+    ("Skill", "BUILDS_TOWARDS", "Skill"),     # standard -> standard (Learning Commons)
+    ("Procedure", "USES", "Skill"),
+    ("Procedure", "PRACTISES", "LearningComponent"),
+    ("LearningComponent", "SUPPORTS", "Skill"),
+    ("Lesson", "TEACHES", "Skill"),
+    ("ErrorType", "POINTS_TO", "Skill"),
+    ("ErrorType", "MATCHES", "Misconception"),
+    # evidence (student stores)
+    ("Student", "MADE", "Attempt"),
+    ("Attempt", "ON", "Problem"),
+    ("Problem", "OF", "Procedure"),
+    ("Attempt", "NEXT", "Attempt"),
+    ("Attempt", "HAS_STEP", "Step"),
+    ("Step", "EXERCISES", "Skill"),
+    ("Step", "HAS_ENTRY", "Entry"),
+    ("Entry", "REPLACED_BY", "Entry"),
+    ("Entry", "SHOWS", "ErrorType"),
+    ("Entry", "FITS", "Misconception"),
+    # judgements (student and teacher stores)
+    ("Student", "HAS", "Mastery"),
+    ("Mastery", "OF", "Skill"),
+    ("Mastery", "BASED_ON", "Entry"),
+    ("Mastery", "SUPERSEDES", "Mastery"),
+    ("Proposal", "FOR", "Skill"),             # next-problem decisions (policy and agent runs)
+    ("Proposal", "LED_TO", "Attempt"),
+]
+LAYERS = {
+    "curriculum (Learning Commons + authored)": ["Skill", "Procedure", "LearningComponent", "Lesson", "ErrorType", "Misconception"],
+    "evidence (one student's steps)": ["Student", "Attempt", "Problem", "Step", "Entry"],
+    "judgements (rules and policies)": ["Mastery", "Proposal"],
+}
+
 
 def ensure_schema(conn) -> None:
     for name, label, prop in CONSTRAINTS:

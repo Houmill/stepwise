@@ -60,10 +60,11 @@ small times tables (6 of the last 12 first entries wrong). On dev, 9 of the 18 c
 | Browser practice tool (`web/`) | WebAssembly (`@relate/relate-wasm` 1.2.0), in memory | live graph of the attempt as the student types |
 | External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-it-yourself-relate-cli-or-mcp-optional)) |
 
-What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (52 standards and 26
-sub-skills), `LearningComponent`, `Lesson`, `Misconception`, `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
-deterministic code: the importer writes steps, entries and error types; the mastery rules write judgements; the
-session loop writes the proposals. Policies and the agent only read, through named read-only queries in `queries/`.
+![Graph model: curriculum, one student's evidence, and the judgements, with every relationship type](docs/media/schema.svg)
+
+Drawn from `graph/schema.py` (`scripts/schema_figure.py`; a test checks it against the stores); `Skill` holds 52
+standards and 26 sub-skills ([docs/DESIGN.md](docs/DESIGN.md)). Every write is deterministic code (importer, mastery
+rules, session loop); policies and the agent only read, through named read-only queries in `queries/`.
 
 ### The core query, abridged
 
@@ -128,9 +129,8 @@ pip install -e ".[dev]" && pytest -q               # the test suite
 cd web && npm ci && npm run dev        # open the printed URL
 ```
 
-Pick a procedure, fill the boxes (Enter or Tab commits a box, and going back to change one is recorded as a
-replacement), and watch the attempt's graph grow on the right: steps, entries, replacements, error types and
-skills. **Download session** saves the events as JSONL, which then becomes a student store:
+Pick a procedure, fill the boxes (Enter or Tab commits a box; changing one is recorded as a replacement), and watch
+the attempt's graph grow: steps, entries, replacements, error types, skills. **Download session** saves the events:
 `python -m stepwise import-session stepwise-session-*.jsonl --store mine.rl`, then `diagnose --store mine.rl`.
 
 ![Browser practice tool: a long division with one replaced entry and the live graph](docs/media/practice.png)
