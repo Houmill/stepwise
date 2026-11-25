@@ -193,17 +193,12 @@ rules r5, classifier and queries were frozen, and run once ([log](docs/IMPROVEME
 | per-skill rule: all-time step accuracy, ≥ 6 entries, ≤ 60% | 91% (131/144; 85–95%) | **15% (11/72; 9–25%)** | 83% (20/24) |
 | lowest step accuracy, any skill below 85% | 99% (142/144) | 92% (66/72) | 0% (0/24) |
 
-The prerequisite path does not find gaps more often: the same judgements without paths score the same, and a
-careful per-skill rule names the gap as often with fewer false alarms. The graph's false alarms are mostly careless
-students (23 of 36): over 60–75 problems their slips sometimes cluster on one skill inside the 12-opportunity
-window, which an all-time average smooths out (seen on a tuning split before the freeze; not tuned). Fraction gaps
-were found for 37 of 37 students. Misses are mostly gaps with little evidence: `zero_in_quotient` 10 of 18 missed,
-`add_carry` 4 of 13. On `dev` the graph scored 94% (17/18), 22% (2/9) and 67% (2/3).
+The prerequisite path does not find gaps more often: the same judgements without paths score the same, and a careful per-skill rule names the gap as often with fewer false alarms. The graph's false alarms are mostly careless students
+(23 of 36): over 60–75 problems their slips sometimes cluster on one skill inside the 12-opportunity window, which an all-time average smooths out (seen on a tuning split before the freeze; not tuned). Fraction gaps were found for 37
+of 37 students. Misses are mostly gaps with little evidence: `zero_in_quotient` 10 of 18 missed, `add_carry` 4 of 13. On `dev` the graph scored 94% (17/18), 22% (2/9) and 67% (2/3).
 
-**Shared evidence**: the same sessions, with evidence kept per procedure instead of one `Skill` node per
-sub-skill that every procedure exercises. Shared evidence judged the true gap sooner for 28 of the 144 gap students
-and later for none (median 12 against 14 problems); the diagnosis became correct and stable sooner for 28 and later
-for 3. By the end of the session the two are about equal (top-1 129 against 131, false alarms 26 against 28).
+**Shared evidence**: the same sessions, with evidence kept per procedure instead of one `Skill` node per sub-skill that every procedure exercises. Shared evidence judged the true gap sooner for 28 of the 144 gap students and later for
+none (median 12 against 14 problems); the diagnosis became correct and stable sooner for 28 and later for 3. By the end of the session the two are about equal (top-1 129 against 131, false alarms 26 against 28).
 
 **Next-problem policies**: problems until the diagnosis is correct and stays correct for 3 problems (budget 24), the same
 students, first problem and simulated behaviour for every policy:
@@ -215,16 +210,21 @@ students, first problem and simulated behaviour for every policy:
 | random | 89/144 | 18.0 | 91/144 | 7% |
 | fixed easy-to-hard sequence | 83/144 | 17.0 | 83/144 | 9% |
 
-The choices are not equal: the graph and random policies pick among all seven procedures, the other two among the
-original three, so a gap in a fraction sub-skill is out of their reach (0 of 37). On the 96 gaps all policies can
-reach (a breakdown made after the run), the graph policy still leads, but by less: stable for 84 against 76,
-median 6 against 7 problems, ends correct for 83 against 74. On `dev` the final-answers policy was faster (median
-5.0 against 7.0), so it is not reliably faster; its gain is that practice follows the gap into other procedures.
-In a simulator that learns from practice (`learning-a`) its learning gain leads only for gaps outside those three.
+The choices are not equal: the graph and random policies pick among all seven procedures, the other two among the original three, so a gap in a fraction sub-skill is out of their reach (0 of 37). On the 96 gaps all policies can reach
+(a breakdown made after the run), the graph policy still leads, but by less: stable for 84 against 76, median 6 against 7 problems, ends correct for 83 against 74. On `dev` the final-answers policy was faster (median 5.0 against 7.0),
+so it is not reliably faster; its gain is that practice follows the gap into other procedures. In a simulator that learns from practice (`learning-a`) its learning gain leads only for gaps outside those three.
 
 Numbers that are high or low by construction (misconception fits, final answers only, fourteen tracking rules) are
 in [docs/APPENDIX_EVAL.md](docs/APPENDIX_EVAL.md), each with the reason it is weak evidence.
 Full tables, per archetype, every failure listed: [eval/results.md](eval/results.md); iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
+
+## Behaviour and agent experiments
+
+The browser tool also records *how* each step is typed: the pause before the first key, digits deleted before committing, the feedback seen and time away from the tab. These are **captured, not used**: no mastery rule, diagnosis or
+policy reads them, and random pauses, edits and tab-aways injected into the dev sessions change no result. Seven hypotheses about what they mean (H0 to H6, with a positive control) were fixed before any data was collected, and the
+analysis is tested on synthetic participants; **no person has taken part yet**, so the adult pilot that would test them is planned work. Also built: a hypothesis loop in which every suspicion, the entries it rests on, its probe and its
+outcome (set by a fixed rule, never by a model) are nodes in the graph, and a recorded sample of the language-model agents on six simulated students (about $4; an illustration, not a measurement). Details, verified references and
+limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 ## Limits (read these)
 
@@ -250,8 +250,8 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
 - **Remaining failures** (final, all listed in [eval/results.md](eval/results.md)): false alarms on 26 of 72 no-gap
   students, mostly careless ones whose slips cluster on one skill; gaps with too little evidence to name from the log
   (`zero_in_quotient`, `add_carry`; the graph policy finds them by probing); 2 true gaps ranked second.
-- The policies compared above are **deterministic rules**. The language-model agent (`agent/llm.py`, `--live`)
-  records its decisions for keyless replay; no recorded runs are committed yet.
+- The policies compared above are **deterministic rules**. The language-model agents (`agent/llm.py`, `--live`) were
+  recorded on six dev students only, as an illustration; the recordings replay with no key ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
 - **Most judgement versions repeat the status.** Every version keeps the exact window it was judged on, so in
   `class.rl` 4,304 of 5,128 later Mastery versions (84%) change only the evidence and its numbers, not the status.
 - **Students who learn are tracked worst**: 6 opportunities lag a changing state (appendix, section 3).

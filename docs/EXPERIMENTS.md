@@ -4,6 +4,147 @@ Brief: [STEPWISE_EXPERIMENTS_PROMPT.md](../STEPWISE_EXPERIMENTS_PROMPT.md). Beha
 only**: no mastery rule, diagnosis or policy reads it (tested in `tests/test_behaviour.py`). Participants are adults;
 nothing here is data about students or children.
 
+## Summary (status on 25 November 2026)
+
+**No person has taken part yet.** The capture, the instrumentation check (Experiment 0), the robustness check
+(Experiment 4), the analysis pipeline, the hypothesis loop (5a) and the recorded agent sample (Experiment 6) are
+done. The pilot is planned work, with its hypotheses already fixed:
+- Experiment 1, the author's own session;
+- Experiment 2, 6 to 10 adult volunteers;
+- Experiment 3, think-aloud with 2 or 3 of them;
+- Experiment 5b, the agent with and without behaviour, on their data.
+
+Every result below therefore comes from an automated browser or from simulated students.
+
+### What is captured, and why
+
+For every box, the tool records when it was focused, each digit typed or deleted before the entry is committed,
+the feedback shown, and when the tab was hidden. Each entry gets the measures in [Capture](#capture-event-format-2).
+Each measure is there because published work suggests what it might mean. Whether it means that here is what the
+pilot is for:
+
+| Signal | Why it might carry information | How strong the support is |
+|---|---|---|
+| Wrong step values and their error types (already the basis of Stepwise) | Step-level errors reveal specific faulty procedures (Brown & Burton, 1978; Brown & VanLehn, 1980) | Strong |
+| Very short latency before the first key | Answers given too fast to have read the item indicate low effort (Wise & Kong, 2005) | Strong in low-stakes tests; time thresholds misclassify some answers |
+| Rapid runs of entries against step feedback (H4) | Trial and error against a tutor's feedback goes with poorer learning (Baker, Corbett, Koedinger & Wagner, 2004) | Strong, in tutor classrooms |
+| Long latency on correct multiplication facts (H0, H5) | Larger problems take longer, and slow correct answers suggest a computing strategy instead of retrieval (Ashcraft, 1992; Siegler & Shrager, 1984) | Strong for basic facts; H0 is the positive control |
+| Latency before wrong entries (H1) | The link between time on task and success depends on task difficulty and skill, and reverses between reading and problem solving (Goldhammer et al., 2014) | Ambiguous by design |
+| Latency after wrong feedback (H3) | People slow down after an error (Rabbitt, 1966; Danielmeier & Ullsperger, 2011) | Established in simple choice-reaction tasks; unknown for multi-step arithmetic |
+| Digits typed and deleted before committing (H2) | No established finding is known to the author | Exploratory |
+
+Wheel-spinning, where students who do not master a skill early rarely master it with more of the same practice
+(Beck & Gong, 2013), is the reason the policies probe prerequisites instead of repeating a failed problem. No
+captured signal stands for it.
+
+References. Each was checked on 2026-11-25 against a publisher record, a citation index or the author's
+publication list. Only abstracts and catalogue records were read, not the full texts:
+- Ashcraft, M. H. (1992). Cognitive arithmetic: A review of data and theory. *Cognition*, 44(1–2), 75–106.
+- Baker, R. S., Corbett, A. T., Koedinger, K. R., & Wagner, A. Z. (2004). Off-task behavior in the Cognitive Tutor
+  classroom: When students "game the system". *Proceedings of ACM CHI 2004*, 383–390.
+- Beck, J. E., & Gong, Y. (2013). Wheel-spinning: Students who fail to master a skill. *AIED 2013*, LNCS 7926,
+  431–440.
+- Brown, J. S., & Burton, R. R. (1978). Diagnostic models for procedural bugs in basic mathematical skills.
+  *Cognitive Science*, 2(2). doi:10.1207/s15516709cog0202_4
+- Brown, J. S., & VanLehn, K. (1980). Repair theory: A generative theory of bugs in procedural skills. *Cognitive
+  Science*, 4(4), 379–426. doi:10.1207/s15516709cog0404_3
+- Danielmeier, C., & Ullsperger, M. (2011). Post-error adjustments. *Frontiers in Psychology*, 2, 233.
+  doi:10.3389/fpsyg.2011.00233
+- Goldhammer, F., Naumann, J., Stelter, A., Tóth, K., Rölke, H., & Klieme, E. (2014). The time on task effect in
+  reading and problem solving is moderated by task difficulty and skill. *Journal of Educational Psychology*,
+  106(3), 608–626.
+- Rabbitt, P. M. A. (1966). Errors and error correction in choice-response tasks. *Journal of Experimental
+  Psychology*, 71, 264–272.
+- Siegler, R. S., & Shrager, J. (1984). Strategy choices in addition and subtraction: How do children know what to
+  do? In C. Sophian (Ed.), *The origins of cognitive skills* (pp. 229–293). Erlbaum.
+- Wise, S. L., & Kong, X. (2005). Response time effort: A new measure of examinee motivation in computer-based
+  tests. *Applied Measurement in Education*, 18, 163–183.
+
+### The hypotheses, fixed in advance
+
+H0 to H6 and the analysis rules are in [Hypotheses and analysis plan](#hypotheses-and-analysis-plan-fixed-before-any-pilot-data),
+with the operational definitions. They were committed in `7898f54` (2026-11-25, 15:20 CET). No file has existed
+under `data/pilot/`, which is git-ignored, and a test checks that git tracks nothing there.
+
+### Results
+
+| Hypothesis | Result |
+|---|---|
+| H0 to H5 | Not run: no pilot data. The pipeline recovers planted effects from synthetic participants and reports none when none is planted ([below](#analysis-pipeline-on-synthetic-data-before-any-pilot-data)). That tests the code, not people. |
+| H6 | Not run: needs the pilot data (Experiment 5b). The two agent kinds it compares exist and have never been called. |
+
+The synthetic runs found one thing to carry into the real analysis: at 4 to 8 participants the bootstrap
+intervals are too narrow. In null data an interval excluded the null in up to 4 of 20 replications. A real result
+would therefore be reported as "k of n participants", with the interval as a description only.
+
+**Think-aloud (Experiment 3).** Not run, so nothing can yet be said about what a long pause or an edit meant to
+the person who made it.
+
+### The hypothesis loop: one example from suspicion to outcome
+
+The example is from simulated dev-18, whose true gap is subtraction with regrouping (`sub_regroup`). It uses the
+deterministic loop policy, with no language model. Reproduce it with
+`python -m eval.hypothesis_loop --alias dev-18 --budget 6 --store loop.rl`, then
+`python -m stepwise query hypothesis_audit --store loop.rl`.
+
+1. In problem 2, a long division, dev-18 got a remainder step wrong: typed 1, expected 6, classified
+   `E_REMAINDER`. The policy suspected `remainder` (hypothesis `h:dev-18:2`, resting on that one entry) and set a
+   small long division as the probe (75 ÷ 7). The one remainder step in it was right, so the fixed rule set
+   **refuted**.
+2. Problem 2 also had a wrong subtraction step inside the division: typed 16, expected 4, `E_SUB_REGROUP`. The
+   policy then suspected `sub_regroup` (`h:dev-18:3`) and set 586 − 187 as the probe. All 4 first entries on regrouping steps in it
+   were wrong, and 4 entries showed an error type that points to `sub_regroup`, so the rule set **confirmed**.
+3. Each hypothesis is a node linked to its skill (`ABOUT`), to the entries it rests on (`RESTS_ON`) and to the
+   probe attempt (`TESTED_BY`). `hypothesis_audit` prints all three with the probe's counts. No Mastery node was
+   written or changed by either hypothesis, and a test checks this.
+
+The same six problems also show the rule's weak point. The first hypothesis, `place_value` (`h:dev-18:1`), was
+**confirmed** although place value is not dev-18's gap: the probe had 2 of 3 place-value steps right and one
+matching error. The clause "a matching error type seen" confirms on a single slip. On the dev students this
+clause alone gave 8 of the 11 confirmations on the two careless students with no gap ([table](#experiment-5a-the-hypothesis-loop)).
+A confirmation means "the suspected error happened again", not "the skill is a gap".
+
+The brief also asks for one recorded run of the loop on the author's own session. That run waits for Experiment 1.
+
+### The recorded agent sample
+
+The graph agent and the final-answers agent each worked 24 problems for six simulated dev students, on Sonnet 5.5
+and on Haiku 5.5. Each agent was recorded per student, with the rule-based graph policy alongside for comparison.
+It cost about $4.10 in all: Sonnet $3.79, Haiku $0.23, and a discarded first Haiku run $0.06. The recordings replay
+with no key and no network, matching the live runs line for line.
+
+What happened, on Sonnet:
+- The graph agent found the gap on dev-28, which the rules never found.
+- It did worse than the rules on dev-08 and dev-09.
+- All agents and the rules correctly named nothing for the careless student and the clean student.
+
+On Haiku, the graph agent ended on a false diagnosis for the careless student. Six students are an illustration,
+not a measurement. Details per student are in [The recorded sample](#the-recorded-sample-2026-11-25).
+
+### Which signals are used
+
+**None.** Every signal is captured and stored, and none is read by a mastery rule, a diagnosis or a policy.
+`tests/test_behaviour.py` checks this, and Experiment 4 shows that injected pauses, edits and tab-aways change no
+status, diagnosis or table line. The adoption rule (section 9 of the brief) needs the positive control H0 to
+appear and a signal's effect to hold for a clear majority of participants. With no participants, no signal can
+meet it, so all are "captured, not used".
+
+The language-model agent of kind `hypothesis` may read a behaviour summary to choose what to probe. That is
+allowed, because it only chooses a problem and never sets a status. It has not been run.
+
+### Limits
+
+- **No people yet.** If the pilot runs, it will have adults, not children, and a handful of them: 6 to 10
+  volunteers, using one tool, in one sitting each. With so few, every result will be exploratory, and the
+  bootstrap intervals are known to be too narrow at that size.
+- **Instrumentation was checked in an automated browser on one Mac.** Touch was emulated and the hidden tab was
+  emulated. Real phones and on-screen keyboards were not tested.
+- **Every student in the agent sample and the hypothesis loop is simulated.** The agent sample is six students,
+  an illustration and not a measurement. The full dev split was not run with the language-model agents, to limit
+  cost.
+- **CI is started by hand.** Since 25 November the CI workflow runs only when started by hand, to save Actions
+  minutes. The Experiment 4 assertion and every other test run with `pytest -q` before each push.
+
 ## Capture (event format 2)
 
 The browser tool writes, besides its entries, `session_start` (format, session id, pseudonym, input method,
@@ -318,7 +459,7 @@ reported rather than tuned: a confirmation means "the suspected error happened a
 is a gap". The loop records suspicions. Diagnosis remains the mastery rules' job. These four students are an
 illustration on simulated data, not a measurement.
 
-## Experiment 6: recorded agent sample (infrastructure; no live run yet)
+## Experiment 6: recorded agent sample
 
 `python -m eval.sample` runs the graph agent and the final-answers agent on the six dev students of the brief:
 - dev-18;
