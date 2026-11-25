@@ -92,12 +92,18 @@ HYPOTHESIS_TOOLS = GRAPH_TOOLS[:-1] + [BEHAVIOUR, PROPOSE, PROBE]
 HYPOTHESIS_ACCURACY_TOOLS = GRAPH_TOOLS[:-1] + [PROPOSE, PROBE]
 TOOLS = {"graph": GRAPH_TOOLS, "hypothesis": HYPOTHESIS_TOOLS, "hypothesis-accuracy": HYPOTHESIS_ACCURACY_TOOLS}
 
+# The final-answers agent never sees skill ids, so its proposal has no target_skill field (with one, a model writes
+# free text there and the validator rejects it as an unknown skill: found on the first live run, 2026-11-25).
+PROPOSE_NO_SKILL = {**PROPOSE, "input_schema": {
+    **PROPOSE["input_schema"],
+    "properties": {k: v for k, v in PROPOSE["input_schema"]["properties"].items() if k != "target_skill"}}}
+
 BASELINE_TOOLS = [
     {"name": "get_catalog", "description": "Procedures and their allowed constraints.",
      "input_schema": {"type": "object", "properties": {}}},
     {"name": "get_recent_attempts", "description": "The last 10 problems: procedure, operands, final answer right or wrong.",
      "input_schema": {"type": "object", "properties": {}}},
-    PROPOSE,
+    PROPOSE_NO_SKILL,
 ]
 
 
@@ -180,7 +186,7 @@ class LLMAgent:
                     return Decision(
                         procedure=str(args.get("procedure", "")),
                         constraints=args.get("constraints") or {},
-                        target_skill=args.get("target_skill"),
+                        target_skill=args.get("target_skill") if self.kind != "baseline" else None,
                         rationale=str(args.get("rationale", "")),
                         agent=self.name,
                         meta=meta(),

@@ -54,7 +54,8 @@ def spent(model: str, root: Path = OUT) -> Dict[str, Any]:
 
 
 def describe(r: RunResult, gaps: List[str]) -> str:
-    targets = [s.target_skill or "-" for s in r.steps[1:]]
+    # the skill a proposal targeted; the final-answers agent names none, so its procedure is shown in brackets
+    targets = [s.target_skill or f"[{s.problem.split(':')[0]}]" for s in r.steps[1:]]
     runs, prev = [], None
     for t in targets:  # compress repeats: sub_regroup x5
         if t == prev:

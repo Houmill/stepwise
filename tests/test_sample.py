@@ -110,3 +110,10 @@ def test_rails(tmp_path, capsys):
     assert sample.main(["--live", "--students", "dev-28", "--model", MODEL, "--limit", "0", "--budget", "3"],
                        client=FakeClient(), root=tmp_path) == 3
     assert "STOP" in capsys.readouterr().out
+
+
+def test_final_answers_agent_cannot_name_a_skill():
+    from stepwise.agent.llm import BASELINE_TOOLS, GRAPH_TOOLS
+    prop = {t["name"]: t for t in BASELINE_TOOLS}["propose_problem"]
+    assert "target_skill" not in prop["input_schema"]["properties"]
+    assert "target_skill" in {t["name"]: t for t in GRAPH_TOOLS}["propose_problem"]["input_schema"]["properties"]
