@@ -1,0 +1,4 @@
+# Synthetic data and its manifest are checked byte for byte (data/MANIFEST.sha256): LF on every OS.
+data/synth/** -text
+data/truth/** -text
+data/MANIFEST.sha256 -text

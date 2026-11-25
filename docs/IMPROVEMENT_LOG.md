@@ -578,3 +578,7 @@ procedures (a stable diagnosis for 122 of 144 against 84).*
   not resolved here: learningcommons.org terms s.4.2(a) forbid reproducing or modifying "Services", defined to
   include data, while s.3.3 puts Content under its own open licences; the two read against each other for
   redistributed export files.
+- D5 follow-up: on Windows CI the generator wrote CRLF and git checked data out with CRLF, so the byte check
+  failed there. The generator now writes LF bytes on every OS (output on macOS and Linux unchanged: `make data`
+  still matches all 660 hashes) and `.gitattributes` keeps data files byte-exact on checkout. This touches
+  `src/stepwise/synth/` after the final run; it changes no byte of the evaluated data.

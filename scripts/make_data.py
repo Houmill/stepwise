@@ -54,7 +54,7 @@ def main(argv=None) -> int:
         print(f"generated {split}")
     current = {p.relative_to(ROOT).as_posix(): digest(p) for p in files()}
     if a.write_manifest:
-        MANIFEST.write_text("".join(f"{h}  {n}\n" for n, h in sorted(current.items())), encoding="utf-8")
+        MANIFEST.write_bytes("".join(f"{h}  {n}\n" for n, h in sorted(current.items())).encode("utf-8"))
         print(f"wrote {MANIFEST.relative_to(ROOT)} ({len(current)} files)")
         return 0
     expected = read_manifest()

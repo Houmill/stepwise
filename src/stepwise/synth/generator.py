@@ -355,8 +355,8 @@ def generate_split(split: str, n: Optional[int] = None, seed: Optional[int] = No
         alias = f"{split}-{i:02d}"
         truth = make_truth(alias, split, seed, arch, registry)
         events, truth = generate_student(truth, registry)
-        (out_s / f"{alias}.jsonl").write_text("".join(json.dumps(e, sort_keys=True) + "\n" for e in events), encoding="utf-8")
-        (out_t / f"{alias}.json").write_text(truth.to_json() + "\n", encoding="utf-8")
+        (out_s / f"{alias}.jsonl").write_bytes("".join(json.dumps(e, sort_keys=True) + "\n" for e in events).encode("utf-8"))  # LF on every OS
+        (out_t / f"{alias}.json").write_bytes((truth.to_json() + "\n").encode("utf-8"))
         truths.append(truth)
     return truths
 
