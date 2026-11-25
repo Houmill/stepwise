@@ -125,7 +125,7 @@ def strip_v2(events):
 
 NEW_ENTRY_KEYS = {"t", "latency_first_key_ms", "typing_ms", "edits_before_commit", "changed_before_commit",
                   "away_ms", "after_feedback", "z_latency"}
-NEW_ATTEMPT_KEYS = {"session_id", "input", "viewport", "behaviour_log"}
+NEW_ATTEMPT_KEYS = {"session_id", "input", "viewport", "block", "behaviour_log"}
 
 
 def props(conn, label):

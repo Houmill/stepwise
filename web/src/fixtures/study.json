@@ -1,0 +1,220 @@
+{
+ "seed": 20261212,
+ "tries": 1,
+ "warmup": [
+  {
+   "procedure": "subtraction",
+   "operands": [
+    4312,
+    1345
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    391,
+    25
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    3578,
+    8
+   ]
+  }
+ ],
+ "main": [
+  {
+   "procedure": "subtraction",
+   "operands": [
+    7153,
+    5411
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    905,
+    13
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    2363,
+    4
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    8171,
+    7086
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    604,
+    65
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    5829,
+    7
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    2904,
+    1142
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    543,
+    89
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    9050,
+    6
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    9111,
+    2820
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    418,
+    93
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    2553,
+    3
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    8010,
+    641
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    451,
+    65
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    3105,
+    4
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    8047,
+    149
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    205,
+    13
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    2675,
+    5
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    3055,
+    430
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    516,
+    72
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    5270,
+    8
+   ]
+  },
+  {
+   "procedure": "subtraction",
+   "operands": [
+    9032,
+    2949
+   ]
+  },
+  {
+   "procedure": "multiplication",
+   "operands": [
+    239,
+    62
+   ]
+  },
+  {
+   "procedure": "long_division",
+   "operands": [
+    5074,
+    5
+   ]
+  }
+ ],
+ "skills": [
+  "add_carry",
+  "mult_carry",
+  "mult_facts_high",
+  "mult_facts_low",
+  "partial_products",
+  "place_value",
+  "quotient_estimate",
+  "remainder",
+  "sub_no_regroup",
+  "sub_regroup",
+  "zero_in_quotient"
+ ],
+ "orders": {
+  "A": [
+   "end",
+   "step"
+  ],
+  "B": [
+   "step",
+   "end"
+  ]
+ }
+}

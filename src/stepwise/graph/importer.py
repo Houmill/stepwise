@@ -248,7 +248,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             ts.append(end["t"])
         start_ev = sess.get("start") or {}
         session = {"session_id": start_ev.get("session_id"), "input": start_ev.get("input"),
-                   "viewport": start_ev.get("viewport"),
+                   "viewport": start_ev.get("viewport"), "block": start.get("block"),
                    "behaviour_log": bh.compact_log(raw.get("behaviour", []), vis, (min(ts), max(ts)) if ts else None)}
     return JudgedAttempt(
         id=aid,
@@ -328,7 +328,7 @@ def write_attempt(conn, ja: JudgedAttempt) -> None:
         )
     if ja.session is not None:  # format 2 only, so a format 1 file writes exactly the graph it always did
         conn.execute("MATCH (a:Attempt {id: $aid}) SET a.session_id = $s.session_id, a.input = $s.input, "
-                     "a.viewport = $s.viewport, a.behaviour_log = $s.behaviour_log", {"aid": ja.id, "s": ja.session})
+                     "a.viewport = $s.viewport, a.block = $s.block, a.behaviour_log = $s.behaviour_log", {"aid": ja.id, "s": ja.session})
         mrows = [{"id": e.id, **e.measures} for e in ja.entries if e.measures]
         if mrows:
             conn.execute(

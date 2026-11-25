@@ -172,3 +172,88 @@ These fill in what section 6 leaves open. Anything added after pilot data exists
 - **H6** is scored in Experiment 5b, not by `eval/behaviour.py`: per participant, the share of the sub-skills the
   agent names (up to three) that have at least one wrong first entry in the second half, with the behaviour tool
   minus without; predicted > 0.
+
+## Analysis pipeline on synthetic data (before any pilot data)
+
+**Protocol** (`src/stepwise/study.py`, seed 20261212, written to `web/src/fixtures/study.json` for the browser):
+warm-up 3 problems (one per procedure), then 24: 8 column subtractions (4 digits, all regrouping, 3 across a
+zero), 8 multiplications (3 digits by 2), 8 long divisions (4-digit dividend), in the order subtraction,
+multiplication, division repeated. Both halves of the main block exercise the same 11 sub-skills. Feedback order A
+= end feedback on problems 1–12, step feedback on 13–24; order B the reverse. The importer keeps each attempt's
+`block` (warm-up or main).
+
+**Synthetic participants** (`eval/behaviour_synth.py`) work this protocol in event format 2. With effects
+planted, each hypothesis is true by construction (tables 6–9 1.5 times slower; wrong first entries 1.6 times
+slower; edits 35% of wrong against 6% of right entries; entries after wrong feedback 1.5 times slower; rapid runs
+that end right; three sub-skills per person always right but 1.8 times slower in the first half, then 55% right).
+Without, nothing depends on anything. `python -m eval.behaviour --synthetic both` (seed 0, 8 participants each):
+
+### Synthetic participants, effects planted (seed 0)
+
+8 participants. **Exploratory**: with this few people no result is a finding; every comparison is within a participant, the interval is a 95% bootstrap over participants, and "direction" counts participants whose own effect is in the predicted direction.
+
+| hypothesis | measure | n | effect | 95% CI | direction | interval excludes the null |
+|---|---|---|---|---|---|---|
+| H0 | median latency, tables 6-9 minus 2-5 (first entries) | 8 | +952 ms | +693 to +1216 | 8 of 8 | yes |
+| H1 | mean z_latency, wrong minus right first entries | 8 | +0.73 z | +0.62 to +0.85 | 8 of 8 | yes |
+| H1 AUC | AUC of z_latency for wrong versus right first entries | 8 | +0.71 | +0.68 to +0.75 | 8 of 8 | yes |
+| H2 | error rate, first entries with edits minus without | 8 | +30 pp | +23 to +38 | 8 of 8 | yes |
+| H3 | mean z_latency after wrong minus after right feedback (step mode) | 8 | +0.50 z | +0.34 to +0.67 | 8 of 8 | yes |
+| H4 | rapid runs ending right minus first-entry correct rate (step mode) | 8 | +13 pp | +8.74 to +18 | 8 of 8 | yes |
+| H5 | second-half error rate, slow-correct minus fast-correct sub-skills | 7 | +34 pp | +22 to +44 | 7 of 7 | yes |
+
+Rapid runs (3+ entries on one step, each within 5000 ms): 77 in step-feedback attempts, 0 in end-feedback attempts.
+H0 (positive control) appeared: timing results H1, H3 and H5 may be interpreted.
+H6 is scored in Experiment 5b.
+
+### Synthetic participants, effects not planted (seed 0)
+
+8 participants. **Exploratory**: with this few people no result is a finding; every comparison is within a participant, the interval is a 95% bootstrap over participants, and "direction" counts participants whose own effect is in the predicted direction.
+
+| hypothesis | measure | n | effect | 95% CI | direction | interval excludes the null |
+|---|---|---|---|---|---|---|
+| H0 | median latency, tables 6-9 minus 2-5 (first entries) | 8 | -26 ms | -64 to +8.94 | 2 of 8 | no |
+| H1 | mean z_latency, wrong minus right first entries | 8 | -0.02 z | -0.10 to +0.06 | 3 of 8 | no |
+| H1 AUC | AUC of z_latency for wrong versus right first entries | 8 | +0.49 | +0.46 to +0.51 | 3 of 8 | no |
+| H2 | error rate, first entries with edits minus without | 8 | +0.88 pp | -2.58 to +4.69 | 4 of 8 | no |
+| H3 | mean z_latency after wrong minus after right feedback (step mode) | 8 | +0.03 z | -0.08 to +0.12 | 5 of 8 | no |
+| H4 | rapid runs ending right minus first-entry correct rate (step mode) | 8 | +3.59 pp | -2.71 to +8.10 | 7 of 8 | no |
+| H5 | second-half error rate, slow-correct minus fast-correct sub-skills | 4 | +0.31 pp | -7.77 to +8.09 | 2 of 4 | no |
+
+Rapid runs (3+ entries on one step, each within 5000 ms): 68 in step-feedback attempts, 0 in end-feedback attempts.
+H0 (positive control) did **not** appear: timing results H1, H3 and H5 are not interpreted.
+H6 is scored in Experiment 5b.
+
+How often the interval excludes the null over 20 replications (`--replications 20 --seed 100`):
+
+| hypothesis | planted, 8 people | null, 8 people | planted, 4 people | null, 4 people |
+|---|---|---|---|---|
+| H0 | 20 of 20 | 0 of 20 | 18 of 20 | 2 of 20 |
+| H1 | 20 of 20 | 2 of 20 | 20 of 20 | 2 of 20 |
+| H1 AUC | 20 of 20 | 2 of 20 | 20 of 20 | 3 of 20 |
+| H2 | 20 of 20 | 0 of 20 | 20 of 20 | 1 of 20 |
+| H3 | 20 of 20 | 1 of 20 | 20 of 20 | 1 of 20 |
+| H4 | 20 of 20 | 4 of 20 | 20 of 20 | 7 of 20 |
+| H5 | 19 of 20 | 1 of 20 | 18 of 20 | 2 of 20 |
+
+What this shows about the analysis, before any real data:
+- The planted effects are large, so finding them says the code is wired right, not that real effects of
+  realistic size would be found.
+- **The intervals are too narrow at this sample size.** A one-sided miss should happen in about 1 of 40
+  replications, but in null data the interval excludes the null in up to 4 of 20 (H4) at 8 people and 7 of 20
+  at 4. A percentile bootstrap over 4 to 8 participants understates uncertainty, so an interval that excludes
+  the null is not evidence on its own. Together with "k of n" it is a description of these people only.
+- **H4 is slightly biased in null data:** +2.3 percentage points pooled over 120 synthetic participants. A run
+  counts only if every gap is under 5 s, and wrong values are sometimes a digit longer, so runs that end wrong
+  break a little more often. Real data can carry the same selection.
+- **A generator mistake, found and fixed in the generator; no definition was changed.**
+  - *What happened:* the first generator made retries fast and planted the H3 slowing only on other entries, so
+    H3 came out at −0.85 z on "planted" data.
+  - *Why the definition stays:* H3 is about the entry after wrong feedback, which in practice is usually the retry
+    on the same box. If real people retry quickly, H3 should come out negative. That is a result, not a bug.
+  - *What I tried and undid:* an amendment to first entries only would have left 0 to 2 entries per participant.
+- Pooled over 12 null seeds, H3's "after wrong" entries average −0.08 z: no bias.
+
+Tests (`tests/test_behaviour_analysis.py`): planted effects recovered and none reported without them (seed 0),
+rapid-run detection, warm-up and exclusions, reading one store per participant (a participant in two stores is
+refused), and the protocol against the brief and the browser fixture.
