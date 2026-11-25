@@ -1,8 +1,8 @@
-"""Evaluation harness: python -m eval.run --split dev|test|test2|final [--agents] [--recorded]
+"""Evaluation harness: python -m eval.run --split dev|test|test2|final [--policies] [--recorded]
 
 Diagnosis: every synthetic student's session is imported into a fresh in-memory
 store, then diagnosed; results are compared with the truth files (which never
-enter a store). Agents: see eval/agents.py.
+enter a store). Next-problem policies (and the optional language-model agent): see eval/agents.py.
 """
 
 from __future__ import annotations
@@ -182,7 +182,11 @@ def failures(results: List[Dict[str, Any]]) -> List[str]:
 def run_diagnosis(split: str, synth_dir: Path = SYNTH_DIR) -> Dict[str, Any]:
     truths = load_truths(split)
     if not truths:
-        raise SystemExit(f"no truth files for split '{split}'. Run: python -m stepwise generate --split {split}")
+        raise SystemExit(f"no truth files for split '{split}'. Run: make data (regenerates the held-out splits and "
+                         "checks them against data/MANIFEST.sha256)")
+    if len(truths) != SPLITS[split][2]:
+        raise SystemExit(f"split '{split}' has {len(truths)} of its {SPLITS[split][2]} students (only samples are "
+                         "committed). Run: make data")
     t0 = time.time()
     results = [eval_student(t, synth_dir) for t in truths]
     table = summarise(results)
@@ -262,9 +266,10 @@ def _write_sections(sections: Dict[str, str], path: Path) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval.run")
     ap.add_argument("--split", default="dev", choices=["dev", "test", "test2", "final"])  # see eval/tracking.py for variants
-    ap.add_argument("--agents", action="store_true", help="also run the agent comparison")
-    ap.add_argument("--recorded", action="store_true", help="agents replay recorded decisions (no API key)")
-    ap.add_argument("--live", action="store_true", help="agents call the model (needs ANTHROPIC_API_KEY)")
+    ap.add_argument("--policies", "--agents", dest="agents", action="store_true",
+                    help="also compare the next-problem policies (--agents is the old name)")
+    ap.add_argument("--recorded", action="store_true", help="also replay the recorded language-model agent decisions (no API key)")
+    ap.add_argument("--live", action="store_true", help="also run the language-model agent live (needs ANTHROPIC_API_KEY)")
     ap.add_argument("--no-diagnosis", action="store_true")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)

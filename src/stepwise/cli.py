@@ -81,9 +81,9 @@ def _single_alias(conn, alias: Optional[str]) -> str:
 
 
 def next_problem(conn, alias: str, live: bool):
-    """What the agent would ask next: (label, Decision, problem or reason).
+    """The next problem: (label, Decision, problem or reason), from the graph policy or the language-model agent.
 
-    A live decision is recorded with a digest of what the agent saw. Without --live it is replayed
+    A live agent decision is recorded with a digest of what the agent saw. Without --live it is replayed
     only when the store still shows the agent the same thing; otherwise the rule-based policy decides."""
     from .agent.llm import RECORDED, LLMAgent, digest
     from .agent.policies import GraphRulesPolicy
@@ -273,11 +273,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     p = sub.add_parser("build-stores", help="build the committed stores under stores/")
     p.add_argument("--split", default="dev"); p.add_argument("--out"); p.set_defaults(fn=cmd_build_stores)
 
-    p = sub.add_parser("diagnose", help="print root cause, evidence and the agent's next problem")
+    p = sub.add_parser("diagnose", help="print root cause, evidence and the next problem (graph policy, or the recorded language-model agent)")
     p.add_argument("--store", required=True); p.add_argument("--alias")
-    p.add_argument("--recorded", action="store_true", help="use recorded agent decisions (default; no key)")
+    p.add_argument("--recorded", action="store_true", help="replay a recorded language-model agent decision when the data match (default; no key)")
     p.add_argument("--live", action="store_true", help="ask the model (needs ANTHROPIC_API_KEY)")
-    p.add_argument("--no-agent", action="store_true"); p.add_argument("--json", action="store_true")
+    p.add_argument("--no-next", "--no-agent", dest="no_agent", action="store_true", help="skip the next problem"); p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_diagnose)
 
     p = sub.add_parser("query", help="run a named query from queries/ (read-only)")

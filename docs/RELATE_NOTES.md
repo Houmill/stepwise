@@ -4,7 +4,7 @@ Findings about Relate 1.2.0 (`relate-db==1.2.0`, `@relate/relate-wasm@1.2.0`), s
 Read at the start of each session. Reproduce the Python evidence with `python scripts/verify_relate.py`
 (runs in a temp directory, prints every statement with OK/FAIL).
 
-## VERIFY answers (BUILD_BRIEF section 6)
+## VERIFY answers (docs/BUILD_BRIEF.md section 6)
 
 ### 1. Python API — confirmed
 
@@ -40,7 +40,7 @@ comprehensions), `CALL (x) { ... }` subqueries, `reduce`, `coalesce`, `head`, `c
 `@relate/relate-wasm` opens only `:memory:` or `opfs://<name>` (dedicated worker). An OPFS store is laid out as
 `relate/<name>/catalog` plus `slot-00` … `slot-63` in the origin's private file system
 (reference/api/wasm, "OPFS stores"); there is no export to a `.rl` file and no API to read the raw bytes as one.
-Per BUILD_BRIEF section 12 the browser therefore keeps its live graph **in memory** and downloads the session
+Per docs/BUILD_BRIEF.md section 12 the browser therefore keeps its live graph **in memory** and downloads the session
 as JSONL events; `python -m stepwise import-session session.jsonl --store work.rl` builds the student store.
 Architecture unchanged (the brief's planned fallback).
 

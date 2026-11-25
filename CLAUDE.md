@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Read BUILD_BRIEF.md in full before any work. It is the source of truth. Section 3 rules override everything else.
+Read docs/BUILD_BRIEF.md in full before any work. It is the source of truth. Section 3 rules override everything else.
 
 Also read docs/RELATE_NOTES.md at the start of each session (Relate findings, so nothing is rediscovered twice).
 

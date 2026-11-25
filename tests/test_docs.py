@@ -1,4 +1,4 @@
-"""README and docs: required sections (BUILD_BRIEF section 18) and a runnable quick start."""
+"""README and docs: required sections (docs/BUILD_BRIEF.md section 18) and a runnable quick start."""
 
 import re
 import shutil
@@ -69,7 +69,7 @@ def test_quick_start_blocks_have_the_expected_shape():
     assert ps[0] == f"git clone {qs.REPO_URL}" and ps[1] == "cd stepwise"
     assert ps[-2:] == ["copy stores\\student_single_gap.rl work.rl",
                        ".\\.venv\\Scripts\\python -m stepwise diagnose --store work.rl"]
-    assert len(bash) <= 6, "the quick start is at most six commands (BUILD_BRIEF section 18)"
+    assert len(bash) <= 6, "the quick start is at most six commands (docs/BUILD_BRIEF.md section 18)"
     assert "Python 3.9+" in README
     # The package must accept every Python the README promises.
     assert 'requires-python = ">=3.9"' in (ROOT / "pyproject.toml").read_text()

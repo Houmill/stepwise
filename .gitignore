@@ -29,5 +29,20 @@ stepwise-session-*.jsonl
 /data/truth/*-b/
 /.cache/
 
+# held-out splits: five sample students each are committed; `make data` regenerates the rest and checks
+# them against data/MANIFEST.sha256
+/data/synth/test/*
+!/data/synth/test/test-0[1-5].jsonl
+/data/truth/test/*
+!/data/truth/test/test-0[1-5].json
+/data/synth/test2/*
+!/data/synth/test2/test2-0[1-5].jsonl
+/data/truth/test2/*
+!/data/truth/test2/test2-0[1-5].json
+/data/synth/final/*
+!/data/synth/final/final-0[1-5].jsonl
+/data/truth/final/*
+!/data/truth/final/final-0[1-5].json
+
 # Environment
 .env

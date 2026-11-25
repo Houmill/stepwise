@@ -46,3 +46,12 @@ def test_headline_is_the_same_sentence_in_readme_and_report():
     assert HEADLINE in _flat((ROOT / "README.md").read_text(encoding="utf-8"))
     html = render({"students": [], "blockers": [], "as_of": None, "lessons": {}})
     assert HEADLINE in html
+
+
+def test_report_footer_credits_every_source():
+    from stepwise.report.teacher import render
+    html = render({"students": [], "blockers": [], "as_of": None, "lessons": {}})
+    for credit in ("Learning Commons Knowledge Graph v1.17.0", "Common Good Learning Tools", "Achievement Network",
+                   "Illustrative Mathematics 360", "Eedi Misconceptions Graph v1.0", "(c) 2026 Eedi Ltd.",
+                   "https://www.eedi.com", "creativecommons.org/licenses/by/4.0", "Student Achievement Partners (CC0)"):
+        assert credit in html, credit

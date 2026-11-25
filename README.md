@@ -1,6 +1,6 @@
 # Stepwise
 
-**A practice agent that watches *how* a student works through written arithmetic, step by step, stores it as a
+**A practice tool that watches *how* a student works through written arithmetic, step by step, stores it as a
 graph on the student's own device, traces repeated errors to the earliest missing prerequisite skill, and gives
 the teacher a short, evidence-backed list of who needs help with what.**
 
@@ -34,7 +34,8 @@ judges each step, and asks the graph where the errors lead. Three things here ar
 
 The root cause is a bounded path query (`queries/root_cause.cypher`): from each struggling skill follow
 `REQUIRES*0..8` to the weakest struggling prerequisite, and return the path with the wrong entries behind it.
-An agent then picks the next problem from the graph. For the student above it switches from division to
+A policy then picks the next problem from the graph: deterministic rules by default, or optionally a
+language-model agent with the same read-only tools. For the student above it switches from division to
 subtraction problems that need regrouping, and a deterministic validator checks every proposal.
 
 Diagnoses link to published curriculum data, all from the same Learning Commons export. Each error type
@@ -55,14 +56,14 @@ small times tables (6 of the last 12 first entries wrong). On dev, 9 of the 18 c
 |---|---|---|
 | Student store (`stores/student_*.rl`) | embedded Python (`relate-db` 1.2.0), single-file `.rl` | one file per student, on the student's device; easy to copy and inspect |
 | Teacher store (`stores/class.rl`) | single-file `.rl`, built by merging student summaries | a statement cannot read two stores, and the teacher gets judgements and cited evidence only, never raw steps |
-| Evaluation and agent runs | in-memory (`:memory:`) | each simulated student gets a fresh, isolated store |
+| Evaluation and policy runs | in-memory (`:memory:`) | each simulated student gets a fresh, isolated store |
 | Browser practice tool (`web/`) | WebAssembly (`@relate/relate-wasm` 1.2.0), in memory | live graph of the attempt as the student types |
 | External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-with-an-agent-mcp-optional)) |
 
 What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (52 standards and 26
 sub-skills), `LearningComponent`, `Lesson`, `Misconception`, `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
 deterministic code: the importer writes steps, entries and error types; the mastery rules write judgements; the
-session loop writes the agent's proposals. The agent only reads, through named read-only queries in `queries/`.
+session loop writes the proposals. Policies and the agent only read, through named read-only queries in `queries/`.
 
 ### The core query, abridged
 
@@ -117,7 +118,7 @@ python -m stepwise import-session data/synth/dev/dev-22.jsonl --store d22.rl && 
 python -m stepwise show-steps long_division 756 4                                         # one problem's steps
 cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html
 python -m eval.run --split dev                     # diagnosis vs baselines  (≈10 s)
-python -m eval.run --split dev --agents            # agent comparison        (≈20 s)
+python -m eval.run --split dev --policies          # next-problem policies   (≈20 s)
 pip install -e ".[dev]" && pytest -q               # the test suite
 ```
 
@@ -165,10 +166,10 @@ every named query on every committed store. The CLI sends anonymous usage metric
 | `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 504 nodes, 728 relationships | copied, read-only |
 | `stores/class.rl` | teacher store for the 30 dev students: 9,968 nodes, 22,879 relationships; every Mastery version, but entries only for the current ones | copied, read-only |
 | `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
-| `data/synth/{dev,test,test2,final}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
+| `data/synth/{dev,test,test2,final}/*.jsonl` | synthetic sessions, the same event format as the browser; `dev` complete, the held-out splits as five samples each: `make data` regenerates the rest and checks every file against `data/MANIFEST.sha256` | input to `build-stores` and the evaluation |
 | `data/synth/*-{a,b}/` (not committed) | simulator variants for the tracking trials: `make variants` | `eval/tracking.py` only |
 | `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
-| `data/recorded/` | recorded agent decisions for no-key replay | read by `--recorded` |
+| `data/recorded/` | recorded language-model agent decisions for no-key replay | read by `--recorded` |
 | `queries/*.cypher` | the twelve named queries | read-only; a test asserts no write clause |
 
 Rebuild the stores with `python -m stepwise build-stores --split dev` (deterministic from seed 1101). Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwise/report/summary.py`):
@@ -178,7 +179,7 @@ Rebuild the stores with `python -m stepwise build-stores --split dev` (determini
 
 The headline split `final` (240 synthetic students, seed 5501, the five evaluated procedures) was generated after
 rules r5, classifier and queries were frozen, and run once ([log](docs/IMPROVEMENT_LOG.md), C4). Tuning used `dev` only; the earlier held-out
-`test` and `test2` ran under rules r3 and r4 and are superseded. Reproduce: `python -m eval.run --split final --agents`
+`test` and `test2` ran under rules r3 and r4 and are superseded. Reproduce: `make data`, then `python -m eval.run --split final --policies`
 (≈6 min), `python -m eval.silos --split final` (≈10 min). Intervals are 95% Wilson intervals.
 
 **Diagnosis**: top-1 means the first named cause is a true gap (144 gap students):
@@ -189,7 +190,6 @@ rules r5, classifier and queries were frozen, and run once ([log](docs/IMPROVEME
 | same judgements, no prerequisite paths | 90% (130/144) | 36% (26/72) | 83% (20/24) |
 | per-skill rule: all-time step accuracy, ≥ 6 entries, ≤ 60% | 91% (131/144; 85–95%) | **15% (11/72; 9–25%)** | 83% (20/24) |
 | lowest step accuracy, any skill below 85% | 99% (142/144) | 92% (66/72) | 0% (0/24) |
-| final answers only | 0% (0/144) | 100% (72/72) | 12% (3/24) |
 
 The prerequisite path does not find gaps more often: the same judgements without paths score the same, and a
 careful per-skill rule names the gap as often with fewer false alarms. The graph's false alarms are mostly careless
@@ -203,7 +203,7 @@ sub-skill that every procedure exercises. Shared evidence judged the true gap so
 and later for none (median 12 against 14 problems); the diagnosis became correct and stable sooner for 28 and later
 for 3. By the end of the session the two are about equal (top-1 129 against 131, false alarms 26 against 28).
 
-**Agent**: problems until the diagnosis is correct and stays correct for 3 problems (budget 24), the same
+**Next-problem policies**: problems until the diagnosis is correct and stays correct for 3 problems (budget 24), the same
 students, first problem and simulated behaviour for every policy:
 
 | policy | stable within budget | median problems | ends correct | practice on the true gap |
@@ -220,10 +220,8 @@ median 6 against 7 problems, ends correct for 83 against 74. On `dev` the final-
 5.0 against 7.0), so it is not reliably faster; its gain is that practice follows the gap into other procedures.
 In a simulator that learns from practice (`learning-a`) its learning gain leads only for gaps outside those three.
 
-**Tracking over time.** Five simulator variants (students who learn and forget, gaps off the graph, noisy,
-irregular practice) compare the rule's status with the true state every 5th problem. Of fourteen rule changes only
-deciding on less evidence scored better (held out +0.61 against +0.52), at the cost of abstention on `dev`, so the
-statuses stay; BKT, as a reference, scored +0.13 ([eval/tracking_results.md](eval/tracking_results.md)).
+Numbers that are high or low by construction (misconception fits, final answers only, fourteen tracking rules) are
+in [docs/APPENDIX_EVAL.md](docs/APPENDIX_EVAL.md), each with the reason it is weak evidence.
 Full tables, per archetype, every failure listed: [eval/results.md](eval/results.md); iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 
 ## Limits (read these)
@@ -240,11 +238,9 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
   not offer (`src/stepwise/curriculum/coverage.py`, on `LearningComponent.stepwise_coverage`). Illustrative
   Mathematics teaches grade 4–5 division with partial quotients; Stepwise checks the standard long-division
   layout, which that curriculum reaches in grade 6.
-- **Misconception fits are checked against our own patterns.** On simulated students the per-entry check
-  finds the true pattern for 100% of wrong entries (one pattern fits 85–90% of them), and a named misconception
-  is the true one 95–98% of the time (`python -m eval.fits`). That is partly by construction: it replays the
-  same patterns that made the data. Real children make errors no pattern reproduces; those stay "possible"
-  matches by error type. 8 of 23 error types have no published match.
+- **Misconception fits are checked against our own patterns**, the same ones that made the simulated errors
+  (numbers in the appendix). Real children make errors no pattern reproduces; those stay "possible" matches by
+  error type. 8 of 23 error types have no published match.
 - **Error labels are a best guess from one written value.** A single digit often fits several explanations,
   and the first matching rule wins: any wrong digit in a column that regroups is "regrouping missed", even
   after a correct borrow; a slip of one that equals a neighbouring column's result is called place value
@@ -253,11 +249,10 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
   went wrong), and trivial steps (0 × the divisor, subtracting 0) count. 8% of wrong entries are `E_UNCLASSIFIED`.
 - **Remaining failures** (final, all listed in [eval/results.md](eval/results.md)): false alarms on 26 of 72 no-gap
   students, mostly careless ones whose slips cluster on one skill; gaps with too little evidence to name from the log
-  (`zero_in_quotient`, `add_carry`; the agent finds them by probing); 2 true gaps ranked second.
-- The agents compared above are **deterministic rule policies**. The language-model agent (`agent/llm.py`, `--live`)
+  (`zero_in_quotient`, `add_carry`; the graph policy finds them by probing); 2 true gaps ranked second.
+- The policies compared above are **deterministic rules**. The language-model agent (`agent/llm.py`, `--live`)
   records its decisions for keyless replay; no recorded runs are committed yet.
-- **Students who learn are tracked worst**: on the held-out learning split the rule detects 33% of the moments a
-  skill is truly a gap and only 20% of its flags there are real, because 6 opportunities lag a changing state.
+- **Students who learn are tracked worst**: 6 opportunities lag a changing state (appendix, section 3).
 - The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
   hands over a JSONL session that Python imports (see [docs/RELATE_NOTES.md](docs/RELATE_NOTES.md)).
 
@@ -269,13 +264,16 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 
 ## Data and attribution
 
-- **Learning Commons Knowledge Graph** v1.17.0 (Common Good Learning Tools), Common Core State Standards for
-  Mathematics, filtered to 52 standards. See [data/curriculum/ATTRIBUTION.md](data/curriculum/ATTRIBUTION.md)
-  for source, licence and the exact filter. Rebuild with `python -m stepwise build-curriculum` after downloading
-  the export to `data/curriculum/raw/`.
-- From the same export, under CC BY 4.0: learning components (Achievement Network), the Illustrative
-  Mathematics 360 scope and sequence (lessons aligned to the core standards), and 29 misconceptions from the
-  Eedi Misconceptions Graph v1.0 (© 2026 Eedi Ltd.).
+- Curriculum: a filtered, reduced slice of the **Learning Commons Knowledge Graph** v1.17.0 (Open export). Each
+  source keeps its own licence; per-source table, credit lines and the exact filter in
+  [data/curriculum/ATTRIBUTION.md](data/curriculum/ATTRIBUTION.md). Rebuild: export to `data/curriculum/raw/`, then `python -m stepwise build-curriculum`.
+  - Common Core State Standards for Mathematics (52), provided by Common Good Learning Tools, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+  - Math Coherence Map progressions (91 edges), Student Achievement Partners, CC0 (credited as a courtesy).
+  - Math learning components (59), Achievement Network, CC BY 4.0.
+  - Illustrative Mathematics 360 scope and sequence only (258 lesson rows, no lesson content), Illustrative Mathematics, CC BY 4.0.
+  - Eedi Misconceptions Graph v1.0 (c) 2026 Eedi Ltd., CC BY 4.0, [eedi.com](https://www.eedi.com) (29 misconceptions).
+  - None of these sources endorses Stepwise. Like the Knowledge Graph, Stepwise is not for high-stakes decisions
+    such as grading or placement.
 - Sub-skills, `REQUIRES` edges, error types, bug models, the misconception matches, lesson hints and coverage
   levels are authored for this project.
 - Students, sessions and truth files are generated by `src/stepwise/synth/`. No real person's data is used.
@@ -290,7 +288,7 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 - **Libraries**: Python standard library and pytest; TypeScript, Vite, Vitest and Playwright for the browser tool;
   the Anthropic Python SDK (optional, live agent mode only).
 - **AI use**: Claude Code (Anthropic) was used to design, write and test this project under the author's direction,
-  from a written brief (`BUILD_BRIEF.md`). At **runtime**, a language model makes exactly one kind of decision:
+  from written briefs: [docs/BUILD_BRIEF.md](docs/BUILD_BRIEF.md), then `STEPWISE_REVIEW_PROMPT.md` and `STEPWISE_EXPERIMENTS_PROMPT.md`. At **runtime**, a language model makes exactly one kind of decision:
   it *proposes* the next problem (procedure, constraints, target skill, rationale), and a deterministic validator
   accepts or rejects it. A language model **never** judges mastery, classifies errors, writes evidence or writes
   any fact about a student. The default demo uses no model at all.

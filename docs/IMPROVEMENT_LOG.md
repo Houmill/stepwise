@@ -551,3 +551,30 @@ as often as a careful per-skill rule (90% against 91%), with more false alarms o
 15%); what the graph adds is the prerequisite path with its evidence, earlier judgements because every procedure
 feeds the same skills (sooner for 28 of 144 students, later for none), and practice that follows the gap into other
 procedures (a stable diagnosis for 122 of 144 against 84).*
+
+## Review Phase D: cleanup (2026-11-25, STEPWISE_REVIEW_PROMPT.md; no rule, query, classifier or simulator changes)
+
+- D1 naming: *policy* = a deterministic chooser, *agent* = only the language-model agent, in the README, DESIGN,
+  ADDING_A_PROCEDURE, CLI help (`diagnose --no-next`, old `--no-agent` kept) and evaluation output
+  (`eval.run --policies`, old `--agents` kept; `make policies`). Module paths unchanged. Dev tables identical.
+- D2: the build brief moved to docs/BUILD_BRIEF.md without the scoring table and the remark about earlier winners;
+  RELATE_BUILD_PROMPT.md, a byte-identical copy of the old brief, removed. CLAUDE.md and the AI-use disclosure
+  updated.
+- D3: misconception fits, final-answers-only and the fourteen tracking rules moved to docs/APPENDIX_EVAL.md, each
+  with why it is weak evidence; one pointer line in the README.
+- D4: the `test` and `test2` agent sections (three procedures) deleted from eval/results.md; the README had none
+  left after C4.
+- D5 (author's decision): `test`, `test2` and `final` sessions and truth files are no longer tracked except five
+  sample students each. data/MANIFEST.sha256 holds the SHA-256 of all 660 evaluated files, taken from the committed
+  blobs; `make data` (scripts/make_data.py) regenerates them in about 2 s and fails on any difference;
+  tests/test_data.py regenerates into a temporary directory and checks every file (a corrupted manifest line makes
+  it fail). Evaluations refuse a split that has only its samples. Git history still holds the files, so the
+  clone is not smaller; the checkout is about 33 MB smaller.
+- D6: Learning Commons' licence page, Knowledge Graph terms and learningcommons.org terms of use read on
+  2026-11-25. ATTRIBUTION.md now has a per-source table (each source keeps its own licence; the Coherence Map is
+  CC0), Learning Commons' credit lines, the row-level standards statement (all 52 rows CC BY 4.0, Common Good
+  Learning Tools), the changes made, IM 360 scope and sequence only, no endorsement, not for high-stakes decisions.
+  The README data section and the teacher report footer carry the same credits (tested). Open point for the author,
+  not resolved here: learningcommons.org terms s.4.2(a) forbid reproducing or modifying "Services", defined to
+  include data, while s.3.3 puts Content under its own open licences; the two read against each other for
+  redistributed export files.

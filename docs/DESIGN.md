@@ -1,8 +1,9 @@
 # Design
 
 Stepwise records every step of a student's written arithmetic in a Relate graph, judges each skill with plain
-rules, and traces struggling skills along prerequisite edges to the earliest gap. An agent uses that graph to
-pick the next problem. The curriculum is real (Learning Commons Knowledge Graph); the students are synthetic.
+rules, and traces struggling skills along prerequisite edges to the earliest gap. A policy uses that graph to
+pick the next problem. In this document *policy* means a deterministic chooser (`agent/policies.py`) and *agent*
+means only the optional language-model agent (`agent/llm.py`); both get the same read-only tools. The curriculum is real (Learning Commons Knowledge Graph); the students are synthetic.
 
 ## Who writes what
 
@@ -11,17 +12,17 @@ pick the next problem. The curriculum is real (Learning Commons Knowledge Graph)
 | Importer (`graph/importer.py`) | Attempt, Step, Entry, `correct_abs`, `correct_given_prior`, `SHOWS` error type | Mastery |
 | Mastery rules (`rules/mastery.py`) | Mastery nodes, `BASED_ON`, `SUPERSEDES` | anything else |
 | Session loop (`agent/session.py`) | Proposal nodes (accepted and rejected), `FOR`, `LED_TO` | facts about the student |
-| Agent (rules or LLM) | nothing; it returns a proposal | — |
+| Policy or language-model agent | nothing; it returns a proposal | — |
 | Summary import (`report/summary.py`) | teacher store: Student, Mastery, cited Entries | raw steps |
 
-The agent reads through fixed, named, read-only queries (`queries/*.cypher`; `tests/test_queries.py` asserts
+Policies and the agent read through fixed, named, read-only queries (`queries/*.cypher`; `tests/test_queries.py` asserts
 none contains a write clause). It never receives a connection.
 
 ## Graph
 
 Student store (one per student): `Student`, `Skill` (52 Common Core standards from Learning Commons v1.17.0 plus
 26 authored sub-skills), `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`.
-Relationships as in BUILD_BRIEF section 7. Sub-skills are `PART_OF` real standards; `REQUIRES` between sub-skills
+Relationships as in [BUILD_BRIEF](BUILD_BRIEF.md) section 7. Sub-skills are `PART_OF` real standards; `REQUIRES` between sub-skills
 is authored; `BUILDS_TOWARDS` between standards is imported.
 
 Curriculum context, loaded into every store from the same slice (CC BY 4.0, via Learning Commons):
@@ -81,7 +82,7 @@ reported as "not enough evidence"; if `developing`, as "possible". Causes are ra
 many struggling skills they explain, then depth. A student whose sub-skills are all `unknown` gets "not
 enough evidence", not "no problem".
 
-## Agent
+## Next-problem policies and the language-model agent
 
 Loop (`agent/session.py`): read tools → propose (procedure, constraints from a closed list, target skill,
 rationale) → validator (procedure exists, constraints allowed, skill exists and is exercised, a new problem
@@ -91,12 +92,12 @@ policy practises the root cause; with none, it probes an untested sub-skill whil
 else the weakest one.
 
 Policies compared over the same simulated students and seeds:
-- graph agent: tools = mastery summary, root cause with evidence, recent evidence per skill, catalog with skills.
-- baseline agent: tools = the last 10 final answers (right/wrong) and the catalog without skills.
+- graph: tools = mastery summary, root cause with evidence, recent evidence per skill, catalog with skills.
+- final answers (baseline): tools = the last 10 final answers (right/wrong) and the catalog without skills.
 - random, fixed sequence.
 
-Each of the first two exists as an LLM agent (`agent/llm.py`, identical prompt and model, tools differ) and as a
-deterministic rule policy (`agent/policies.py`). Without an API key only the rule policies and recorded LLM
+Each of the first two exists as a deterministic rule policy (`agent/policies.py`) and as a language-model agent
+(`agent/llm.py`, identical prompt and model, tools differ). Without an API key only the rule policies and recorded LLM
 decisions run; outputs label which is which.
 
 ## Synthetic students

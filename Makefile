@@ -1,13 +1,16 @@
 PY ?= .venv/bin/python
 
-.PHONY: test eval agents stores fixtures web e2e variants tracking report verify verify-cli
+.PHONY: test data eval policies agents stores fixtures web e2e variants tracking report verify verify-cli
 
 test:            ## Python tests
 	$(PY) -m pytest -q
+data:            ## regenerate test, test2 and final from their seeds; check against data/MANIFEST.sha256
+	$(PY) scripts/make_data.py
 eval:            ## diagnosis evaluation on dev
 	$(PY) -m eval.run --split dev
-agents:          ## agent comparison on dev
-	$(PY) -m eval.run --split dev --agents --no-diagnosis
+policies:        ## next-problem policy comparison on dev
+	$(PY) -m eval.run --split dev --policies --no-diagnosis
+agents: policies ## old name for `policies`
 stores:          ## rebuild the committed stores
 	$(PY) -m stepwise build-stores --split dev
 fixtures:        ## TypeScript/Python shared engine fixtures

@@ -186,9 +186,9 @@ Students where shared and siloed differ (54):
 - `final-96` (careless, truth none, 72 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['remainder'], known at None, stable at None; siloed names ['frac_simplify', 'remainder'], known at None, stable at None
 
 <!-- section: agents-final -->
-## Agents, split `final` (144 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
+## Next-problem policies, split `final` (144 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split final --agents` (173.6s).
+Command: `python -m eval.run --split final --policies` (173.6s).
 Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
 
 | policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
@@ -198,7 +198,7 @@ Median counts a run that never stabilises as budget + 1. Every policy is scored 
 | random | random problem selection | 89/144 | 18.0 | 13.0 | 91/144 | 1305/18798 (7%) | 6% | 0 / 0 | 86% |
 | fixed-sequence | fixed easy-to-hard sequence | 83/144 | 17.0 | 9.5 | 83/144 | 1868/21735 (9%) | 6% | 0 / 0 | 65% |
 
-LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.
+Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them.
 
 <!-- section: diagnosis-dev -->
 ## Diagnosis, split `dev` (seed 1101, rules r5)
@@ -283,9 +283,9 @@ Students where shared and siloed differ (7):
 - `dev-30` (two_gaps, truth ['sub_regroup', 'sub_no_regroup'], 46 problems, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at 4, stable at 4; siloed names ['sub_regroup', 'sub_no_regroup'], known at 4, stable at 4
 
 <!-- section: agents-dev -->
-## Agents, split `dev` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
+## Next-problem policies, split `dev` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split dev --agents` (22.3s).
+Command: `python -m eval.run --split dev --policies` (22.7s).
 Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
 
 | policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
@@ -295,7 +295,7 @@ Median counts a run that never stabilises as budget + 1. Every policy is scored 
 | random | random problem selection | 9/18 | 21.5 | 10.8 | 9/18 | 175/2462 (7%) | 5% | 0 / 0 | 85% |
 | fixed-sequence | fixed easy-to-hard sequence | 17/18 | 8.0 | 9.2 | 15/18 | 367/2706 (14%) | 12% | 0 / 0 | 65% |
 
-LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.
+Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them.
 
 <!-- section: diagnosis-test -->
 ## Diagnosis, split `test` (seed 2202, rules r3)
@@ -320,21 +320,6 @@ Failures of the graph diagnosis:
 - `test-05` (careless): truth gaps none; graph named ['place_value', 'mult_facts_high']; not enough evidence on ['zero_in_quotient']
 - `test-13` (single_gap): truth gaps ['mult_facts_high']; graph named ['quotient_estimate', 'mult_facts_high']; not enough evidence on ['zero_in_quotient']
 
-<!-- section: agents-test -->
-## Agents, split `test` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
-
-Command: `python -m eval.run --split test --agents` (15.7s).
-Median counts a run that never stabilises as budget + 1.
-
-| policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | validator rejections | share of problems not long division |
-|---|---|---|---|---|---|---|---|
-| graph-rules | rule-based graph policy (deterministic, no LLM) | 18/18 | 6.0 | 6.5 | 18/18 | 0 | 34% |
-| baseline-rules | rule-based final-answers policy (deterministic, no LLM) | 18/18 | 6.0 | 7 | 18/18 | 0 | 43% |
-| random | random problem selection | 17/18 | 6.0 | 6.4 | 15/18 | 0 | 67% |
-| fixed-sequence | fixed easy-to-hard sequence | 16/18 | 6.0 | 7.9 | 15/18 | 0 | 65% |
-
-LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.
-
 <!-- section: diagnosis-test2 -->
 ## Diagnosis, split `test2` (seed 3303, rules r4)
 
@@ -356,21 +341,6 @@ graph = `root_cause` on the Relate store (prerequisite paths + evidence). A = lo
 Failures of the graph diagnosis:
 
 - `test2-01` (careless): truth gaps none; graph named ['place_value']; not enough evidence on ['zero_in_quotient']
-
-<!-- section: agents-test2 -->
-## Agents, split `test2` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
-
-Command: `python -m eval.run --split test2 --agents` (18.0s).
-Median counts a run that never stabilises as budget + 1.
-
-| policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | validator rejections | share of problems not long division |
-|---|---|---|---|---|---|---|---|
-| graph-rules | rule-based graph policy (deterministic, no LLM) | 18/18 | 4.5 | 5.1 | 18/18 | 0 | 28% |
-| baseline-rules | rule-based final-answers policy (deterministic, no LLM) | 17/18 | 5.5 | 6.6 | 17/18 | 0 | 22% |
-| random | random problem selection | 18/18 | 9.0 | 9.7 | 18/18 | 0 | 66% |
-| fixed-sequence | fixed easy-to-hard sequence | 17/18 | 10.0 | 10.9 | 17/18 | 0 | 65% |
-
-LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.
 
 <!-- section: learning-learning-a -->
 ## Learning gain, split `learning-a` (24 gap students of the `learning` simulator, budget 24)

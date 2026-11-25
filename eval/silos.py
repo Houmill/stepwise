@@ -153,6 +153,9 @@ def main(argv=None) -> int:
     ap.add_argument("--split", default="dev")
     a = ap.parse_args(argv)
     truths = load_truths(a.split)
+    from stepwise.synth.variants import SPLITS
+    if a.split in SPLITS and len(truths) != SPLITS[a.split][2]:
+        raise SystemExit(f"split '{a.split}' has {len(truths)} of its {SPLITS[a.split][2]} students. Run: make data")
     t0 = time.time()
     results = [run_student(t, SYNTH_DIR) for t in truths]
     note = (f"Split `{a.split}`, {len(results)} students ({sum(r['archetype'] in GAP_ARCHETYPES for r in results)} "

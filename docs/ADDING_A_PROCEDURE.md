@@ -2,7 +2,7 @@
 
 A procedure (a written method such as column subtraction) is one Python module. Nothing else in the framework
 changes: the importer, classifier dispatch, mastery rules, root-cause query, generator, simulator, validator,
-agent tools and report all work from the module's declarations. `tests/test_framework.py` proves this with a toy
+policy and agent tools and report all work from the module's declarations. `tests/test_framework.py` proves this with a toy
 procedure defined only inside the test.
 
 ## 1. Write the module
@@ -16,7 +16,7 @@ Create `src/stepwise/procedures/<name>.py` with a subclass of `stepwise.procedur
 | `step_kinds` | the closed list of step kinds, e.g. `("add_column", "carry")` |
 | `skills_used` | sub-skills its steps exercise (ids from `curriculum/skills.py`) |
 | `error_types` | `ErrorTypeDef(id, name, description, points_to)`; always include `E_UNCLASSIFIED` |
-| `features` | `FeatureSpec(name, values, multi, description)`: the closed constraint list the agent may use |
+| `features` | `FeatureSpec(name, values, multi, description)`: the closed constraint list a policy or the agent may use |
 | `bug_models` | `BugModel(name, step_kinds, fn, weight)`: how the simulator produces plausible wrong values |
 | `entry_difficulty` | base difficulty level; the validator allows one level above this or above the hardest problem attempted, whichever is higher |
 

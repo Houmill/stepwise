@@ -1,4 +1,4 @@
-"""Agent comparison: problems needed until the diagnosis is correct and stable.
+"""Next-problem policy comparison: problems needed until the diagnosis is correct and stable.
 
 Each policy runs on each simulated gap student (same students, same first
 problem, same seeds: a given problem draws the same simulated behaviour under
@@ -59,7 +59,11 @@ def _policies(split: str, alias: str, recorded: bool, live: bool):
 
 
 def run_agents(split: str, recorded: bool = False, live: bool = False, budget: int = BUDGET) -> Dict[str, Any]:
-    truths = [t for t in load_truths(split) if t.archetype in GAP_ARCHETYPES]
+    all_truths = load_truths(split)
+    from stepwise.synth.variants import SPLITS
+    if split in SPLITS and len(all_truths) != SPLITS[split][2]:
+        raise SystemExit(f"split '{split}' has {len(all_truths)} of its {SPLITS[split][2]} students. Run: make data")
+    truths = [t for t in all_truths if t.archetype in GAP_ARCHETYPES]
     t0 = time.time()
     runs: Dict[str, List[Dict[str, Any]]] = {}
     labels: Dict[str, str] = {}
@@ -104,9 +108,9 @@ def run_agents(split: str, recorded: bool = False, live: bool = False, budget: i
 
 def render(split, table, budget, n, secs, recorded, live) -> str:
     lines = [
-        f"## Agents, split `{split}` ({n} gap students, budget {budget} problems, stable = top-1 correct on {N_STABLE} in a row)",
+        f"## Next-problem policies, split `{split}` ({n} gap students, budget {budget} problems, stable = top-1 correct on {N_STABLE} in a row)",
         "",
-        f"Command: `python -m eval.run --split {split} --agents{' --recorded' if recorded else ''}{' --live' if live else ''}` ({secs}s).",
+        f"Command: `python -m eval.run --split {split} --policies{' --recorded' if recorded else ''}{' --live' if live else ''}` ({secs}s).",
         "Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; "
         "policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true "
         "gap skill among all first-entry opportunities on problems 2 onwards (review item C5).",
@@ -119,7 +123,7 @@ def render(split, table, budget, n, secs, recorded, live) -> str:
                      f"| {r['final_correct']}/{r['n']} | {r['gap_opps']}/{r['all_opps']} ({r['gap_opps'] / max(r['all_opps'], 1):.0%}) "
                      f"| {r['gap_share_median']:.0%} | {r['rejections']} / {r['fallbacks']} | {r['non_division']:.0%} |")
     if not any(r["policy"].startswith("llm-") for r in table):
-        lines += ["", "LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them."]
+        lines += ["", "Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them."]
     return "\n".join(lines)
 
 

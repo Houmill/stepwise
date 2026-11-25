@@ -235,7 +235,14 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
       "addEventListener('hashchange',openTarget);openTarget();</script>")
     from ..headline import HEADLINE
     w(f"<footer class='small'><p>About Stepwise: {_e(HEADLINE)} The evaluation uses synthetic students only; "
-      "see the README for its limits.</p></footer>")
+      "see the README for its limits.</p>"
+      "<p>Curriculum data: a filtered slice of the Learning Commons Knowledge Graph v1.17.0. Common Core State "
+      "Standards for Mathematics provided by Common Good Learning Tools; learning components from Achievement "
+      "Network; scope and sequence of the Illustrative Mathematics 360 curriculum from Illustrative Mathematics; "
+      "\u201cEedi Misconceptions Graph v1.0\u201d (c) 2026 Eedi Ltd. (<a href='https://www.eedi.com'>eedi.com</a>); "
+      "all under <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a>. Learning progressions from "
+      "Student Achievement Partners (CC0). None of these sources endorses Stepwise; not for grading or placement.</p>"
+      "</footer>")
     w("</body></html>")
     return "\n".join(out)
 
