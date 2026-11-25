@@ -492,3 +492,20 @@ simulator is not independent per skill (a gap weakens the skills that require it
 `PROPAGATION = 0.25`); the README's limits say so. Procedures: the two fraction procedures join the final split
 (C4); column addition and decimals are labelled *experimental* (`Procedure.experimental`, CLI help and output,
 browser menu; `tests/test_experimental.py`) and stay out of headline claims.
+
+**C4 definitions and freeze** (written before the final split was generated; author's decision to freeze r5 as is).
+- Frozen at commit 24bd5b6: rules r5 (`src/stepwise/rules/config.json`), classifier and importer, procedures,
+  diagnosis, agent policies and validator (git tree `src/stepwise` = `8098cbcefa23`), named queries (`queries` =
+  `1289754de856`). Nothing under those paths changes before the final numbers are written down.
+- Split `final`: the `base` simulator restricted to the five evaluated procedures (subtraction, multiplication,
+  long division, fraction add/subtract, fraction multiply), seed 5501, 240 students, archetype shares as every
+  split (single gap 40%, two gaps 15%, careless 15%, clean 10%, thin 10%, slow 5%, late gap 5%), 60–75 problems
+  (thin: 4–8), gaps drawn from the sub-skills of those procedures. Generated once with
+  `python -m stepwise generate --split final` and committed.
+- Run exactly once, in this order: `python -m eval.run --split final --agents` (diagnosis with the C1 ablations,
+  per archetype, 95% Wilson intervals on top-1 / FP / abstain, top-1 by whether the gap is in a fraction sub-skill;
+  agent table with the C5 practice-on-gap columns) and `python -m eval.silos --split final`. Whatever comes out
+  replaces the test and test2 numbers in the README; test and test2 stay described as run under r3 and r4.
+- Seen before the freeze, on the tuning split base-a (all seven procedures, 60–75 problems): graph top-1 23/24,
+  FP 5/12 (dev: 2/9), abstain 4/4; thresholded Baseline A FP 2/12. Expectation: the final FP rate is higher than
+  dev's, because longer sessions give slips more chances to cluster. Not tuned (author's decision).
