@@ -21,6 +21,7 @@ from stepwise.graph.store import open_store, rows
 from stepwise.rules.mastery import load_config
 from stepwise.synth.generator import GAP_ARCHETYPES, NO_GAP_ARCHETYPES, SPLIT_SEEDS, SYNTH_DIR, load_truths
 
+from .ablations import baseline_a_thresholded, no_paths
 from .baselines import baseline_a, baseline_b
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,8 @@ def eval_student(truth, synth_dir: Path) -> Dict[str, Any]:
         d = diagnose(conn, truth.alias)
         a = baseline_a(conn, truth.alias)
         b = baseline_b(conn, truth.alias)
+        np_ = no_paths(conn, truth.alias)
+        at = baseline_a_thresholded(conn, truth.alias)
         err = rows(conn, """
             MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(e:Entry {correct_given_prior: false})
             OPTIONAL MATCH (e)-[:SHOWS]->(t:ErrorType)
@@ -55,6 +58,8 @@ def eval_student(truth, synth_dir: Path) -> Dict[str, Any]:
         "not_enough_evidence": [c.skill for c in d.not_enough_evidence],
         "A": a, "A_judged": judge_names(a, truth),
         "B": b, "B_judged": judge_names(b, truth),
+        "NP": np_, "NP_judged": judge_names(np_, truth),
+        "At": at, "At_judged": judge_names(at, truth),
         "wrong": err["wrong"], "unclassified": err["uncl"],
     }
 
@@ -73,7 +78,7 @@ def summarise(results: List[Dict[str, Any]]) -> List[Dict[str, str]]:
         if not rs:
             continue
         row = {"archetype": arch, "n": str(len(rs))}
-        for m in ("graph", "A", "B"):
+        for m in METHODS:
             j = [r[f"{m}_judged"] for r in rs]
             row[f"{m}_top1"] = rate([x["top1"] for x in j if "top1" in x])
             row[f"{m}_top2"] = rate([x["top2"] for x in j if "top2" in x])
@@ -84,6 +89,32 @@ def summarise(results: List[Dict[str, Any]]) -> List[Dict[str, str]]:
         row["unclassified"] = "–" if not wrong else f"{uncl / wrong:.1%} ({uncl}/{wrong})"
         table.append(row)
     return table
+
+
+METHODS = ("graph", "NP", "At", "A", "B")
+METHOD_LABELS = {
+    "graph": "graph: `root_cause` (statuses + REQUIRES paths)",
+    "NP": "no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES",
+    "At": "Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60%",
+    "A": "Baseline A: names any skill below mastered (85%), no evidence minimum",
+    "B": "Baseline B: final answers only",
+}
+
+
+def render_comparison(table: List[Dict[str, str]]) -> str:
+    """Overall top-1 / top-2 / FP / abstain for every method, the graph first (review item C1)."""
+    overall = next(r for r in table if r["archetype"] == "overall")
+    lines = ["| method | top-1 (gap students) | top-2 | FP (no-gap students) | abstain (thin data) |", "|---|---|---|---|---|"]
+    for m in METHODS:
+        lines.append(f"| {METHOD_LABELS[m]} | {overall[f'{m}_top1']} | {overall[f'{m}_top2']} | "
+                     f"{overall[f'{m}_fp']} | {overall[f'{m}_abstain']} |")
+    return "\n".join(lines)
+
+
+def disagreements(results: List[Dict[str, Any]], a: str = "graph", b: str = "NP") -> List[str]:
+    """Students where two methods name a different first or second skill."""
+    return [f"- `{r['alias']}` ({r['archetype']}, truth {r['gaps'] or 'none'}): {a} {r[a][:2] or 'nothing'}, "
+            f"{b} {r[b][:2] or 'nothing'}" for r in results if r[a][:2] != r[b][:2]]
 
 
 def render_table(table: List[Dict[str, str]]) -> str:
@@ -120,8 +151,7 @@ def run_diagnosis(split: str, synth_dir: Path = SYNTH_DIR) -> Dict[str, Any]:
             "seconds": round(time.time() - t0, 1)}
 
 
-def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = None, path: Path = RESULTS) -> None:
-    cfg = load_config()
+def read_sections(path: Path = RESULTS) -> Dict[str, str]:
     sections: Dict[str, str] = {}
     if path.exists():
         cur = None
@@ -131,6 +161,19 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
                 sections[cur] = ""
             elif cur:
                 sections[cur] += line + "\n"
+    return sections
+
+
+def write_section(key: str, body: str, path: Path = RESULTS) -> None:
+    """Replace (or add) one section of eval/results.md, keeping the others."""
+    sections = read_sections(path)
+    sections[key] = body.rstrip("\n") + "\n"
+    _write_sections(sections, path)
+
+
+def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = None, path: Path = RESULTS) -> None:
+    cfg = load_config()
+    sections = read_sections(path)
     if diag:
         body = [
             f"## Diagnosis, split `{split}` (seed {diag['seed']}, rules {cfg['rules_version']})",
@@ -144,13 +187,25 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
             "",
             render_table(diag["table"]),
             "",
+            "What the prerequisite path adds (review item C1; definitions in docs/IMPROVEMENT_LOG.md):",
+            "",
+            render_comparison(diag["table"]),
+            "",
+            "Students where the graph and the no-paths ablation name different skills (first two):",
+            "",
+        ] + (disagreements(diag["results"]) or ["- none"]) + [
+            "",
             "Failures of the graph diagnosis:",
             "",
         ] + (failures(diag["results"]) or ["- none"])
         sections[f"diagnosis-{split}"] = "\n".join(body) + "\n"
     if agents:
         sections[f"agents-{split}"] = agents["markdown"] + "\n"
-    order = [k for k in ("diagnosis-dev", "agents-dev", "diagnosis-test", "agents-test", "diagnosis-test2", "agents-test2") if k in sections]
+    _write_sections(sections, path)
+
+
+def _write_sections(sections: Dict[str, str], path: Path) -> None:
+    order = [k for k in ("diagnosis-dev", "silos-dev", "agents-dev", "diagnosis-test", "agents-test", "diagnosis-test2", "agents-test2") if k in sections]
     order += [k for k in sections if k not in order]
     text = ["# Evaluation results", "",
             "Generated by `eval/run.py`. Each section is rewritten when its command is rerun.", ""]
@@ -175,6 +230,12 @@ def main(argv=None) -> int:
         diag = run_diagnosis(args.split)
         print(f"Diagnosis on split '{args.split}' (seed {diag['seed']}, {len(diag['results'])} students, {diag['seconds']}s)")
         print(render_table(diag["table"]))
+        print("\nWhat the prerequisite path adds (C1):")
+        print(render_comparison(diag["table"]))
+        dis = disagreements(diag["results"])
+        print(f"\nGraph vs no-paths, different first two skills: {len(dis)} students")
+        for x in dis:
+            print(x)
         fl = failures(diag["results"])
         print(f"\nGraph diagnosis failures: {len(fl)}")
         for f in fl:
