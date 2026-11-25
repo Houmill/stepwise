@@ -1,0 +1,11 @@
+{
+  "read_on": "2026-11-25",
+  "source": "STEPWISE_EXPERIMENTS_PROMPT.md section 7 and the claude-api reference (models, prompt caching) read on that date. CHECK AGAINST THE CURRENT PRICING PAGE before a live run.",
+  "unit": "US dollars per million tokens",
+  "cache_write_multiplier": 1.25,
+  "models": {
+    "claude-sonnet-5-5": {"input": 2.0, "output": 10.0, "cache_read": 0.10},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "note": "prompts up to 100,000 tokens; above that 0.50 / 2.50"},
+    "claude-opus-5-5": {"input": 4.0, "output": 20.0, "cache_read": 0.20}
+  }
+}

@@ -20,6 +20,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .cost import usage_of
 from .validator import Decision
 
 PROMPTS = Path(__file__).with_name("prompts")
@@ -103,12 +104,13 @@ BASELINE_TOOLS = [
 class LLMAgent:
     view_kind = "graph"
 
-    def __init__(self, kind: str = "graph", model: Optional[str] = None, max_turns: int = 8):
-        import anthropic  # optional dependency: pip install -e ".[live]"
-
+    def __init__(self, kind: str = "graph", model: Optional[str] = None, max_turns: int = 8, client: Any = None):
         from ..env import load_env
         load_env()  # ANTHROPIC_API_KEY / ANTHROPIC_MODEL from the root .env; the shell wins
-        self.client = anthropic.Anthropic()
+        if client is None:
+            import anthropic  # optional dependency: pip install -e ".[live]"
+            client = anthropic.Anthropic()
+        self.client = client
         self.kind = kind
         self.view_kind = "hypothesis" if kind.startswith("hypothesis") else kind
         self.name = f"llm-{kind}"
@@ -116,6 +118,7 @@ class LLMAgent:
         self.label = f"LLM {kind} agent ({self.model}, live)"
         self.max_turns = max_turns
         self.system = (PROMPTS / "system.md").read_text(encoding="utf-8")
+        self.usage_log: List[Dict[str, Any]] = []  # every response's usage, across decisions
 
     def _run_tool(self, view, name: str, args: Dict[str, Any]) -> Any:
         if name == "get_catalog":
@@ -140,19 +143,29 @@ class LLMAgent:
             text += f"\nYour previous proposal was rejected: {feedback}"
         messages: List[Dict[str, Any]] = [{"role": "user", "content": text}]
         calls: List[Dict[str, Any]] = []
+        usage: List[Dict[str, Any]] = []  # one entry per response, stored with the decision (cost accounting)
+
+        def meta(**extra):
+            return {"model": self.model, "tool_calls": calls, "usage": usage, **extra}
+
         for _ in range(self.max_turns):
             resp = self.client.beta.messages.create(
                 model=self.model,
                 max_tokens=16000,
-                system=self.system,
+                # prompt caching: the system prompt and the tools before it are the same on every request; the
+                # top-level marker caches the growing conversation of one decision
+                system=[{"type": "text", "text": self.system, "cache_control": {"type": "ephemeral"}}],
+                cache_control={"type": "ephemeral"},
                 tools=tools,
                 messages=messages,
                 output_config={"effort": "medium"},
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
             )
+            usage.append(usage_of(resp.usage, getattr(resp, "model", None) or self.model))
+            self.usage_log.append(usage[-1])
             if resp.stop_reason == "refusal":
-                raise RuntimeError("model declined the request")
+                return self._fallback("the model declined the request", meta(refusal=True))
             messages.append({"role": "assistant", "content": resp.content})
             uses = [b for b in resp.content if b.type == "tool_use"]
             if not uses:
@@ -170,7 +183,7 @@ class LLMAgent:
                         target_skill=args.get("target_skill"),
                         rationale=str(args.get("rationale", "")),
                         agent=self.name,
-                        meta={"model": self.model, "tool_calls": calls},
+                        meta=meta(),
                     )
                 if b.name == "propose_probe":
                     basis = args.get("basis")
@@ -180,17 +193,21 @@ class LLMAgent:
                         target_skill=args.get("skill"),
                         rationale=str(args.get("rationale", "")),
                         agent=self.name,
-                        meta={"model": self.model, "tool_calls": calls},
+                        meta=meta(),
                         basis=list(basis) if isinstance(basis, list) else [],
                     )
                 try:
                     out = self._run_tool(view, b.name, args)
                     results.append({"type": "tool_result", "tool_use_id": b.id,
-                                    "content": json.dumps(out, default=str)})
+                                    "content": json.dumps(out, default=str, separators=(",", ":"))})
                 except Exception as e:  # report tool errors to the model
                     results.append({"type": "tool_result", "tool_use_id": b.id, "content": str(e), "is_error": True})
             messages.append({"role": "user", "content": results})
-        raise RuntimeError("agent did not propose a problem")
+        return self._fallback(f"no proposal within {self.max_turns} model turns", meta(turn_cap=True))
+
+    def _fallback(self, why: str, meta: Dict[str, Any]) -> Decision:
+        """Deterministic fallback (the session's own fallback problem); recorded with the reason."""
+        return Decision("long_division", {}, None, f"fallback: {why}", self.name, meta)
 
 
 class Recorder:

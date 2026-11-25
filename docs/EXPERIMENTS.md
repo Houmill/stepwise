@@ -317,3 +317,31 @@ no gap, it produced 8 of the 11 confirmations. This is a property of the rule as
 reported rather than tuned: a confirmation means "the suspected error happened again in the probe", not "the skill
 is a gap". The loop records suspicions. Diagnosis remains the mastery rules' job. These four students are an
 illustration on simulated data, not a measurement.
+
+## Experiment 6: recorded agent sample (infrastructure; no live run yet)
+
+`python -m eval.sample` runs the graph agent and the final-answers agent on the six dev students of the brief:
+- dev-18;
+- dev-28;
+- dev-08, the first two-gap student in alias order;
+- dev-06, careless;
+- dev-05, the first clean student in alias order;
+- dev-09, thin data.
+
+Both agents get the same prompt and model and run 24 problems each, with the rule-based graph policy run
+alongside for comparison. Every decision, with the usage of every API response, goes to
+`data/recorded/sample/<model>/llm-<kind>/<alias>.jsonl`. `--recorded` replays it with no key and no network.
+
+Prices are in `src/stepwise/agent/prices.json`, with the date they were read; check them against the current pricing
+page. The system prompt and tools are cached (explicit marker), and so is the growing conversation of a decision
+(automatic marker). Tool results are compact JSON. A decision that reaches the turn cap (8), or a refusal, falls back
+deterministically and is recorded as such.
+
+The runner has these rails:
+- It refuses to overwrite a recording.
+- Until dev-18 is recorded, only dev-18 may run live.
+- It stops before a student once the recorded spending reaches `--limit` (default 30 US dollars).
+- Printed totals are recomputed from the recordings and checked against the responses.
+- A recording that contains the API key is deleted, and the run stops.
+
+`tests/test_sample.py` exercises all of this with a fake client.
