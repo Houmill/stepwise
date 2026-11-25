@@ -131,6 +131,9 @@ class Procedure(ABC):
     features: Tuple[FeatureSpec, ...] = ()
     bug_models: Tuple[BugModel, ...] = ()
     entry_difficulty: int = 1
+    # Experimental: unit-tested and offered, but outside the evaluated splits, so no accuracy numbers back it
+    # and it is kept out of headline claims (README, CLI help and browser menu say so).
+    experimental: bool = False
 
     # --- problems -------------------------------------------------------------
     @abstractmethod

@@ -483,3 +483,12 @@ So the graph policy's learning-gain lead comes from reaching gaps in procedures 
 offers (known before running, see the definitions). Where both can reach the gap, they are about equal. On dev
 the graph policy puts 25% of practice on the true gap against 20%: a small lead, while the final-answers policy
 reaches a correct stable diagnosis sooner (median 5.0 against 7.0 problems).
+
+**C3 (author's decisions, 2026-11-25; no rule changes).** A5 found the multi-hop case already in dev: dev-22's
+cause `mult_facts_low` lies three hops below `long_division` (`→ quotient_estimate → mult_facts_high →`), through
+two prerequisites the student is not struggling with; on dev 9 of the 18 correctly named causes lie two or more
+hops deep. dev-22 is the README's second worked example; the teacher report already prints its full path. The
+simulator is not independent per skill (a gap weakens the skills that require it by a quarter of its shortfall,
+`PROPAGATION = 0.25`); the README's limits say so. Procedures: the two fraction procedures join the final split
+(C4); column addition and decimals are labelled *experimental* (`Procedure.experimental`, CLI help and output,
+browser menu; `tests/test_experimental.py`) and stay out of headline claims.

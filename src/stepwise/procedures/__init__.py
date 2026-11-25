@@ -35,6 +35,11 @@ def all_procedures(registry: Optional[Dict[str, Procedure]] = None) -> List[Proc
     return list((registry if registry is not None else _REGISTRY).values())
 
 
+def procedure_list(registry: Optional[Dict[str, Procedure]] = None) -> str:
+    """Procedure ids for help text, experimental ones marked."""
+    return ", ".join(p.id + (" (experimental)" if p.experimental else "") for p in all_procedures(registry))
+
+
 def default_registry() -> Dict[str, Procedure]:
     return dict(_REGISTRY)
 

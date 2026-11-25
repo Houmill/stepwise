@@ -15,9 +15,9 @@ A teacher marks a long division wrong. The final answer does not say *why*: a wr
 digit misjudged, or a subtraction that needed regrouping. The same child may be fine at division and stuck on
 subtraction, and more division practice will not help.
 
-Stepwise records every box the student fills in (column addition and subtraction, multiplication, long division,
-decimals, adding and multiplying fractions), judges each step,
-and asks the graph where the errors lead. Three things here are relationships, not rows:
+Stepwise records every box the student fills in (column subtraction, multiplication, long division, adding and
+multiplying fractions; column addition and decimals are offered as *experimental*, outside the evaluated splits),
+judges each step, and asks the graph where the errors lead. Three things here are relationships, not rows:
 
 - **Skills depend on skills.** `long_division -[:REQUIRES]-> sub_regroup`, each sub-skill `PART_OF` a real
   Common Core standard, standards linked by `BUILDS_TOWARDS` from Learning Commons.
@@ -38,6 +38,10 @@ Illustrative Mathematics 360 lessons that teach it (`queries/lessons_for.cypher`
 every known error pattern on each wrong entry; when one reproduces the written value exactly, the entry gets
 `(Entry)-[:FITS]->(Misconception)`. For the student above, *"borrowing only affects the digit being subtracted
 from"* reproduces 2 of 6 wrong entries exactly; the lesson is Grade 4, Unit 4, Lesson 18.
+
+A deeper case: for dev-22 (planted gap `mult_facts_low`) the path runs three hops, `long_division → quotient_estimate
+→ mult_facts_high → mult_facts_low`, through two prerequisites the student is *not* struggling with, down to the
+small times tables (6 of the last 12 first entries wrong). On dev, 9 of the 18 correct causes lie two or more hops deep.
 
 ## How it uses Relate
 
@@ -103,6 +107,7 @@ More to try (each on a **copy**, because a store opened by one process is locked
 ```
 cp stores/student_thin_data.rl thin.rl && python -m stepwise diagnose --store thin.rl    # "not enough evidence"
 python -m stepwise query root_cause --store work.rl --param alias=dev-18                 # the raw path query
+python -m stepwise import-session data/synth/dev/dev-22.jsonl --store d22.rl && python -m stepwise diagnose --store d22.rl
 python -m stepwise show-steps long_division 756 4                                         # one problem's steps
 cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html
 python -m eval.run --split dev                     # diagnosis vs baselines  (≈10 s)
@@ -160,8 +165,7 @@ every named query on every committed store. The CLI sends anonymous usage metric
 | `data/recorded/` | recorded agent decisions for no-key replay | read by `--recorded` |
 | `queries/*.cypher` | the twelve named queries | read-only; a test asserts no write clause |
 
-Rebuild the stores with `python -m stepwise build-stores --split dev` (deterministic from seed 1101).
-Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwise/report/summary.py`):
+Rebuild the stores with `python -m stepwise build-stores --split dev` (deterministic from seed 1101). Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwise/report/summary.py`):
 `python -m stepwise export-summary --store work.rl -o s.json` and `import-summary s.json --store class.rl`.
 
 ## Results
@@ -219,20 +223,17 @@ changes were tried (`eval/trackers.py`). Only deciding on less evidence scored b
 r4's statuses stay (r5 changes only when judgements are rewritten, not what they say). BKT, run only as a reference, scored +0.13: it calls real gaps mastered too often. Results:
 [eval/tracking_results.md](eval/tracking_results.md).
 
-Full tables, per archetype, with every failure listed: [eval/results.md](eval/results.md). Improvement
-iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
+Full tables, per archetype, every failure listed: [eval/results.md](eval/results.md); iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 
 ## Limits (read these)
 
-- **Synthetic students.** The simulator and the diagnosis share the same prerequisite graph, so these numbers
-  are an upper bound on what real children would give. Baseline A names the gap as often as the graph here,
+- **Synthetic students.** The simulator and the diagnosis share the same prerequisite graph (a gap also
+  weakens the skills that require it, by a quarter of its shortfall), so these numbers are an upper bound for real children. Baseline A names the gap as often as the graph here,
   because a simulated gap lowers that skill's step accuracy directly; it also names a "gap" for 7 of 9 fluent
   students on dev and 9 of 9 on both test splits, where the graph's rules name one for 2, 1 and 1. The graph's other gains
   are the *path and evidence* (why division fails) and "not enough evidence" as an answer.
-- **The diagnosis tables cover three procedures.** Students in `dev`, `test` and `test2` practise only
-  subtraction, multiplication and long division, and gaps are planted only in their sub-skills. Addition,
-  decimals and the two fraction procedures are unit-tested and appear in the tracking variants, but have no
-  root-cause accuracy or false-positive numbers.
+- **Experimental procedures.** Column addition and decimals are unit-tested and appear in the tracking variants,
+  but no evaluated split plants gaps in them, so they have no diagnosis numbers (marked in the CLI and browser).
 - **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
   core standards, Stepwise checks 7 step by step, 25 partly (one written method where any strategy counts,
   or a smaller range of numbers) and 27 not at all: models, explanations, recognising, and operations it does
@@ -253,9 +254,8 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 - **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
   a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
   a true gap ranked second (test, `mult_facts_high`).
-- The agents compared above are **deterministic rule policies**. The language-model agent (`agent/llm.py`: same
-  prompt and model for graph and baseline, different tools) runs with `--live` and the key from `.env`, and
-  records its decisions for keyless replay. No recorded LLM runs are committed yet.
+- The agents compared above are **deterministic rule policies**. The language-model agent (`agent/llm.py`, `--live`)
+  records its decisions for keyless replay; no recorded runs are committed yet.
 - **Students who learn are tracked worst**: on the held-out learning split the rule detects 33% of the moments a
   skill is truly a gap and only 20% of its flags there are real, because 6 opportunities lag a changing state.
 - The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser

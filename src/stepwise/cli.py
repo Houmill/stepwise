@@ -25,6 +25,8 @@ def cmd_show_steps(a) -> int:
     proc = get(a.procedure)
     problem = proc.problem([int(x) for x in a.operands])
     print(f"{proc.name} {problem.operands}  features: {', '.join(problem.features)}")
+    if proc.experimental:
+        print("  (experimental procedure: not in the evaluated splits, so no accuracy numbers back it)")
     print(f"{'#':>3}  {'kind':<16} {'skill':<18} expected")
     for s in proc.expected_steps(problem):
         print(f"{s.index:>3}  {s.kind:<16} {s.skill:<18} {s.expected}")
@@ -254,8 +256,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m stepwise", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
+    from .procedures import procedure_list
     p = sub.add_parser("show-steps", help="print the expected steps of a problem")
-    p.add_argument("procedure"); p.add_argument("operands", nargs="+"); p.set_defaults(fn=cmd_show_steps)
+    p.add_argument("procedure", help="one of: " + procedure_list()); p.add_argument("operands", nargs="+"); p.set_defaults(fn=cmd_show_steps)
 
     p = sub.add_parser("generate", help="generate synthetic students and truth files")
     p.add_argument("--split", default="dev", choices=sorted(__import__("stepwise.synth.variants", fromlist=["SPLITS"]).SPLITS))

@@ -92,6 +92,7 @@ def _bug_random(problem, step, gp, prior, rng):
 class Addition(Procedure):
     id = "addition"
     name = "Column addition"
+    experimental = True
     whole_skill = "multi_addition"
     step_kinds = ("add_column", "carry", "lead_digit")
     skills_used = ("add_no_carry", "add_carry")

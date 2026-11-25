@@ -30,6 +30,26 @@ What the prerequisite path adds (review item C1; definitions in docs/IMPROVEMENT
 | Baseline A: names any skill below mastered (85%), no evidence minimum | 100% (18/18) | 100% (18/18) | 78% (7/9) | 0% (0/3) |
 | Baseline B: final answers only | 0% (0/18) | 0% (0/18) | 100% (9/9) | 0% (0/3) |
 
+The same rates with 95% Wilson score intervals:
+
+| method | top-1 (gap students) | FP (no-gap students) | abstain (thin data) |
+|---|---|---|---|
+| graph: `root_cause` (statuses + REQUIRES paths) | 94% (17/18; 95% CI 74%–99%) | 22% (2/9; 95% CI 6%–55%) | 67% (2/3; 95% CI 21%–94%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 94% (17/18; 95% CI 74%–99%) | 22% (2/9; 95% CI 6%–55%) | 67% (2/3; 95% CI 21%–94%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 94% (17/18; 95% CI 74%–99%) | 11% (1/9; 95% CI 2%–44%) | 67% (2/3; 95% CI 21%–94%) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 100% (18/18; 95% CI 82%–100%) | 78% (7/9; 95% CI 45%–94%) | 0% (0/3; 95% CI 0%–56%) |
+| Baseline B: final answers only | 0% (0/18; 95% CI 0%–18%) | 100% (9/9; 95% CI 70%–100%) | 0% (0/3; 95% CI 0%–56%) |
+
+Top-1 by where the planted gap sits (gap students):
+
+| method | original sub-skills |
+|---|---|
+| graph: `root_cause` (statuses + REQUIRES paths) | 94% (17/18; 95% CI 74%–99%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 94% (17/18; 95% CI 74%–99%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 94% (17/18; 95% CI 74%–99%) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 100% (18/18; 95% CI 82%–100%) |
+| Baseline B: final answers only | 0% (0/18; 95% CI 0%–18%) |
+
 Students where the graph and the no-paths ablation name different skills (first two):
 
 - `dev-23` (two_gaps, truth ['quotient_estimate', 'mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_low', 'mult_facts_high']

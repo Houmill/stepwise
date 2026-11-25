@@ -16,6 +16,7 @@ web/playwright-report/
 .DS_Store
 /class.rl
 /thin.rl
+/d22.rl
 /mine.rl
 /browser.rl
 /s.json

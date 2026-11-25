@@ -1,0 +1,36 @@
+"""C3: addition and decimals are experimental (outside the evaluated splits), and every surface says so."""
+
+import re
+
+from conftest import ROOT
+
+from stepwise.cli import main
+from stepwise.procedures import all_procedures, procedure_list
+from stepwise.synth.variants import EVALUATED_PROCEDURES, SPLITS, registry_for
+
+EXPERIMENTAL = {"addition", "decimals"}
+
+
+def test_flag_matches_the_decision():
+    assert {p.id for p in all_procedures() if p.experimental} == EXPERIMENTAL
+
+
+def test_evaluated_splits_hold_no_experimental_procedure():
+    for split in ("dev", "test", "test2", "final"):
+        assert not EXPERIMENTAL & set(registry_for(SPLITS[split][0])), split
+    assert set(EVALUATED_PROCEDURES) == {p.id for p in all_procedures()} - EXPERIMENTAL
+
+
+def test_browser_menu_marks_exactly_the_experimental_procedures():
+    html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    options = dict(re.findall(r'<option value="([a-z_]+)">([^<]+)</option>', html.split('id="procedure"')[1].split("</select>")[0]))
+    assert set(options) == {p.id for p in all_procedures()}
+    assert {pid for pid, label in options.items() if "(experimental)" in label} == EXPERIMENTAL
+
+
+def test_cli_marks_them(capsys):
+    assert procedure_list().count("(experimental)") == 2
+    main(["show-steps", "addition", "456", "278"])
+    assert "experimental procedure" in capsys.readouterr().out
+    main(["show-steps", "subtraction", "503", "178"])
+    assert "experimental" not in capsys.readouterr().out

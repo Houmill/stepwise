@@ -91,6 +91,7 @@ def _wrap(bug: BugModel) -> BugModel:
 class Decimals(Procedure):
     id = "decimals"
     name = "Adding and subtracting decimals"
+    experimental = True
     whole_skill = "dec_addsub"
     step_kinds = ("align", "point") + _ADD.step_kinds + _SUB.step_kinds
     skills_used = ("dec_align", "dec_point") + _ADD.skills_used + _SUB.skills_used

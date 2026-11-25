@@ -12,6 +12,9 @@ assumptions. Every variant has a tuning split (``-a``) and a held-out split (``-
     noisy      more slips, partial gaps (0.35 to 0.65), a third of wrong values random
     irregular  short sessions with long breaks (some longer than the 30-day stale limit) and two
                favourite procedures per student
+    final      the held-out split behind the headline (review item C4): base, restricted to the evaluated
+               procedures (the original three and the two fraction procedures; addition and decimals are
+               experimental). 240 students, new seed, generated once after the rules were frozen, run once.
 
 Truth files of non-classic variants record the variant, any hidden links, the learning rates and, for
 learning students, the true proficiency of each learning skill at the start of every attempt (``trace``).
@@ -32,6 +35,7 @@ from . import generator as g
 
 CLASSIC_PROCEDURES = ("subtraction", "long_division", "multiplication")
 ALL_PROCEDURES = CLASSIC_PROCEDURES + ("addition", "decimals", "fraction_addsub", "fraction_multiply")
+EVALUATED_PROCEDURES = CLASSIC_PROCEDURES + ("fraction_addsub", "fraction_multiply")
 
 MIX_ALL = {"long_division": 0.22, "subtraction": 0.13, "multiplication": 0.13, "addition": 0.13,
            "decimals": 0.13, "fraction_addsub": 0.13, "fraction_multiply": 0.13}
@@ -65,6 +69,7 @@ class Variant:
 VARIANTS: Dict[str, Variant] = {
     "classic": Variant("classic", procedures=CLASSIC_PROCEDURES),
     "base": Variant("base"),
+    "final": Variant("final", procedures=EVALUATED_PROCEDURES),
     "learning": Variant("learning", learning=(0.03, 0.15), forget_half_life_days=40.0, n_problems=(70, 90)),
     "offgraph": Variant("offgraph", propagation=0.0, hidden_links=2,
                         gap_candidates=tuple(s for s in authored.SUBSKILLS if not s.startswith("multi_")
@@ -80,6 +85,7 @@ SPLITS: Dict[str, Tuple[str, int, int]] = {
 for _v, _seed in [("base", 4100), ("learning", 4200), ("offgraph", 4300), ("noisy", 4400), ("irregular", 4500)]:
     SPLITS[f"{_v}-a"] = (_v, _seed + 1, 40)   # tuning
     SPLITS[f"{_v}-b"] = (_v, _seed + 2, 40)   # held out, run once
+SPLITS["final"] = ("final", 5501, 240)        # headline split (C4): generated after the freeze, run once
 
 
 def registry_for(variant: str):

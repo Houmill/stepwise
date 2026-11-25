@@ -1,4 +1,4 @@
-"""Evaluation harness: python -m eval.run --split dev|test [--agents] [--recorded]
+"""Evaluation harness: python -m eval.run --split dev|test|test2|final [--agents] [--recorded]
 
 Diagnosis: every synthetic student's session is imported into a fresh in-memory
 store, then diagnosed; results are compared with the truth files (which never
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from collections import defaultdict
@@ -19,7 +20,8 @@ from stepwise.diagnosis import diagnose
 from stepwise.graph.importer import import_events, read_events
 from stepwise.graph.store import open_store, rows
 from stepwise.rules.mastery import load_config
-from stepwise.synth.generator import GAP_ARCHETYPES, NO_GAP_ARCHETYPES, SPLIT_SEEDS, SYNTH_DIR, load_truths
+from stepwise.synth.generator import GAP_ARCHETYPES, NO_GAP_ARCHETYPES, SYNTH_DIR, load_truths
+from stepwise.synth.variants import SPLITS
 
 from .ablations import baseline_a_thresholded, no_paths
 from .baselines import baseline_a, baseline_b
@@ -117,6 +119,43 @@ def disagreements(results: List[Dict[str, Any]], a: str = "graph", b: str = "NP"
             f"{b} {r[b][:2] or 'nothing'}" for r in results if r[a][:2] != r[b][:2]]
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> str:
+    """k of n as a percentage with its 95% Wilson score interval (review item C4)."""
+    if not n:
+        return "–"
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return f"{p:.0%} ({k}/{n}; 95% CI {max(0.0, centre - half):.0%}–{min(1.0, centre + half):.0%})"
+
+
+def gap_place(gaps: List[str]) -> str:
+    """Where a student's planted gaps sit: sub-skills of the fraction procedures, of the original three, or both."""
+    frac = [g.startswith("frac_") for g in gaps]
+    return "fraction" if all(frac) else "original" if not any(frac) else "both"
+
+
+def render_intervals(results: List[Dict[str, Any]]) -> str:
+    """Headline rates with 95% Wilson intervals, and top-1 by where the gap sits (review item C4)."""
+    lines = ["| method | top-1 (gap students) | FP (no-gap students) | abstain (thin data) |", "|---|---|---|---|"]
+    for m in METHODS:
+        j = [r[f"{m}_judged"] for r in results]
+        cell = lambda key: wilson(sum(x[key] for x in j if key in x), sum(1 for x in j if key in x))  # noqa: E731
+        lines.append(f"| {METHOD_LABELS[m]} | {cell('top1')} | {cell('fp')} | {cell('abstain')} |")
+    gap = [r for r in results if r["archetype"] in GAP_ARCHETYPES]
+    places = [p for p in ("original", "fraction", "both") if any(gap_place(r["gaps"]) == p for r in gap)]
+    lines += ["", "Top-1 by where the planted gap sits (gap students):", "",
+              "| method | " + " | ".join(f"{p} sub-skills" if p != "both" else "both kinds" for p in places) + " |",
+              "|---|" + "---|" * len(places)]
+    for m in METHODS:
+        cells = []
+        for p in places:
+            rs = [r for r in gap if gap_place(r["gaps"]) == p]
+            cells.append(wilson(sum(r[f"{m}_judged"]["top1"] for r in rs), len(rs)))
+        lines.append(f"| {METHOD_LABELS[m]} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def render_table(table: List[Dict[str, str]]) -> str:
     cols = [("archetype", "archetype"), ("n", "n"),
             ("graph_top1", "graph top-1"), ("graph_top2", "graph top-2"), ("graph_fp", "graph FP"), ("graph_abstain", "graph abstain"),
@@ -147,7 +186,7 @@ def run_diagnosis(split: str, synth_dir: Path = SYNTH_DIR) -> Dict[str, Any]:
     t0 = time.time()
     results = [eval_student(t, synth_dir) for t in truths]
     table = summarise(results)
-    return {"split": split, "seed": SPLIT_SEEDS.get(split), "results": results, "table": table,
+    return {"split": split, "seed": SPLITS[split][1], "results": results, "table": table,
             "seconds": round(time.time() - t0, 1)}
 
 
@@ -191,6 +230,10 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
             "",
             render_comparison(diag["table"]),
             "",
+            "The same rates with 95% Wilson score intervals:",
+            "",
+            render_intervals(diag["results"]),
+            "",
             "Students where the graph and the no-paths ablation name different skills (first two):",
             "",
         ] + (disagreements(diag["results"]) or ["- none"]) + [
@@ -205,7 +248,7 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
 
 
 def _write_sections(sections: Dict[str, str], path: Path) -> None:
-    order = [k for k in ("diagnosis-dev", "silos-dev", "agents-dev", "diagnosis-test", "agents-test", "diagnosis-test2", "agents-test2") if k in sections]
+    order = [k for k in ("diagnosis-final", "silos-final", "agents-final", "diagnosis-dev", "silos-dev", "agents-dev", "diagnosis-test", "agents-test", "diagnosis-test2", "agents-test2") if k in sections]
     order += [k for k in sections if k not in order]
     text = ["# Evaluation results", "",
             "Generated by `eval/run.py`. Each section is rewritten when its command is rerun.", ""]
@@ -218,7 +261,7 @@ def _write_sections(sections: Dict[str, str], path: Path) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval.run")
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "test2"])  # classic splits; see eval/tracking.py for variants
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "test2", "final"])  # see eval/tracking.py for variants
     ap.add_argument("--agents", action="store_true", help="also run the agent comparison")
     ap.add_argument("--recorded", action="store_true", help="agents replay recorded decisions (no API key)")
     ap.add_argument("--live", action="store_true", help="agents call the model (needs ANTHROPIC_API_KEY)")
@@ -232,6 +275,8 @@ def main(argv=None) -> int:
         print(render_table(diag["table"]))
         print("\nWhat the prerequisite path adds (C1):")
         print(render_comparison(diag["table"]))
+        print("\nWith 95% Wilson intervals:")
+        print(render_intervals(diag["results"]))
         dis = disagreements(diag["results"])
         print(f"\nGraph vs no-paths, different first two skills: {len(dis)} students")
         for x in dis:
