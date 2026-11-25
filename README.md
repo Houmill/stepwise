@@ -142,9 +142,9 @@ every named query on every committed store. The CLI sends anonymous usage metric
 
 | Path | What | Mode in the README examples |
 |---|---|---|
-| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,304 nodes, 2,423 relationships | copied to `work.rl`, opened read-only by `diagnose` |
-| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 498 nodes, 693 relationships | copied, read-only |
-| `stores/class.rl` | teacher store for the 30 dev students: 7,001 nodes, 14,310 relationships | copied, read-only |
+| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,474 nodes, 5,015 relationships | copied to `work.rl`, opened read-only by `diagnose` |
+| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 504 nodes, 728 relationships | copied, read-only |
+| `stores/class.rl` | teacher store for the 30 dev students: 9,968 nodes, 22,879 relationships; every Mastery version, but entries only for the current ones | copied, read-only |
 | `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
 | `data/synth/{dev,test,test2}/*.jsonl` | synthetic sessions, the same event format as the browser | input to `build-stores` and the evaluation |
 | `data/synth/*-{a,b}/` (not committed) | simulator variants for the tracking trials: `make variants` | `eval/tracking.py` only |

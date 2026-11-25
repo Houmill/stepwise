@@ -108,6 +108,35 @@ def test_judgement_is_renewed_when_newer_practice_arrives(mem):
     assert any(e["entry"].startswith("r-new") for e in d.causes[0].evidence)
 
 
+def test_judgement_is_renewed_when_its_numbers_change_on_the_same_evidence(mem):
+    """Same status and evidence entries, different accuracy: e.g. an attempt downloaded mid-problem and
+    imported again once finished (its final answer now right). The current node must state the new numbers."""
+    import_events(mem, _wrong_regroup_divisions(6))
+    q = ("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'long_division'}) "
+         "RETURN m.id AS id, m.seq AS seq, m.status AS s, m.first_entry_accuracy AS acc, "
+         "[(m)-[:BASED_ON]->(e:Entry) | e.id] AS ev")
+    first = mem.execute(q).single()
+    assert first["s"] == "struggling" and first["acc"] == 0.0
+    mem.execute("MATCH (a:Attempt {id: 'r-a5'}) SET a.final_correct = true")
+    changed = recompute_mastery(mem, "r", "2026-11-02T10:00:00Z")
+    assert [j.skill for j in changed] == ["long_division"]
+    cur = mem.execute(q).single()
+    assert cur["s"] == "struggling" and set(cur["ev"]) == set(first["ev"])  # same status, same entries
+    assert cur["acc"] == round(1 / 6, 4) and cur["seq"] == first["seq"] + 1 and cur["id"] != first["id"]
+    assert recompute_mastery(mem, "r", "2026-11-02T10:00:00Z") == []  # and then it is idempotent again
+
+
+def test_unchanged_compares_every_stated_number():
+    from stepwise.rules.mastery import Judgement, unchanged
+    j = Judgement("k", "struggling", 6, 0.5, ["e1", "e2"], "E_SUB_REGROUP")
+    cur = {"status": "struggling", "opportunities": 6, "accuracy": 0.5, "repeated_error": "E_SUB_REGROUP",
+           "evidence": ["e2", "e1"]}
+    assert unchanged(cur, j) and not unchanged(None, j)
+    for key, value in (("status", "developing"), ("opportunities", 7), ("accuracy", 0.6),
+                       ("repeated_error", None), ("evidence", ["e1"])):
+        assert not unchanged({**cur, key: value}, j), key
+
+
 def test_cross_procedure_evidence_changes_the_division_root_cause(mem):
     import_events(mem, _wrong_regroup_divisions(6))
     d = diagnose(mem, "r")
@@ -121,7 +150,7 @@ def test_cross_procedure_evidence_changes_the_division_root_cause(mem):
     import_events(mem, evs)
     chain = [r["s"] for r in mem.execute(
         "MATCH (:Student {alias: 'r'})-[:HAS]->(m:Mastery)-[:OF]->(:Skill {id: 'sub_regroup'}) "
-        "RETURN m.status AS s ORDER BY m.as_of, m.id")]
+        "RETURN m.status AS s ORDER BY m.seq")]
     assert chain[0] == "unknown" and "struggling" in chain and chain[-1] == "mastered"
     sup = mem.execute("MATCH (n:Mastery)-[:SUPERSEDES]->(o:Mastery)-[:OF]->(:Skill {id: 'sub_regroup'}) "
                       "RETURN count(*) AS n, collect(o.current) AS cur").single()

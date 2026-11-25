@@ -18,11 +18,14 @@ Status, in this order:
   mastered    accuracy >= ``mastered_min_accuracy``
   developing  everything else
 
-A new Mastery node is written when a skill's status changes *or* its window holds
-different evidence (newer practice came in): it is ``current``, SUPERSEDES the
-previous one (set ``current: false``), and is BASED_ON every entry of the window.
-So the current judgement always cites the newest practice, and history is kept as
-a chain of versions. Unchanged evidence creates nothing. Time never decides a status.
+A new Mastery node is written when a skill's judgement changes: its status, its window's
+evidence (newer practice came in), or the numbers computed from that evidence (opportunities,
+first-entry accuracy, repeated error; these can change with the same entries, e.g. when an
+attempt's final answer is completed by a later import). It is ``current``, SUPERSEDES the
+previous one (set ``current: false``), is BASED_ON every entry of the window, and carries
+``seq`` (1, 2, 3 ... per student and skill), the order of the versions. So the current
+judgement always states the newest practice, and history is kept as a chain of versions.
+An unchanged judgement creates nothing. Time never decides a status.
 
 Two optional keys exist only for the tracking trials in eval/trackers.py and are off in the
 shipped config: ``repeat_error_min_share`` and ``max_window`` (a cap on the widened window).
@@ -134,7 +137,8 @@ ORDER BY skill, at, attempt
 CURRENT = """
 MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill)
 OPTIONAL MATCH (m)-[:BASED_ON]->(e:Entry)
-RETURN k.id AS skill, m.id AS id, m.status AS status, m.as_of AS as_of, collect(e.id) AS evidence
+RETURN k.id AS skill, m.id AS id, m.status AS status, m.as_of AS as_of, m.opportunities AS opportunities,
+       m.first_entry_accuracy AS accuracy, m.repeated_error AS repeated_error, collect(e.id) AS evidence
 """
 
 MASTERY_COUNT = """
@@ -161,9 +165,16 @@ def collect_opportunities(conn, alias: str, as_of: str) -> Dict[str, List[Opport
     return out
 
 
+def unchanged(cur: Optional[Dict[str, Any]], j: Judgement) -> bool:
+    """True when the current Mastery node already states judgement ``j``: same status, same evidence
+    entries and the same numbers computed from them."""
+    return bool(cur) and (cur["status"], cur["opportunities"], cur["accuracy"], cur["repeated_error"]) == (
+        j.status, j.opportunities, j.accuracy, j.repeated_error) and set(cur["evidence"]) == set(j.evidence)
+
+
 def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]] = None,
                       registry=None) -> List[Judgement]:
-    """Recompute every skill with evidence; write a Mastery node when the status or the evidence changes.
+    """Recompute every skill with evidence; write a Mastery node when its judgement changes.
 
     Returns the judgements that produced a new Mastery node."""
     cfg = cfg or load_config()
@@ -175,16 +186,17 @@ def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]
     for skill in sorted(opps):
         j = judge(skill, opps[skill], latest, cfg)
         cur = current.get(skill)
-        if cur and cur["status"] == j.status and set(cur["evidence"]) == set(j.evidence):
+        if unchanged(cur, j):
             continue
-        mid = f"m:{alias}:{skill}:{seq.get(skill, 0) + 1}"
+        version = seq.get(skill, 0) + 1
+        mid = f"m:{alias}:{skill}:{version}"
         conn.execute(
             "MATCH (st:Student {alias: $alias}), (k:Skill {id: $skill}) "
-            "CREATE (m:Mastery {id: $mid, status: $status, as_of: $as_of, opportunities: $n, "
+            "CREATE (m:Mastery {id: $mid, seq: $seq, status: $status, as_of: $as_of, opportunities: $n, "
             "first_entry_accuracy: $acc, current: true, rules_version: $rv, repeated_error: $rep}) "
             "CREATE (st)-[:HAS]->(m) CREATE (m)-[:OF]->(k) "
             "WITH m UNWIND $evidence AS eid MATCH (e:Entry {id: eid}) CREATE (m)-[:BASED_ON]->(e)",
-            {"alias": alias, "skill": skill, "mid": mid, "status": j.status, "as_of": latest,
+            {"alias": alias, "skill": skill, "mid": mid, "seq": version, "status": j.status, "as_of": latest,
              "n": j.opportunities, "acc": j.accuracy, "rv": cfg["rules_version"],
              "rep": j.repeated_error, "evidence": j.evidence},
         )

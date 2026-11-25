@@ -41,7 +41,10 @@ summaries carry both. `known_misconceptions` ranks misconceptions by how many of
 they reproduce exactly, then by error-type match. None of this changes a judgement: it is read by
 `known_misconceptions` and `lessons_for` for the diagnosis output and the teacher report.
 
-Teacher store (one per class): Students, skills, all Mastery versions and only the Entries they are `BASED_ON`.
+Teacher store (one per class): Students, skills, all Mastery versions, and only the Entries the *current* versions
+are `BASED_ON`. A superseded version keeps its numbers and `evidence_count` but no entries: since r5 a version is
+written for each new window, so the old windows together cover nearly all of a student's practice (rule 10;
+the author's decision of 2026-11-25). Importing a newer summary drops the entries no current version cites.
 
 ## Two correctness notions
 
@@ -60,9 +63,12 @@ otherwise `developing`. Whole-procedure skills (`long_division`, `multi_subtract
 count one opportunity per attempt, judged by the final answer.
 
 A Mastery node is written when a status changes **or the window holds different evidence** (r5; up to r4 only
-on a status change, so a judgement could keep citing old attempts while newer practice piled up). It is
-`BASED_ON` the window at that moment, and its `opportunities` / `first_entry_accuracy` describe it; the current
-node therefore always cites the newest practice ("last N … up to <time>"). Unchanged evidence writes nothing,
+on a status change, so a judgement could keep citing old attempts while newer practice piled up), or when the
+numbers computed from the same evidence change (`opportunities`, `first_entry_accuracy`, `repeated_error`; e.g.
+an attempt imported again once finished). It is `BASED_ON` the window at that moment, its numbers describe it,
+and `seq` (1, 2, 3 … per student and skill) gives the version order: versions can share an `as_of`, and ids sort
+as text. The current node therefore always cites the newest practice ("last N … up to <time>"). An unchanged
+judgement writes nothing,
 so recomputation is idempotent, and history is a `SUPERSEDES` chain; the report collapses renewals of one
 status into a single run. Statuses are computed exactly as in r4.
 

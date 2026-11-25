@@ -361,3 +361,27 @@ ranking is not involved, so the ranking iteration that was proposed would not ad
   7.0 → 7.0, final correct 17 → 16. dev-28 still does not stabilise; dev-22 (gap `mult_facts_low`) now never does.
   Final-answers, random and fixed-sequence unchanged.
 - **REVERTED** (the agent got worse, the target case did not recover). r5 stays. One iteration so far in this loop.
+
+## Review fixes on r5 (2026-11-25, author's request; not tuning)
+
+From a code review of 21ef038. `rules_version` stays r5: no status is computed differently.
+
+- A judgement whose numbers changed on the same evidence entries (e.g. a session downloaded mid-problem and
+  imported again once finished: the final answer is now right) was not renewed, so the current node could state
+  an old accuracy or repeated error. The renewal check now also compares `opportunities`, `first_entry_accuracy`
+  and `repeated_error`.
+- Mastery nodes carry `seq`; `skill_timeline` and the summary export order versions by it. They ordered by
+  `as_of, id`, and ids sort as text (`…:10` before `…:9`), which mattered once a skill has ten or more versions
+  sharing an `as_of` (the class store has 256 skills with ten or more versions). Stores without `seq` fall back
+  to the number at the end of the id.
+- Teacher summaries carry entries only for the current versions (the author's choice): r5 had made them carry
+  339 of dev-18's 352 first entries, against rule 10. Superseded versions keep their numbers and
+  `evidence_count`. Importing a newer summary removes the links and entries no current version cites. dev-18 in
+  the class store: 339 → 168 entries; class store 8,878 → 3,967 entries, 77,581 → 22,879 relationships.
+- A summary's `rules_version` now comes from the current judgements (it came from the oldest version of the first
+  skill).
+- The class report test checks the judgement sentence ("N of the last M first attempts … (up to …)") and the
+  collapsed timeline again.
+- Stores rebuilt. Every diagnosis in the three stores is identical before and after (including the procedures
+  counted as practised). Dev diagnosis and agent tables unchanged. CLI/MCP parity check: ALL OK.
+

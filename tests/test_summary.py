@@ -14,6 +14,18 @@ def test_summary_carries_only_evidence(store_copy, tmp_path):
     ids = {e["id"] for e in s["entries"]}
     assert ids == {i for m in s["mastery"] for i in m["based_on"]}
     assert 0 < len(ids) < all_entries
+    # Only current judgements cite entries; a superseded version keeps how many it was based on.
+    old = [m for m in s["mastery"] if not m["current"]]
+    assert old and all(m["based_on"] == [] and m["evidence_count"] > 0 for m in old)
+    assert all(m["based_on"] and m["evidence_count"] == len(m["based_on"]) for m in s["mastery"] if m["current"])
+    with open_store(store_copy("student_single_gap.rl"), read_only=True) as c:
+        cited_now = c.execute("MATCH (:Mastery {current: true})-[:BASED_ON]->(e:Entry) "
+                              "RETURN count(DISTINCT e) AS n").single()["n"]
+        firsts = c.execute("MATCH (e:Entry {is_first: true}) RETURN count(e) AS n").single()["n"]
+    assert len(ids) == cited_now and len(ids) < firsts / 2  # not the student's whole practice (rule 10)
+    for skill in {m["skill"] for m in s["mastery"]}:  # versions listed in order
+        seqs = [m["seq"] for m in s["mastery"] if m["skill"] == skill]
+        assert seqs == list(range(1, len(seqs) + 1))
     assert all(e["step_kind"] and e["step_skill"] for e in s["entries"])
     assert {"ms_since_prev", "idle_flag"}.isdisjoint(s["entries"][0])
     path = tmp_path / "s.json"
@@ -74,3 +86,49 @@ def test_summary_and_class_store_say_where_the_data_came_from(store_copy, tmp_pa
     assert "synthetic" in source_sentence(["synthetic"])
     assert "synthetic" not in source_sentence(["captured"])
     assert "does not record" in source_sentence(["unknown"])
+
+
+def _divisions(aid, n, day):
+    from conftest import solve_events
+    from stepwise.procedures import get
+    proc = get("long_division")
+    out = []
+    for i in range(n):
+        out += solve_events(proc, proc.problem((53, 7)), f"{aid}{i}", "w", day=day, minute=i, wrong={2: "16"})
+    return out
+
+
+def test_a_newer_summary_drops_the_entries_of_superseded_versions(tmp_path):
+    """Importing the same student again later: the class store keeps only what the current judgements cite."""
+    from stepwise.graph.importer import import_events
+    with open_store(":memory:") as c:
+        import_events(c, _divisions("w-a", 6, day=2))
+        early = export_summary(c, "w")
+        import_events(c, _divisions("w-b", 14, day=4))  # more than a window: the first problems drop out
+        late = export_summary(c, "w")
+    with open_store(str(tmp_path / "class.rl")) as t:
+        import_summary(t, early)
+        import_summary(t, late)
+        held = {r["id"] for r in t.execute("MATCH (e:Entry) RETURN e.id AS id")}
+        citing = {r["c"] for r in t.execute("MATCH (m:Mastery)-[:BASED_ON]->(:Entry) RETURN DISTINCT m.current AS c")}
+        once = counts(t)
+        import_summary(t, late)
+        assert counts(t) == once
+    assert held == {e["id"] for e in late["entries"]}
+    assert not any(i.startswith("w-a") for i in held)  # the early problems are out of every current window
+    assert any(i.startswith("w-a") for i in {e["id"] for e in early["entries"]})
+    assert citing == {True}
+
+
+def test_summary_rules_version_is_that_of_the_current_judgements():
+    from stepwise.graph.importer import import_events
+    from stepwise.rules.mastery import load_config
+    rv = load_config()["rules_version"]
+    with open_store(":memory:") as c:
+        import_events(c, _divisions("w-a", 6, day=2) + _divisions("w-b", 6, day=4))
+        assert export_summary(c, "w")["rules_version"] == rv
+        c.execute("MATCH (m:Mastery {current: false}) SET m.rules_version = 'r0'")  # older history
+        assert export_summary(c, "w")["rules_version"] == rv
+        c.execute("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'long_division'}) "
+                  "SET m.rules_version = 'r1'")  # one judgement not renewed since an older rules version
+        assert export_summary(c, "w")["rules_version"] == ",".join(sorted({"r1", rv}))

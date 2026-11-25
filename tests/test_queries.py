@@ -67,6 +67,31 @@ def test_skill_timeline_and_summary(two_students):
     assert ms["zero_in_quotient"]["status"] == "unknown" and ms["zero_in_quotient"]["opportunities"] == 0
 
 
+def test_skill_timeline_orders_versions_by_number_not_text(mem):
+    """Versions can share an as_of (attempts imported out of order), and 'm:t:k:10' < 'm:t:k:9' as text."""
+    from stepwise.report.teacher import status_runs
+    mem.execute("MERGE (:Skill {id: 'sub_regroup'})")
+    mem.execute("CREATE (:Student {alias: 't'})")
+    statuses = ["unknown"] * 2 + ["struggling"] * 7 + ["developing"] * 3  # versions 1..12
+    for i, st in enumerate(statuses, 1):
+        mem.execute(
+            "MATCH (s:Student {alias: 't'}), (k:Skill {id: 'sub_regroup'}) "
+            "CREATE (s)-[:HAS]->(m:Mastery {id: $id, seq: $seq, status: $st, as_of: '2026-11-05T10:00:00Z', "
+            "current: $cur, evidence_count: $seq})-[:OF]->(k)",
+            {"id": f"m:t:sub_regroup:{i}", "seq": i, "st": st, "cur": i == len(statuses)})
+        if i > 1:
+            mem.execute("MATCH (m:Mastery {id: $a}), (o:Mastery {id: $b}) CREATE (m)-[:SUPERSEDES]->(o)",
+                        {"a": f"m:t:sub_regroup:{i}", "b": f"m:t:sub_regroup:{i - 1}"})
+    want = list(range(1, len(statuses) + 1))
+    tl = run_query(mem, "skill_timeline", {"alias": "t", "skill": "sub_regroup"})
+    assert [r["seq"] for r in tl] == want
+    assert all(tl[i]["supersedes"] == tl[i - 1]["mastery"] for i in range(1, len(tl)))
+    assert [r["status"] for r in status_runs(tl)] == ["unknown", "struggling", "developing"]
+    assert status_runs(tl)[-1]["text"].endswith("latest on 12 entries")
+    mem.execute("MATCH (m:Mastery) REMOVE m.seq")  # a store written before seq: the id's number orders it
+    assert [r["seq"] for r in run_query(mem, "skill_timeline", {"alias": "t", "skill": "sub_regroup"})] == want
+
+
 def test_class_queries(two_students):
     blockers = run_query(two_students, "class_blockers")
     assert blockers[0]["skill"] == "sub_regroup" and blockers[0]["students"] == ["q1"]

@@ -32,6 +32,13 @@ def test_report_sections_and_wording(store_copy):
     assert "synthetic" in html.lower()
     assert d.top and d.top[0] == "sub_regroup"
     assert "sub_regroup" in html
+    # The judgement sentence: how many of the last N first attempts were wrong, up to when.
+    said = re.findall(r"(\d+) of the last (\d+) first attempts on [^<]+? steps were wrong"
+                      r"(?:, most often E_[A-Z_]+)? \(up to \d{4}-\d\d-\d\d \d\d:\d\d\)\.", html)
+    assert len(said) > 10 and all(0 < int(w) <= int(n) for w, n in said)
+    # Timelines collapse renewals into one run per status, each with the entry count of its latest version.
+    assert re.search(r"Timeline of [a-z_]+: .*renewed \d+ times?, latest on [1-9]\d* entr", html)
+    assert "latest on 0 entries" not in html
 
 
 def test_judgement_wording_and_timeline(store_copy):

@@ -1,22 +1,33 @@
 """Student summary export and teacher-store import (BUILD_BRIEF section 15).
 
 A summary carries only what a teacher needs to justify each judgement: mastery
-(all versions, with SUPERSEDES and BASED_ON), and *only* the entries referenced
-by BASED_ON, each with its step kind, the skill the step exercises and its
-error type. Raw step data, other entries and timing stay in the student store.
+(all versions, with SUPERSEDES), the BASED_ON links of the *current* versions, and
+*only* the entries those link to, each with its step kind, the skill the step
+exercises and its error type. A superseded version keeps its numbers and how many
+entries it was based on (``evidence_count``), but not the entries: a version is
+written for each new window, so the old windows together cover nearly all of a
+student's practice (BUILD_BRIEF rule 10). Raw step data, other entries and timing
+stay in the student store.
 
 Schema (``stepwise.summary/v1``)::
 
-  {"schema": "stepwise.summary/v1", "student": alias, "rules_version": "r1",
+  {"schema": "stepwise.summary/v1", "student": alias, "rules_version": "r5",
    "exported_from": "<store path>",
-   "mastery": [{"id", "skill", "status", "as_of", "opportunities",
+   "mastery": [{"id", "seq", "skill", "status", "as_of", "opportunities",
                 "first_entry_accuracy", "current", "rules_version",
-                "repeated_error", "supersedes": id|null, "based_on": [entry ids]}],
+                "repeated_error", "supersedes": id|null,
+                "based_on": [entry ids] (empty unless current), "evidence_count"}],
    "entries": [{"id", "value", "at", "expected_given_prior", "correct_given_prior",
                 "is_first", "step_kind", "step_skill", "procedure", "attempt",
                 "mode", "error_type"}]}
 
-``mode`` is the attempt's ``synthetic`` or ``captured`` (optional: older summaries lack it).
+``mode`` is the attempt's ``synthetic`` or ``captured`` (optional: older summaries lack it, and
+also ``seq`` and ``evidence_count``). ``rules_version`` is the rules version of the current
+judgements; if they were made under different versions, all of them, comma-separated ("r4,r5").
+Mastery versions are listed per skill in version order (``seq``).
+
+Importing a newer summary of a student removes the BASED_ON links of versions that are no
+longer current, and the entries no judgement is based on any more.
 
 An alias must name one student. Mastery versions never change once written, so a summary whose
 version ids already exist in the class store with a different status or date comes from another
@@ -45,14 +56,17 @@ def export_summary(conn, alias: str, source: str = "") -> Dict[str, Any]:
         OPTIONAL MATCH (m)-[:SUPERSEDES]->(old:Mastery)
         OPTIONAL MATCH (m)-[:BASED_ON]->(e:Entry)
         WITH m, k, old, e ORDER BY e.at, e.id
-        RETURN m.id AS id, k.id AS skill, m.status AS status, m.as_of AS as_of,
+        WITH m, k, old, collect(e.id) AS ids
+        RETURN m.id AS id, coalesce(m.seq, toInteger(last(split(m.id, ':')))) AS seq, k.id AS skill,
+               m.status AS status, m.as_of AS as_of,
                m.opportunities AS opportunities, m.first_entry_accuracy AS first_entry_accuracy,
                m.current AS current, m.rules_version AS rules_version, m.repeated_error AS repeated_error,
-               old.id AS supersedes, collect(e.id) AS based_on
-        ORDER BY skill, as_of, id
+               old.id AS supersedes, CASE WHEN m.current THEN ids ELSE [] END AS based_on,
+               coalesce(m.evidence_count, size(ids)) AS evidence_count
+        ORDER BY skill, seq
     """, {"alias": alias})
     entries = rows(conn, """
-        MATCH (:Student {alias: $alias})-[:HAS]->(:Mastery)-[:BASED_ON]->(e:Entry)
+        MATCH (:Student {alias: $alias})-[:HAS]->(:Mastery {current: true})-[:BASED_ON]->(e:Entry)
         WITH DISTINCT e
         MATCH (a:Attempt)-[:HAS_STEP]->(s:Step)-[:HAS_ENTRY]->(e)
         MATCH (s)-[:EXERCISES]->(k:Skill)
@@ -65,7 +79,8 @@ def export_summary(conn, alias: str, source: str = "") -> Dict[str, Any]:
                [(e)-[f:FITS]->(mc:Misconception) | {misconception: mc.id, bug_model: f.bug_model}] AS fits_misconceptions
         ORDER BY at, id
     """, {"alias": alias})
-    rv = mastery[0]["rules_version"] if mastery else None
+    versions = sorted({m["rules_version"] for m in mastery if m["current"] and m["rules_version"]})
+    rv = ",".join(versions) or None
     return {"schema": SCHEMA, "student": alias, "rules_version": rv, "exported_from": source,
             "mastery": mastery, "entries": entries}
 
@@ -106,9 +121,10 @@ def import_summary(conn, summary: Dict[str, Any]) -> None:
             )
         conn.execute(
             "MATCH (st:Student {alias: $alias}) UNWIND $rows AS r MATCH (k:Skill {id: r.skill}) "
-            "MERGE (m:Mastery {id: r.id}) SET m.status = r.status, m.as_of = r.as_of, "
+            "MERGE (m:Mastery {id: r.id}) SET m.seq = r.seq, m.status = r.status, m.as_of = r.as_of, "
             "m.opportunities = r.opportunities, m.first_entry_accuracy = r.first_entry_accuracy, "
-            "m.current = r.current, m.rules_version = r.rules_version, m.repeated_error = r.repeated_error "
+            "m.current = r.current, m.rules_version = r.rules_version, m.repeated_error = r.repeated_error, "
+            "m.evidence_count = r.evidence_count "
             "MERGE (st)-[:HAS]->(m) MERGE (m)-[:OF]->(k)",
             {"alias": alias, "rows": summary["mastery"]},
         )
@@ -121,6 +137,13 @@ def import_summary(conn, summary: Dict[str, Any]) -> None:
             "UNWIND $rows AS r MATCH (m:Mastery {id: r.id}), (o:Mastery {id: r.supersedes}) MERGE (m)-[:SUPERSEDES]->(o)",
             {"rows": [m for m in summary["mastery"] if m["supersedes"]]},
         )
+        # A version superseded since the last import keeps no entries (only current judgements cite them),
+        # and an entry no judgement is based on any more leaves the class store.
+        conn.execute(
+            "UNWIND $ids AS mid MATCH (:Mastery {id: mid})-[b:BASED_ON]->(:Entry) DELETE b",
+            {"ids": [m["id"] for m in summary["mastery"] if not m["current"]]},
+        )
+        conn.execute("MATCH (e:Entry) WHERE NOT EXISTS { MATCH (:Mastery)-[:BASED_ON]->(e) } DETACH DELETE e")
 
 
 def write_summary(summary: Dict[str, Any], path: Path) -> None:
