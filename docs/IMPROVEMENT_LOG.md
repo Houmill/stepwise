@@ -446,3 +446,40 @@ sessions are about half long division, so most gaps already gather enough eviden
 
 Not run, and stated as such: C2 over the agent policies' sequences, where switching procedure is the point. It
 was not in the definitions above, so it is not added after seeing these numbers without the author's decision.
+
+**C5 definitions** (written before any C5 number was computed; `eval/agents.py`):
+- *Practice on the true gap* (every policy, dev gap students, the existing agent runs: same students, first
+  problem and seeds, budget 24): over problems 2–24 (the ones the policy chose), the first-entry opportunities on
+  steps that EXERCISE a true gap skill, divided by all first-entry opportunities on sub-skill steps. Opportunity as
+  in the mastery rules (first entry, `correct_given_prior` set). Pooled over students and reported as a count and
+  a share; the per-student median share is reported too.
+- *Learning gain* (every rule policy, the `learning` simulator variant's tuning split `learning-a`, its gap
+  students only, budget 24): for each student, the mean over its true gap skills of (hidden proficiency after the
+  last problem − hidden proficiency at the start). Reported as median and mean over students, with n. The
+  `learning` variant learns from practice by design (each opportunity closes 3–15% of the distance to 0.85), so a
+  gain shows that targeting has an effect *in the model*, not that real children learn faster. The held-out
+  `learning-b` split is not used. Known before running: the final-answers policy cycles through three procedures
+  only, so it cannot practise a gap that lives only in the four later procedures.
+- Product change needed for the measurement: `run_session` takes an optional simulator object so the evaluation
+  can read its proficiency afterwards. No behaviour changes; the dev agent table must stay identical.
+
+**C5 result** (dev agent table and `learning-a`; the existing agent columns are identical to before):
+
+| policy | practice on true gap, pooled (dev) | median student (dev) | learning gain, median / mean (learning-a, n=24) | gain > 0.05 |
+|---|---|---|---|---|
+| graph-rules | 1081/4385 (25%) | 22% | +0.415 / +0.370 | 24/24 |
+| baseline-rules (final answers) | 655/3257 (20%) | 20% | +0.389 / +0.288 | 17/24 |
+| random | 175/2462 (7%) | 5% | +0.242 / +0.248 | 24/24 |
+| fixed-sequence | 367/2706 (14%) | 12% | +0.323 / +0.263 | 17/24 |
+
+Breakdown added **after** seeing the table above (not part of the definitions), by where the gap lies:
+
+| gaps | graph-rules median / mean | baseline-rules median / mean |
+|---|---|---|
+| only in the three classic procedures' sub-skills (n=17) | +0.447 / +0.418 | +0.464 / +0.393 |
+| in a later procedure's sub-skill (n=7) | +0.296 / +0.254 | +0.000 / +0.034 |
+
+So the graph policy's learning-gain lead comes from reaching gaps in procedures the final-answers policy never
+offers (known before running, see the definitions). Where both can reach the gap, they are about equal. On dev
+the graph policy puts 25% of practice on the true gap against 20%: a small lead, while the final-answers policy
+reaches a correct stable diagnosis sooner (median 5.0 against 7.0 problems).

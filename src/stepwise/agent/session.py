@@ -69,11 +69,13 @@ def write_proposal(conn, alias: str, n: int, at: str, d: Decision, accepted: boo
 
 
 def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional[Recorder] = None,
-                max_tries: int = 3) -> RunResult:
-    """Run one policy on one simulated student in an (empty) store ``conn``."""
+                max_tries: int = 3, sim: Optional[SimStudent] = None) -> RunResult:
+    """Run one policy on one simulated student in an (empty) store ``conn``.
+    ``sim``: the simulated student to use (default: a new one from ``truth``); passing one lets the
+    evaluation read its hidden proficiency afterwards. It never reaches the store."""
     reg = default_registry()
     load_vocabulary(conn)
-    sim = SimStudent(truth, reg)
+    sim = sim if sim is not None else SimStudent(truth, reg)
     alias = truth.alias
     view = GraphView(conn, alias) if policy.view_kind == "graph" else BaselineView(conn, alias)
     result = RunResult(alias, policy.name, getattr(policy, "label", policy.name))

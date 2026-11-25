@@ -67,15 +67,15 @@ Students where shared and siloed differ (7):
 <!-- section: agents-dev -->
 ## Agents, split `dev` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split dev --agents` (23.8s).
-Median counts a run that never stabilises as budget + 1.
+Command: `python -m eval.run --split dev --agents` (22.3s).
+Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
 
-| policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | validator rejections | share of problems not long division |
-|---|---|---|---|---|---|---|---|
-| graph-rules | rule-based graph policy (deterministic, no LLM) | 17/18 | 7.0 | 7.6 | 17/18 | 0 | 39% |
-| baseline-rules | rule-based final-answers policy (deterministic, no LLM) | 17/18 | 5.0 | 6.6 | 17/18 | 0 | 35% |
-| random | random problem selection | 9/18 | 21.5 | 10.8 | 9/18 | 0 | 85% |
-| fixed-sequence | fixed easy-to-hard sequence | 17/18 | 8.0 | 9.2 | 15/18 | 0 | 65% |
+| policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
+|---|---|---|---|---|---|---|---|---|---|
+| graph-rules | rule-based graph policy (deterministic, no LLM) | 17/18 | 7.0 | 7.6 | 17/18 | 1081/4385 (25%) | 22% | 0 / 0 | 39% |
+| baseline-rules | rule-based final-answers policy (deterministic, no LLM) | 17/18 | 5.0 | 6.6 | 17/18 | 655/3257 (20%) | 20% | 0 / 0 | 35% |
+| random | random problem selection | 9/18 | 21.5 | 10.8 | 9/18 | 175/2462 (7%) | 5% | 0 / 0 | 85% |
+| fixed-sequence | fixed easy-to-hard sequence | 17/18 | 8.0 | 9.2 | 15/18 | 367/2706 (14%) | 12% | 0 / 0 | 65% |
 
 LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.
 
@@ -153,3 +153,15 @@ Median counts a run that never stabilises as budget + 1.
 | fixed-sequence | fixed easy-to-hard sequence | 17/18 | 10.0 | 10.9 | 17/18 | 0 | 65% |
 
 LLM agents: no recorded LLM runs for this split yet; run with `--live` and an API key to record them.
+
+<!-- section: learning-learning-a -->
+## Learning gain, split `learning-a` (24 gap students of the `learning` simulator, budget 24)
+
+Command: `python -m eval.agents --learning-gain learning-a`. Gain = hidden proficiency of the true gap skills after the last problem minus at the start, averaged over a student's gaps. The simulator learns from practice by design, so this shows that targeting has an effect in the model, not that real children learn faster.
+
+| policy | n | median gain | mean gain | students with gain > 0.05 |
+|---|---|---|---|---|
+| graph-rules | 24 | +0.415 | +0.370 | 24/24 |
+| baseline-rules | 24 | +0.389 | +0.288 | 17/24 |
+| random | 24 | +0.242 | +0.248 | 24/24 |
+| fixed-sequence | 24 | +0.323 | +0.263 | 17/24 |
