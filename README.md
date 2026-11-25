@@ -235,14 +235,12 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
 - **Experimental procedures.** Column addition and decimals are unit-tested and appear in the tracking variants,
   but no evaluated split plants gaps in them, so they have no diagnosis numbers (marked in the CLI and browser).
 - **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
-  core standards, Stepwise checks 7 step by step, 25 partly (one written method where any strategy counts,
-  or a smaller range of numbers) and 27 not at all: models, explanations, recognising, and operations it does
-  not offer (`src/stepwise/curriculum/coverage.py`, on `LearningComponent.stepwise_coverage`). Illustrative
+  core standards, Stepwise checks 7 step by step, 25 partly (one written method, or fewer numbers) and 27 not at
+  all: models, explanations, other operations (`curriculum/coverage.py`, `LearningComponent.stepwise_coverage`). Illustrative
   Mathematics teaches grade 4–5 division with partial quotients; Stepwise checks the standard long-division
   layout, which that curriculum reaches in grade 6.
-- **Misconception fits are checked against our own patterns**, the same ones that made the simulated errors
-  (numbers in the appendix). Real children make errors no pattern reproduces; those stay "possible" matches by
-  error type. 8 of 23 error types have no published match.
+- **Misconception fits are checked against our own patterns** (appendix). Real children make errors no pattern
+  reproduces; those stay "possible" matches by error type. 8 of 23 error types have no published match.
 - **Error labels are a best guess from one written value.** A single digit often fits several explanations,
   and the first matching rule wins: any wrong digit in a column that regroups is "regrouping missed", even
   after a correct borrow; a slip of one that equals a neighbouring column's result is called place value
@@ -254,6 +252,8 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
   (`zero_in_quotient`, `add_carry`; the graph policy finds them by probing); 2 true gaps ranked second.
 - The policies compared above are **deterministic rules**. The language-model agent (`agent/llm.py`, `--live`)
   records its decisions for keyless replay; no recorded runs are committed yet.
+- **Most judgement versions repeat the status.** Every version keeps the exact window it was judged on, so in
+  `class.rl` 4,304 of 5,128 later Mastery versions (84%) change only the evidence and its numbers, not the status.
 - **Students who learn are tracked worst**: 6 opportunities lag a changing state (appendix, section 3).
 - The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
   hands over a JSONL session that Python imports (see [docs/RELATE_NOTES.md](docs/RELATE_NOTES.md)).

@@ -599,3 +599,9 @@ procedures (a stable diagnosis for 122 of 144 against 84).*
   injected `fetch` fails it). `.github/workflows/pages.yml` builds and deploys `web/dist` and is skipped while
   the repository is private. Left for the author: make the repository public, set Pages source to "GitHub
   Actions", then the README and Devpost link get added once the page is live (no dead link before that).
+- E3: deferred by the author ("skip for now, I will do it later"); every student stays synthetic until then.
+- E5: declined by the author (keep r5): no rule change after the final run, and each version keeps the exact
+  window it was judged on (design rule 6). Recounted on the current class.rl: 4,304 of 5,128 later versions
+  repeat their predecessor's status; the README limits say so.
+- E6: not started ("only if everything else is finished"; first in the cut order).
+- docs/REVIEW_OUTCOME.md: the final report of the review (section 10 of the brief).
