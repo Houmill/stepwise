@@ -582,3 +582,20 @@ procedures (a stable diagnosis for 122 of 144 against 84).*
   failed there. The generator now writes LF bytes on every OS (output on macOS and Linux unchanged: `make data`
   still matches all 660 hashes) and `.gitattributes` keeps data files byte-exact on checkout. This touches
   `src/stepwise/synth/` after the final run; it changes no byte of the evaluated data.
+
+## Review Phase E (2026-11-25)
+
+- E1: README "Explore it yourself": three `relate` CLI commands on a copy of the demo store (root-cause paths, one
+  attempt with its replaced entries, one skill's judgement history over `SUPERSEDES`); `make verify-cli` runs the
+  block as written in bash and checks each output.
+- E2: `schema.RELATIONSHIPS` lists all 25 (from, type, to) relationships in three layers;
+  `scripts/schema_figure.py` draws docs/media/schema.svg with Graphviz. A test checks that the list equals the
+  relationships in the three committed stores plus a policy run (removing one entry fails it) and that the
+  committed .dot is current.
+- E4, prepared, not published: the repository is private, and the brief says to publish once it is public.
+  The built page's only requests are its own files (Vite preload, the wasm); the wasm imports no network function
+  (only crypto, clock, timezone and storage slots). The notice now says nothing is sent and the page makes no
+  requests once loaded; the e2e test asserts no request to another origin and none at all after loading (an
+  injected `fetch` fails it). `.github/workflows/pages.yml` builds and deploys `web/dist` and is skipped while
+  the repository is private. Left for the author: make the repository public, set Pages source to "GitHub
+  Actions", then the README and Devpost link get added once the page is live (no dead link before that).

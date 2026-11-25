@@ -11,8 +11,15 @@ const OUT = process.env.SESSION_OUT || resolve(here, "..", "test-results", "e2e-
 const ANSWERS = ["1", "4", "3", "5", "8", "32", "3", "6", "9", "36", "0", "0"];
 
 test("work a division, replace one entry, download the session", async ({ page }) => {
+  // nothing leaves the device: every request goes to the page's own origin, and none at all once it has loaded
+  const requests: string[] = [];
+  page.on("request", (r) => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
   await page.goto("/?procedure=long_division&operands=756,4&feedback=end");
   await expect(page.locator("body")).toHaveAttribute("data-graph", "ready");
+  await page.waitForLoadState("networkidle");
+  const origin = new URL(page.url()).origin;
+  expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
+  const loaded = requests.length;
   await page.fill("#alias", "e2e-01");
   await page.click("#new");
   const box = (i: number) => page.locator(`#grid input[data-step='${i}']`);
@@ -51,6 +58,7 @@ test("work a division, replace one entry, download the session", async ({ page }
   mkdirSync(dirname(OUT), { recursive: true });
   await download.saveAs(OUT);
   console.log(`session saved to ${OUT}`);
+  expect(requests.slice(loaded)).toEqual([]);
 });
 
 const SUBJECTS: { name: string; procedure: string; operands: string; answers: string[]; wrong: [number, string, string] }[] = [
