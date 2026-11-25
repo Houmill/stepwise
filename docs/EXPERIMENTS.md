@@ -111,3 +111,64 @@ Identical to the diagnosis-dev section of eval/results.md: yes
 all 30 dev students every Mastery version (skill, sequence, status, time, accuracy, opportunities, current), every
 diagnosis and baseline output and the dev table are identical with and without it. A deliberate leak (an edit
 before commit marking the entry wrong) makes it fail.
+
+
+## Hypotheses and analysis plan (fixed before any pilot data)
+
+Section 6 of the brief, unchanged (its table set as markdown):
+
+Write this section into docs/EXPERIMENTS.md and commit it before any file exists under data/pilot/.
+
+All comparisons are within person (using z_latency or within-person differences), so fast and slow people and different devices are not mixed. Entries with tab-away time or the idle flag are excluded. Warm-up problems are excluded.
+
+| # | Hypothesis | Measure | Role |
+|---|---|---|---|
+| H0 | Multiply steps take longer for larger tables (6 to 9) than smaller (2 to 5) | Difference in latency_first_key_ms | Positive control. A well-known effect. If it does not appear, timing capture is too noisy and no other timing result is interpreted. |
+| H1 | First entries that turn out wrong (given prior) follow longer hesitation than right ones, for the same step kind | z_latency, wrong versus right; AUC for predicting wrong from z_latency | Main |
+| H2 | Steps with edits before commit are more often wrong than steps without | Error rate by edits_before_commit > 0 | Main |
+| H3 | In step-feedback mode, the entry after "wrong" feedback is slower than the entry after "right" feedback | z_latency by after_feedback | Exploratory |
+| H4 | Rapid successive entries on one step (three or more within a short window, fixed in advance) occur in step-feedback mode and end on a correct value more often than first entries do | Count and outcome of such runs | Exploratory |
+| H5 | A sub-skill where a person is correct but slow in the first half has a higher error rate in the second half than one where they are correct and fast | Second-half error rate by first-half group | Exploratory |
+| H6 | An agent that can read behaviour predicts a person's second-half error skills better than the same agent without it | Share of named sub-skills with at least one second-half error, with versus without the behaviour tool, per participant | Exploratory (Experiment 5b) |
+
+Analysis rules:
+
+For each hypothesis report the effect size, a bootstrap confidence interval over participants, and how many participants show the predicted direction ("7 of 9").
+No extra thresholds, subgroups or exclusions beyond those written here. Anything added later is labelled "post hoc".
+With 6 to 10 people everything is exploratory. Say so in every summary.
+Build and test the whole pipeline on synthetic sessions with planted effects and on the author's self-pilot before opening the volunteers' data.
+
+Code: eval/behaviour.py, reading from Relate stores built by the importer, run as python -m eval.behaviour --stores <dir>, writing eval/behaviour_results.md.
+
+### Operational definitions (written with the plan, before any pilot data)
+
+These fill in what section 6 leaves open. Anything added after pilot data exists is labelled *post hoc*.
+
+- **Participants and exclusions.** One participant = one student alias. Warm-up = attempts marked
+  `"block": "warmup"` in `attempt_start` (the study mode writes this; without the mark, a participant's first three
+  attempts by start time). Excluded everywhere: warm-up attempts, entries with `away_ms > 0`, entries with
+  `idle_flag`. "First entry" = the first entry on a step (`is_first`); "wrong" = `correct_given_prior` false.
+- **Effect, interval, direction.** Each hypothesis gives one effect per participant; the reported effect size is
+  the mean over participants, with a 95% percentile bootstrap interval over participants (2,000 resamples, seed
+  20261212) and "k of n" participants whose own effect is in the predicted direction (strictly). A participant
+  without data for both sides of a comparison does not count for that hypothesis; n is reported.
+- **H0.** First entries on steps that exercise `mult_facts_high` (tables 6 to 9) against `mult_facts_low` (2 to
+  5): per participant, median `latency_first_key_ms` high minus low (ms); predicted > 0. H0 *appears* if the mean
+  is positive and its interval excludes 0; if not, no other timing result (H1, H3, H5) is interpreted.
+- **H1.** First entries with a `z_latency`: per participant, mean z of wrong minus mean z of right (predicted
+  > 0), and the AUC of z for telling wrong from right (Mann–Whitney; predicted > 0.5), both reported.
+- **H2.** First entries: per participant, error rate with `edits_before_commit > 0` minus error rate without, in
+  percentage points; predicted > 0.
+- **H3.** Step-feedback attempts, entries (first or not) with a `z_latency` and `after_feedback` right or wrong:
+  per participant, mean z after wrong minus mean z after right; predicted > 0.
+- **H4.** Rapid run = three or more entries on one step of a step-feedback attempt, each committed within
+  5,000 ms (`t`) of the one before. Per participant: number of runs in step mode and in end mode, and the share of
+  runs whose last entry is right (`correct_given_prior`) minus the participant's first-entry correct rate in
+  step mode; predicted > 0.
+- **H5.** Main block split in two halves by attempt order (first 12 and last 12 attempts after warm-up). A
+  sub-skill is *correct* in the first half for a participant when it has at least 3 first entries there, all right;
+  it is *slow* when their median `z_latency` is above 0, else *fast*. Per participant: second-half error rate on
+  first entries of slow-correct sub-skills minus that of fast-correct ones (percentage points); predicted > 0.
+- **H6** is scored in Experiment 5b, not by `eval/behaviour.py`: per participant, the share of the sub-skills the
+  agent names (up to three) that have at least one wrong first entry in the second half, with the behaviour tool
+  minus without; predicted > 0.
