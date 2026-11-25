@@ -20,12 +20,49 @@ graph = `root_cause` on the Relate store (prerequisite paths + evidence). A = lo
 | thin | 3 | – | – | – | 67% (2/3) | – | – | – | 0% (0/3) | – | – | 0% (0/3) | 17.6% (3/17) |
 | overall | 30 | 94% (17/18) | 94% (17/18) | 22% (2/9) | 67% (2/3) | 100% (18/18) | 100% (18/18) | 78% (7/9) | 0% (0/3) | 0% (0/18) | 100% (9/9) | 0% (0/3) | 8.2% (126/1538) |
 
+What the prerequisite path adds (review item C1; definitions in docs/IMPROVEMENT_LOG.md):
+
+| method | top-1 (gap students) | top-2 | FP (no-gap students) | abstain (thin data) |
+|---|---|---|---|---|
+| graph: `root_cause` (statuses + REQUIRES paths) | 94% (17/18) | 94% (17/18) | 22% (2/9) | 67% (2/3) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 94% (17/18) | 94% (17/18) | 22% (2/9) | 67% (2/3) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 94% (17/18) | 94% (17/18) | 11% (1/9) | 67% (2/3) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 100% (18/18) | 100% (18/18) | 78% (7/9) | 0% (0/3) |
+| Baseline B: final answers only | 0% (0/18) | 0% (0/18) | 100% (9/9) | 0% (0/3) |
+
+Students where the graph and the no-paths ablation name different skills (first two):
+
+- `dev-23` (two_gaps, truth ['quotient_estimate', 'mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_low', 'mult_facts_high']
+- `dev-30` (two_gaps, truth ['sub_regroup', 'sub_no_regroup']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
+
 Failures of the graph diagnosis:
 
 - `dev-06` (careless): truth gaps none; graph named ['add_carry', 'sub_no_regroup']; not enough evidence on ['add_no_carry']
 - `dev-17` (careless): truth gaps none; graph named ['place_value']; not enough evidence on ['zero_in_quotient']
 - `dev-24` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
 - `dev-26` (thin): truth gaps ['sub_regroup']; graph named ['sub_regroup']; not enough evidence on nothing
+
+<!-- section: silos-dev -->
+## Shared versus siloed evidence, split `dev` (review item C2)
+
+Command: `python -m eval.silos --split dev`. Definitions in docs/IMPROVEMENT_LOG.md.
+
+| evidence | gap skill leaves unknown: found / median problems | correct and stable (3 in a row): found / median problems | final top-1 correct | top-1 (all gap students, end) | FP (no-gap, end) | abstain (thin, end) |
+|---|---|---|---|---|---|---|
+| shared (product): one Skill node per sub-skill | 17/18 / 8 | 17/18 / 8 | 17/18 | 94% (17/18) | 22% (2/9) | 67% (2/3) |
+| siloed: evidence kept per procedure | 17/18 / 8 | 17/18 / 10 | 17/18 | 94% (17/18) | 33% (3/9) | 100% (3/3) |
+
+Split `dev`, 30 students (18 with a gap), each student's committed session in its own order (3–50 problems). Medians are over the students where the event happened. (37s)
+
+Students where shared and siloed differ (7):
+
+- `dev-06` (careless, truth none, 45 problems, long_division, multiplication, subtraction): shared names ['add_carry', 'sub_no_regroup'], known at None, stable at None; siloed names ['mult_facts_low', 'add_carry'], known at None, stable at None
+- `dev-12` (careless, truth none, 47 problems, long_division, multiplication, subtraction): shared names nothing, known at None, stable at None; siloed names ['sub_regroup'], known at None, stable at None
+- `dev-16` (single_gap, truth ['sub_no_regroup'], 50 problems, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at 5, stable at 5; siloed names ['sub_no_regroup'], known at 11, stable at 11
+- `dev-22` (single_gap, truth ['mult_facts_low'], 41 problems, long_division, multiplication, subtraction): shared names ['mult_facts_low', 'partial_products'], known at 8, stable at 17; siloed names ['mult_facts_low', 'partial_products'], known at 8, stable at 11
+- `dev-23` (two_gaps, truth ['quotient_estimate', 'mult_facts_low'], 46 problems, long_division, multiplication, subtraction): shared names ['mult_facts_low'], known at 7, stable at 7; siloed names ['mult_facts_low'], known at 8, stable at 8
+- `dev-26` (thin, truth ['sub_regroup'], 6 problems, long_division, multiplication, subtraction): shared names ['sub_regroup'], known at 6, stable at None; siloed names nothing, known at None, stable at None
+- `dev-30` (two_gaps, truth ['sub_regroup', 'sub_no_regroup'], 46 problems, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at 4, stable at 4; siloed names ['sub_regroup', 'sub_no_regroup'], known at 4, stable at 4
 
 <!-- section: agents-dev -->
 ## Agents, split `dev` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)

@@ -385,3 +385,64 @@ From a code review of 21ef038. `rules_version` stays r5: no status is computed d
 - Stores rebuilt. Every diagnosis in the three stores is identical before and after (including the procedures
   counted as practised). Dev diagnosis and agent tables unchanged. CLI/MCP parity check: ALL OK.
 
+
+## Review Phase C: what the graph contributes (2026-11-25, STEPWISE_REVIEW_PROMPT.md; dev only)
+
+Measurements, not tuning: no rule, query, classifier or simulator changes. Both methods were defined and written
+here **before** any of their numbers were looked at. All code is in `eval/`.
+
+**C1 definitions** (`eval/ablations.py`, reported by `python -m eval.run --split dev`):
+- *no-paths*: the identical current Mastery statuses; candidate causes are all sub-skills (not whole-procedure
+  skills) currently `struggling`, ranked by first-entry accuracy (lower first, then skill id). No REQUIRES
+  traversal. Scored exactly like the graph method (top-1, top-2, FP, abstain).
+- *A, thresholded*: Baseline A's all-time first-entry accuracy per skill, but a skill is named only with at least
+  `min_opportunities` (6) first entries and accuracy at most `struggling_max_accuracy` (0.60), lowest first. The
+  original Baseline A is kept and relabelled "names any skill below mastered".
+- Expectation stated before running: since r2 the graph names the lowest-accuracy struggling node on each path,
+  and the globally weakest struggling sub-skill is always the weakest node of its own path, so graph and
+  no-paths should agree on top-1, FP and abstention; they can differ only in which skills appear after the first.
+
+**C2 definitions** (`eval/silos.py`, `python -m eval.silos --split dev`):
+- Same problem sequences: each dev student's committed session, imported one attempt at a time.
+- *shared* (the product): one store; every procedure's steps feed the same sub-skill judgements.
+- *siloed*: one store per procedure, each holding only that procedure's attempts, so a `subtract` step in long
+  division and a regrouping column in subtraction never count toward the same `sub_regroup` judgement. Mastery
+  rules, root cause and ranking are the product's, run unchanged in each silo store. The siloed diagnosis merges
+  the silos' causes, ranked as the product ranks them (accuracy, then skills explained, depth, id).
+- Metrics after each problem k, on the 18 gap students: (1) problems until a true gap skill first leaves `unknown`
+  (shared: its judgement in the one store; siloed: in any silo); (2) problems until the diagnosis is correct and
+  stable (top-1 a true gap on 3 consecutive problems, as in the agent table); (3) final top-1 correct. Also, at the
+  end of the session for all 30 students: top-1, FP and abstention, as in the diagnosis table.
+
+**C1 result** (dev, rules r5; `python -m eval.run --split dev`):
+
+| method | top-1 | top-2 | FP | abstain |
+|---|---|---|---|---|
+| graph (`root_cause`) | 94% (17/18) | 94% (17/18) | 22% (2/9) | 67% (2/3) |
+| no-paths ablation | 94% (17/18) | 94% (17/18) | 22% (2/9) | 67% (2/3) |
+| Baseline A thresholded | 94% (17/18) | 94% (17/18) | 11% (1/9) | 67% (2/3) |
+| Baseline A (names any skill below mastered) | 100% (18/18) | 100% (18/18) | 78% (7/9) | 0% (0/3) |
+
+As expected before running: the path changes no headline number. The graph and the no-paths ablation differ for
+2 students, both two-gap students (dev-23, dev-30), only in the second skill: the path removes the other true gap
+from the list because it lies on the same path. The thresholded Baseline A matches the graph's top-1 with one false
+positive fewer. So on these data the accuracy, false-positive and abstention numbers come from the evidence rules
+(window, 6-opportunity minimum, struggling threshold), not from REQUIRES traversal. What the path does add is not
+measured by these columns: the explanation (`long_division -> sub_regroup`, which struggling skills a cause
+explains) and the unresolved prerequisites beneath a cause, which the graph policy probes.
+
+**C2 result** (dev, `python -m eval.silos --split dev`, committed sessions, 3–50 problems):
+
+| evidence | gap leaves unknown: found / median | correct and stable: found / median | final correct | FP (end) | abstain (end) |
+|---|---|---|---|---|---|
+| shared (product) | 17/18 / 8 | 17/18 / 8 | 17/18 | 22% (2/9) | 67% (2/3) |
+| siloed per procedure | 17/18 / 8 | 17/18 / 10 | 17/18 | 33% (3/9) | 100% (3/3) |
+
+A small effect, in both directions. Shared evidence makes the diagnosis stable sooner for dev-16 (5 vs 11 problems)
+and dev-23 (7 vs 8), later for dev-22 (17 vs 11); one careless student fewer gets a false alarm (dev-12). Siloed
+abstains on all three thin-data students, because no single procedure reaches 6 opportunities; shared names
+dev-26's true `sub_regroup` gap from 6 problems, which the abstention metric counts against it. The committed
+sessions are about half long division, so most gaps already gather enough evidence inside one procedure.
+
+Not run, and stated as such: C2 over the agent policies' sequences, where switching procedure is the point. It
+was not in the definitions above, so it is not added after seeing these numbers without the author's decision.
