@@ -14,7 +14,6 @@ web/dist/
 web/test-results/
 web/playwright-report/
 .DS_Store
-.env
 /class.rl
 /thin.rl
 /mine.rl
@@ -28,3 +27,6 @@ stepwise-session-*.jsonl
 /data/truth/*-a/
 /data/truth/*-b/
 /.cache/
+
+# Environment
+.env

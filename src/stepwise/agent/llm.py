@@ -77,6 +77,8 @@ class LLMAgent:
     def __init__(self, kind: str = "graph", model: Optional[str] = None, max_turns: int = 8):
         import anthropic  # optional dependency: pip install -e ".[live]"
 
+        from ..env import load_env
+        load_env()  # ANTHROPIC_API_KEY / ANTHROPIC_MODEL from the root .env; the shell wins
         self.client = anthropic.Anthropic()
         self.kind = kind
         self.view_kind = kind

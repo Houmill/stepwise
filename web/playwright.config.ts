@@ -1,4 +1,11 @@
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "@playwright/test";
+
+// Settings come from the repository's root .env (see .env.example); variables set in the shell win.
+const rootEnv = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".env");
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 // Locally: PW_CHANNEL=chrome uses the installed Google Chrome (no browser download).
 // CI: `npx playwright install --with-deps chromium` first.

@@ -95,7 +95,8 @@ copy stores\student_single_gap.rl work.rl
 ```
 
 CI runs both blocks as written from a fresh clone on all three systems (`scripts/quickstart.py`). The last command
-prints the screenshot above. Only the optional live language-model mode needs Python 3.10+.
+prints the screenshot above. Only the optional live language-model mode needs Python 3.10+ and a key: run
+`cp .env.example .env`, then fill in `ANTHROPIC_API_KEY` (`.env` is git-ignored; the shell's variables win).
 
 More to try (each on a **copy**, because a store opened by one process is locked for all others):
 
@@ -248,14 +249,13 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   after a correct borrow; a slip of one that equals a neighbouring column's result is called place value
   (about 1 in 8); a wrong digit in a multiplication column fits some neighbouring fact about 7 times in 10.
   A step also counts for one skill only (a multiplication step with a carry counts for carrying, whatever
-  went wrong), and trivial steps (0 × the divisor, subtracting 0) count as opportunities. About 8% of wrong
-  entries stay `E_UNCLASSIFIED`.
+  went wrong), and trivial steps (0 × the divisor, subtracting 0) count. 8% of wrong entries are `E_UNCLASSIFIED`.
 - **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
   a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
   a true gap ranked second (test, `mult_facts_high`).
 - The agents compared above are **deterministic rule policies**. The language-model agent (`agent/llm.py`: same
-  prompt and model for graph and baseline, different tools) runs with `--live` and an API key and records its
-  decisions for keyless replay. No recorded LLM runs are committed yet.
+  prompt and model for graph and baseline, different tools) runs with `--live` and the key from `.env`, and
+  records its decisions for keyless replay. No recorded LLM runs are committed yet.
 - **Students who learn are tracked worst**: on the held-out learning split the rule detects 33% of the moments a
   skill is truly a gap and only 20% of its flags there are real, because 6 opportunities lag a changing state.
 - The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
