@@ -29,3 +29,65 @@ unchanged):
 
 The raw stream stays on the Attempt as `behaviour_log`, compact JSON `[t, code, step, value]`; there are no
 behaviour nodes. The teacher store receives none of it.
+
+## Experiment 0: instrumentation (no participants)
+
+Run on 2026-11-25: `cd web && npm run instrument` (Playwright, headless Chromium 159 on one Mac; two problems of
+each of the seven procedures, one with end feedback and one with step feedback, per input method), then
+`python -m eval.instrumentation`. The driver waits 150, 400 or 800 ms between focusing a box and the first key,
+100 ms between keys, edits every fourth box (digit, delete, digit), and hides the tab for 1,000 ms on one box per
+procedure. Touch is Chromium's mobile emulation (coarse pointer, taps), and the hidden tab is emulated in the page
+(headless Chromium never hides a page): neither is a real phone or a real tab switch.
+
+Timing error = captured interval − driver interval, in ms (driver clock read before each action):
+
+| input | interval | n | median abs | 95th pct abs | max abs | mean (bias) |
+|---|---|---|---|---|---|---|
+| keyboard | focus to first key | 70 | 4 | 5 | 9 | +4 |
+| keyboard | first key to commit | 77 | 1 | 2 | 3 | -1 |
+| keyboard | between keys | 91 | 0 | 2 | 4 | -0 |
+| keyboard | hidden-tab time (`away_ms`) | 7 | 3 | 6 | 6 | -3 |
+| keyboard | focus to first key, with a hidden tab | 7 | 8 | 10 | 10 | +8 |
+| touch | focus to first key | 70 | 4 | 5 | 6 | +4 |
+| touch | first key to commit | 77 | 1 | 2 | 3 | -1 |
+| touch | between keys | 92 | 1 | 1 | 2 | -0 |
+| touch | hidden-tab time (`away_ms`) | 7 | 3 | 4 | 4 | -3 |
+| touch | focus to first key, with a hidden tab | 7 | 7 | 9 | 9 | +7 |
+
+| input | `session_start.input` | edits counted right | changed-before-commit right |
+|---|---|---|---|
+| keyboard | `keyboard` | 77/77 | 77/77 |
+| touch | `touch` | 77/77 | 77/77 |
+
+Events per problem (all events of the attempt, behaviour included; mean over problems):
+
+| procedure | feedback | problems | entries per problem | events per problem |
+|---|---|---|---|---|
+| addition | end | 2 | 4.0 | 24.0 |
+| addition | step | 2 | 5.0 | 34.0 |
+| decimals | end | 2 | 4.5 | 26.5 |
+| decimals | step | 2 | 6.0 | 36.0 |
+| fraction_addsub | end | 2 | 7.0 | 39.0 |
+| fraction_addsub | step | 2 | 7.0 | 42.0 |
+| fraction_multiply | end | 2 | 4.0 | 24.0 |
+| fraction_multiply | step | 2 | 4.0 | 28.0 |
+| long_division | end | 2 | 10.0 | 55.5 |
+| long_division | step | 2 | 8.0 | 51.0 |
+| multiplication | end | 2 | 3.0 | 18.0 |
+| multiplication | step | 2 | 8.0 | 52.5 |
+| subtraction | end | 2 | 3.0 | 18.0 |
+| subtraction | step | 2 | 3.5 | 24.0 |
+
+Store size, the same session imported without (format 1) and with behaviour:
+
+| input | attempts | entries | bytes without | bytes with | extra bytes per entry |
+|---|---|---|---|---|---|
+| keyboard | 14 | 77 | 729,088 | 798,720 | 904 |
+| touch | 14 | 77 | 737,280 | 806,912 | 904 |
+
+**Decision.** Nothing is too noisy to use at this level: every timing error is at most 10 ms, against
+think times of hundreds of milliseconds and the 5-second pauses the hypotheses are about, and hidden-tab time is
+removed from the latency (the errors with a hidden tab stay under 10 ms). The positive bias on focus to first key
+(+4 ms) is the driver's own dispatch time of a key. Two limits stay: this is the timing of an automated browser,
+not of people on their own devices, and real on-screen keyboards (autocorrect, predictive text) were not tested.
+Behaviour adds about 900 bytes per entry to a student store.
