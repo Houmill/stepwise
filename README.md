@@ -58,7 +58,7 @@ small times tables (6 of the last 12 first entries wrong). On dev, 9 of the 18 c
 | Teacher store (`stores/class.rl`) | single-file `.rl`, built by merging student summaries | a statement cannot read two stores, and the teacher gets judgements and cited evidence only, never raw steps |
 | Evaluation and policy runs | in-memory (`:memory:`) | each simulated student gets a fresh, isolated store |
 | Browser practice tool (`web/`) | WebAssembly (`@relate/relate-wasm` 1.2.0), in memory | live graph of the attempt as the student types |
-| External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-with-an-agent-mcp-optional)) |
+| External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-it-yourself-relate-cli-or-mcp-optional)) |
 
 What the graph models (full table in [docs/DESIGN.md](docs/DESIGN.md)): `Student`, `Skill` (52 standards and 26
 sub-skills), `LearningComponent`, `Lesson`, `Misconception`, `Procedure`, `Problem`, `Attempt`, `Step`, `Entry`, `ErrorType`, `Mastery`, `Proposal`. Every write is
@@ -131,32 +131,34 @@ cd web && npm ci && npm run dev        # open the printed URL
 Pick a procedure, fill the boxes (Enter or Tab commits a box, and going back to change one is recorded as a
 replacement), and watch the attempt's graph grow on the right: steps, entries, replacements, error types and
 skills. **Download session** saves the events as JSONL, which then becomes a student store:
-
-```
-python -m stepwise import-session stepwise-session-*.jsonl --store mine.rl
-python -m stepwise diagnose --store mine.rl
-```
+`python -m stepwise import-session stepwise-session-*.jsonl --store mine.rl`, then `diagnose --store mine.rl`.
 
 ![Browser practice tool: a long division with one replaced entry and the live graph](docs/media/practice.png)
 
 `npm test` checks that the TypeScript step engines agree with the Python ones on 165 shared problems and 1,219
 judged entries. `npm run e2e` drives a real browser through a division with one replaced entry.
 
-### Explore with an agent (MCP, optional)
+### Explore it yourself (Relate CLI or MCP, optional)
 
-With the Relate CLI installed ([install page](https://relatedb.ai/docs/get-started/install)), any MCP client can
-query a store read-only through two tools, `read_cypher` and `get_schema`. For example, in Claude Code:
+With the Relate CLI installed ([install page](https://relatedb.ai/docs/get-started/install)), on a copy of a store:
 
+```bash
+cp stores/student_single_gap.rl explore.rl
+relate --database explore.rl --read-only --param alias=dev-18 "$(cat queries/root_cause.cypher)"   # the root-cause paths
+relate --database explore.rl --read-only "MATCH (:Attempt {id: 'dev-18-a007'})-[:HAS_STEP]->(s:Step)-[:HAS_ENTRY]->(e:Entry)
+  OPTIONAL MATCH (e)-[:SHOWS]->(t:ErrorType) OPTIONAL MATCH (e)-[:REPLACED_BY]->(n:Entry)
+  RETURN s.index AS step, s.kind AS kind, e.value AS wrote, e.expected_given_prior AS expected, t.id AS error,
+         n.value AS replaced_by ORDER BY e.at"                                                  # one attempt, with corrections
+relate --database explore.rl --read-only "MATCH (:Student {alias: 'dev-18'})-[:HAS]->(m:Mastery)-[:OF]->(:Skill {id: 'sub_regroup'})
+  OPTIONAL MATCH (m)-[:SUPERSEDES]->(old:Mastery) RETURN m.seq AS version, m.as_of AS as_of, m.status AS status,
+         m.first_entry_accuracy AS accuracy, old.seq AS supersedes ORDER BY version"            # one skill's judgement history
 ```
-cp stores/class.rl class.rl
-claude mcp add stepwise-class -- relate serve --mcp stdio --database "$PWD/class.rl" --read-only
-```
 
-Then ask, for example: *"Which sub-skills block the most students, and what evidence supports each?"* The
-named queries in `queries/` are good starting points. Stepwise itself does not need the CLI.
-`python scripts/verify_relate_cli.py` checks that the CLI and the MCP server return exactly the Python rows for
-every named query on every committed store. The CLI sends anonymous usage metrics unless you set
-`DO_NOT_TRACK=1` or run `relate telemetry off`; the script sets `DO_NOT_TRACK=1`.
+Any MCP client can query a store the same way through `read_cypher` and `get_schema`, for example in Claude Code:
+`claude mcp add stepwise-class -- relate serve --mcp stdio --database "$PWD/class.rl" --read-only` (on a copy of
+`stores/class.rl`), then ask *"Which sub-skills block the most students, and what evidence supports each?"*
+`make verify-cli` runs the commands above and checks that CLI and MCP server return exactly the Python rows for every
+named query on every store. The CLI sends anonymous usage metrics unless `DO_NOT_TRACK=1` (the script sets it).
 
 ## Where the data lives
 

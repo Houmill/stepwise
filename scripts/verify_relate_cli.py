@@ -4,7 +4,8 @@ For every committed store and every named query, the result from the Python libr
 with the result from the `relate` CLI, each on its own temp copy (a store is locked by whichever process opens
 it). Then the other direction: the CLI writes to a copy and Python reads the write back. Last, the MCP server
 (`relate serve --mcp stdio --read-only`) on a copy of the class store: every named query through its
-`read_cypher` tool gives the Python rows, `get_schema` lists our labels, and a write is refused.
+`read_cypher` tool gives the Python rows, `get_schema` lists our labels, and a write is refused. Also the README's
+"Explore it yourself" commands, run exactly as written in bash on a fresh copy, must each print what they promise.
 
     python scripts/verify_relate_cli.py            # prints OK/FAIL per check, exit 1 on any FAIL
 
@@ -177,6 +178,40 @@ def check_mcp(tmp: Path) -> None:
     print()
 
 
+EXPLORE_EXPECT = [  # (what the README comment promises, text every run must print)
+    ("root-cause paths", ["sub_regroup", "long_division", "Subtraction with regrouping"]),
+    ("one attempt, with corrections", ["E_SUB_BASIC", "replaced_by", "bring_down"]),
+    ("judgement history", ["struggling", "supersedes", "version"]),
+]
+
+
+def check_readme_explore(tmp: Path) -> None:
+    """Run the README's Explore-it-yourself block line by line, as a reader would paste it."""
+    import re
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = readme.split("### Explore it yourself", 1)[1]
+    block = re.search(r"```bash\n(.*?)```", section, re.S).group(1)
+    work = tmp / "explore"
+    work.mkdir()
+    shutil.copytree(ROOT / "stores", work / "stores")
+    shutil.copytree(ROOT / "queries", work / "queries")
+    commands, cur = [], ""
+    for line in block.splitlines():  # a command continues while its double quotes are unbalanced
+        cur = f"{cur}\n{line}" if cur else line
+        if cur.count('"') % 2 == 0:
+            commands.append(cur)
+            cur = ""
+    env = {**ENV, "PATH": f"{Path(RELATE).parent}{os.pathsep}{ENV.get('PATH', '')}"}
+    runs = [subprocess.run(["bash", "-c", c], cwd=work, capture_output=True, text=True, env=env, timeout=120)
+            for c in commands]
+    check("README explore: the copy command runs", runs[0].returncode == 0, runs[0].stderr.strip()[:100])
+    for (label, needles), r in zip(EXPLORE_EXPECT, runs[1:]):
+        missing = [n for n in needles if n not in r.stdout]
+        check(f"README explore: {label}", r.returncode == 0 and not missing,
+              f"{len(r.stdout.splitlines())} lines" + (f", missing {missing}" if missing else "") + (f", {r.stderr.strip()[:100]}" if r.returncode else ""))
+    check("README explore: four commands", len(commands) == 1 + len(EXPLORE_EXPECT), str(len(commands)))
+
+
 def main() -> int:
     out = subprocess.run([RELATE, "--version"], capture_output=True, text=True, env=ENV)
     print(f"CLI: {out.stdout.splitlines()[0] if out.returncode == 0 else 'NOT FOUND at ' + RELATE}")
@@ -216,6 +251,9 @@ def main() -> int:
         check("Python reads the CLI's write", got == [{"text": "written by the relate CLI", "n": 3}], f"{got}, {total} nodes")
         print()
         check_mcp(tmp)
+        print()
+        print("== README: Explore it yourself")
+        check_readme_explore(tmp)
     print(f"{'ALL OK' if not FAILS else str(len(FAILS)) + ' FAILED: ' + ', '.join(FAILS)}")
     return 1 if FAILS else 0
 
