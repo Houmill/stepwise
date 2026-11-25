@@ -11,6 +11,10 @@ Event format (one JSON object per line):
   {"type":"entry","attempt_id":..,"entry_id":..,"step_index":i,"step_kind":k,"value":"35",
    "at":iso,"ms_since_prev":4200,"replaces":null|entry_id}
   {"type":"attempt_end","attempt_id":..,"at":iso}
+
+Format 2 (browser, behaviour capture) adds session_start, focus, blur, key, feedback_shown and visibility events
+and a ``t`` on entries; see graph/behaviour.py. They give derived measures on Entry and a compact log on Attempt,
+which no rule reads. A format 1 file (no session_start) imports exactly as before.
 """
 
 from __future__ import annotations
@@ -26,6 +30,7 @@ from ..procedures import Procedure, default_registry, get
 from ..procedures.base import ConstraintError, Context, as_int, norm, same
 from ..procedures.fits import fitting_bugs
 from ..rules.mastery import load_config, recompute_mastery
+from . import behaviour as bh
 from .schema import load_vocabulary
 from .store import transaction
 
@@ -49,6 +54,7 @@ class JudgedEntry:
     error_type: Optional[str]
     idle_flag: bool
     fits: List[str] = field(default_factory=list)  # bug models that reproduce the value exactly
+    measures: Optional[Dict[str, Any]] = None  # behaviour measures (format 2 only); recorded, never judged on
 
 
 @dataclass
@@ -66,6 +72,7 @@ class JudgedAttempt:
     final_correct: bool
     steps: List[Dict[str, Any]] = field(default_factory=list)
     entries: List[JudgedEntry] = field(default_factory=list)
+    session: Optional[Dict[str, Any]] = None  # format 2: session_id, input, viewport, behaviour_log
 
 
 def canon_time(value: Any, where: str) -> str:
@@ -110,17 +117,33 @@ def group_attempts(events: Iterable[dict], skipped: Optional[List[dict]] = None)
     the middle of a problem, before that was fixed, holds such entries.)"""
     attempts: Dict[str, Dict[str, Any]] = {}
     order: List[str] = []
+    sessions: List[Dict[str, Any]] = [{"start": None, "visibility": []}]  # index 0: before any session_start
     for ev in events:
         if not isinstance(ev, dict):
             raise ImportError_(f"an event must be a JSON object, got {ev!r}")
         t = ev.get("type")
         aid = ev.get("attempt_id")
-        if t in ("attempt_start", "entry") and not aid:
+        if t in ("attempt_start", "entry") + bh.ATTEMPT_EVENTS and not aid:
             raise ImportError_(f"{t} event without attempt_id")
-        if t == "attempt_start":
+        if t == "session_start":
+            fmt = ev.get("format", bh.FORMAT)
+            if not isinstance(fmt, int) or fmt > bh.FORMAT:
+                raise ImportError_(f"event format {fmt!r} is newer than this importer reads ({bh.FORMAT})")
+            sessions.append({"start": ev, "visibility": []})
+        elif t == "visibility":
+            if ev.get("t") is not None:
+                sessions[-1]["visibility"].append(ev)
+        elif t in bh.ATTEMPT_EVENTS:
+            if aid not in attempts:
+                if skipped is None:
+                    raise ImportError_(f"{t} event for unknown attempt {aid}")
+                skipped.append(ev)
+                continue
+            attempts[aid]["behaviour"].append(ev)
+        elif t == "attempt_start":
             if aid in attempts:
                 continue
-            attempts[aid] = {"start": ev, "entries": [], "end": None}
+            attempts[aid] = {"start": ev, "entries": [], "end": None, "behaviour": [], "session": sessions[-1]}
             order.append(aid)
         elif t == "entry":
             if aid not in attempts:
@@ -156,6 +179,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         _need(ev, "step_index", f"{aid}: entry")
         ev["at"] = canon_time(_need(ev, "at", f"{aid}: entry"), f"{aid}: entry")
     entries = sorted(raw["entries"], key=lambda e: (e["at"], e.get("seq", 0)))
+    timed: List[dict] = []  # format 2: entries with their session time, for the behaviour measures
     ids_on_step: Dict[int, List[str]] = {}
     latest: Dict[int, str] = {}
     seen_steps: set = set()
@@ -192,6 +216,8 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         if ev.get("replaces") and ev["replaces"] not in ids_on_step.get(i, []):
             raise ImportError_(f"{aid}: entry {eid} replaces {ev['replaces']!r}, which is not an earlier entry on step {i}")
         ids_on_step.setdefault(i, []).append(eid)
+        if ev.get("t") is not None:
+            timed.append({"entry_id": eid, "t": ev["t"], "step_index": i, "value": value})
         judged.append(JudgedEntry(
             id=eid,
             step_index=i,
@@ -210,6 +236,20 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
         latest[i] = value
     end = raw.get("end") or {}
     ended_at = canon_time(end["at"], aid) if end.get("at") else (judged[-1].at if judged else started_at)
+    session = None
+    sess = raw.get("session") or {}
+    if sess.get("start") is not None or raw.get("behaviour") or timed:
+        vis = sess.get("visibility", [])
+        measures = bh.entry_measures(timed, raw.get("behaviour", []), vis)
+        for j in judged:
+            j.measures = measures.get(j.id)
+        ts = [e["t"] for e in timed] + [e["t"] for e in raw.get("behaviour", []) if e.get("t") is not None]
+        if end.get("t") is not None:
+            ts.append(end["t"])
+        start_ev = sess.get("start") or {}
+        session = {"session_id": start_ev.get("session_id"), "input": start_ev.get("input"),
+                   "viewport": start_ev.get("viewport"),
+                   "behaviour_log": bh.compact_log(raw.get("behaviour", []), vis, (min(ts), max(ts)) if ts else None)}
     return JudgedAttempt(
         id=aid,
         student=start["student"],
@@ -227,6 +267,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             "expected_abs": s.expected, "expected_given_prior": first_gp.get(s.index),
         } for s in steps_abs],
         entries=judged,
+        session=session,
     )
 
 
@@ -285,6 +326,18 @@ def write_attempt(conn, ja: JudgedAttempt) -> None:
             "MERGE (s)-[:HAS_ENTRY]->(e)",
             {"rows": erows},
         )
+    if ja.session is not None:  # format 2 only, so a format 1 file writes exactly the graph it always did
+        conn.execute("MATCH (a:Attempt {id: $aid}) SET a.session_id = $s.session_id, a.input = $s.input, "
+                     "a.viewport = $s.viewport, a.behaviour_log = $s.behaviour_log", {"aid": ja.id, "s": ja.session})
+        mrows = [{"id": e.id, **e.measures} for e in ja.entries if e.measures]
+        if mrows:
+            conn.execute(
+                "UNWIND $rows AS r MATCH (e:Entry {id: r.id}) SET e.t = r.t, "
+                "e.latency_first_key_ms = r.latency_first_key_ms, e.typing_ms = r.typing_ms, "
+                "e.edits_before_commit = r.edits_before_commit, e.changed_before_commit = r.changed_before_commit, "
+                "e.away_ms = r.away_ms, e.after_feedback = r.after_feedback",
+                {"rows": mrows},
+            )
     reps = [{"old": e.replaces, "new": e.id} for e in ja.entries if e.replaces]
     if reps:
         conn.execute(
@@ -353,6 +406,8 @@ def import_events(conn, events: List[dict], registry: Optional[Dict[str, Procedu
                 recompute_mastery(conn, ja.student, ja.ended_at, cfg, registry)
     for alias in aliases:
         link_timeline(conn, alias)
+        if any(j.session is not None and j.student == alias for j in judged):
+            bh.update_z_latency(conn, alias)
     return judged
 
 

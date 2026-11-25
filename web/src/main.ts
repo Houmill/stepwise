@@ -1,5 +1,6 @@
 import { JudgedEntry, PROCEDURES, Problem, RawEntry, Step, judgeEntries } from "./engine";
 import { openGraph, readAttempt, writeAttempt } from "./graph";
+import { Capture, Ev, keysFromInput } from "./capture";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const STORE_KEY = "stepwise.session.v1";
@@ -46,9 +47,22 @@ function save() {
   localStorage.setItem(STORE_KEY, JSON.stringify(events));
 }
 
+// Event format 2: behaviour events and `t` (ms since this page's session started), see capture.ts.
+const capture = new Capture(
+  () => performance.now(),
+  (ev: Ev) => { events.push(ev as Event); save(); },
+  () => ({
+    student: currentAlias(),
+    input: matchMedia("(pointer: coarse)").matches ? "touch" : "keyboard",
+    viewport: `${innerWidth}x${innerHeight}`,
+    feedback: ($("feedback") as HTMLSelectElement).value,
+  }),
+  () => new Date().toISOString(),
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+);
+
 function emit(ev: Event) {
-  events.push(ev);
-  save();
+  capture.emit(ev);
 }
 
 function now(): string {
@@ -122,6 +136,8 @@ function renderGrid() {
   }
   // inputs in step order, so Tab follows the procedure
   const boxes = lay.cells.filter((x) => x.step !== undefined).sort((x, y) => x.step! - y.step!);
+  const aid = cur.id;
+  const attempt = cur;
   for (const cell of boxes) {
     const st = cur.steps[cell.step!];
     const wrap = document.createElement("div");
@@ -143,7 +159,11 @@ function renderGrid() {
     input.maxLength = decimal ? 8 : 6;
     // Digits only (and a point in decimal boxes): a stray letter is a typo, not evidence about a skill.
     // A decimal comma is written as a point, so "3,10" is judged as the 3.10 the student meant.
-    input.addEventListener("input", () => {
+    input.addEventListener("input", (e) => {
+      if (!attempt.done) {
+        const ie = e as InputEvent;
+        for (const k of keysFromInput(ie.inputType || "", ie.data)) capture.attempt(aid, { type: "key", step_index: st.index, ...k });
+      }
       const clean = decimal ? input.value.replace(/,/g, ".").replace(/[^0-9.]/g, "") : input.value.replace(/[^0-9]/g, "");
       if (clean !== input.value) input.value = clean;
     });
@@ -156,7 +176,11 @@ function renderGrid() {
         focusNext(st.index);
       }
     });
-    input.addEventListener("blur", () => commit(st.index, input.value));
+    input.addEventListener("focus", () => { if (!attempt.done) capture.attempt(aid, { type: "focus", step_index: st.index }); });
+    input.addEventListener("blur", () => {
+      commit(st.index, input.value);
+      if (!attempt.done) capture.attempt(aid, { type: "blur", step_index: st.index });
+    });
     wrap.appendChild(input);
     place(wrap, cell.r, cell.c, cell.w ?? 1);
     grid.appendChild(wrap);
@@ -179,15 +203,22 @@ function commit(index: number, raw: string) {
   if (!cur.started) {
     emit(cur.start);
     cur.started = true;
+    capture.started(cur.id);
   }
   emit({ type: "entry", attempt_id: cur.id, entry_id: entry.entry_id, step_index: index,
-    step_kind: cur.steps[index].kind, value, at: entry.at, ms_since_prev: t - cur.lastAt, replaces: prev ? prev.entry_id : null });
+    step_kind: cur.steps[index].kind, value, at: entry.at, ms_since_prev: t - cur.lastAt, replaces: prev ? prev.entry_id : null,
+    t: capture.t() });
   cur.lastAt = t;
   cur.entries.push(entry);
   cur.committed[index] = value;
   const box = document.querySelector(`#grid .box[data-step='${index}']`);
   if (prev) box?.classList.add("changed");
-  if (cur.feedback === "step") markBoxes();
+  if (cur.feedback === "step") {
+    markBoxes();
+    const shown = [...judged().judged].reverse().find((e) => e.step_index === index);
+    if (shown && shown.correct_given_prior !== null)
+      capture.attempt(cur.id, { type: "feedback_shown", step_index: index, correct: shown.correct_given_prior });
+  }
   refreshGraph();
 }
 
@@ -208,10 +239,13 @@ function markBoxes() {
 function finish() {
   if (!cur || cur.done) return;
   document.querySelectorAll<HTMLInputElement>("#grid input").forEach((i) => commit(Number(i.dataset.step), i.value));
-  cur.done = true;
-  if (cur.started) emit({ type: "attempt_end", attempt_id: cur.id, at: now() });
-  markBoxes();
   const { judged: j, finalCorrect } = judged();
+  if (cur.started) {
+    capture.attempt(cur.id, { type: "feedback_shown", step_index: null, correct: finalCorrect });
+    emit({ type: "attempt_end", attempt_id: cur.id, at: now(), t: capture.t() });
+  }
+  cur.done = true;
+  markBoxes();
   // With a right answer an empty box (a carry done in the head) is not worth flagging.
   document.querySelectorAll<HTMLElement>("#grid .box").forEach((b) =>
     b.classList.toggle("empty", !finalCorrect && !b.querySelector("input")?.value.trim()));
@@ -344,6 +378,7 @@ $("clear").addEventListener("click", () => {
   if (confirm("Delete the stored session from this browser?")) {
     events = [];
     save();
+    capture.reset();
     // The problem on screen began in the deleted events; its later entries would have no attempt_start
     // and the importer would refuse the whole file. Start a fresh problem instead.
     cur = null;
@@ -351,6 +386,7 @@ $("clear").addEventListener("click", () => {
     setResult("Stored session cleared. A new problem was started.", "");
   }
 });
+document.addEventListener("visibilitychange", () => capture.visibility(document.hidden ? "hidden" : "visible"));
 const params = new URLSearchParams(location.search);
 if (params.get("procedure")) ($("procedure") as HTMLSelectElement).value = params.get("procedure")!;
 if (params.get("operands")) ($("operands") as HTMLInputElement).value = params.get("operands")!;

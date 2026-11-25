@@ -59,6 +59,15 @@ test("work a division, replace one entry, download the session", async ({ page }
   await download.saveAs(OUT);
   console.log(`session saved to ${OUT}`);
   expect(requests.slice(loaded)).toEqual([]);
+  // event format 2: session_start first, behaviour events, and a session time on every entry
+  const evs = readFileSync(OUT, "utf-8").trim().split("\n").map((l) => JSON.parse(l));
+  expect(evs[0]).toMatchObject({ type: "session_start", format: 2, student: "e2e-01", input: "keyboard", feedback: "end" });
+  const count = (t: string) => evs.filter((e) => e.type === t).length;
+  expect(count("entry")).toBe(13);
+  expect(count("key")).toBeGreaterThanOrEqual(15);   // 15 digits typed (wrong "2" and its fix included)
+  expect(count("focus")).toBeGreaterThanOrEqual(12);
+  expect(count("feedback_shown")).toBe(1);           // end feedback: once, for the whole problem
+  expect(evs.filter((e) => e.type === "entry").every((e) => Number.isInteger(e.t) && e.t > 0)).toBe(true);
 });
 
 const SUBJECTS: { name: string; procedure: string; operands: string; answers: string[]; wrong: [number, string, string] }[] = [
