@@ -49,6 +49,7 @@ class Diagnosis:
     unexplained: List[str] = field(default_factory=list)  # struggling, nothing non-mastered beneath
     unknown: List[str] = field(default_factory=list)  # sub-skills of practised procedures without enough evidence
     practised: List[str] = field(default_factory=list)  # procedures the student has attempted
+    as_of: Optional[str] = None  # newest judgement time: the newest practice in the store, never the wall clock
 
     @property
     def top(self) -> List[str]:
@@ -99,6 +100,8 @@ def diagnose(conn, alias: str) -> Diagnosis:
     d.possible = sorted((c for c in deep.values() if c.status == "developing"), key=lambda c: c.skill)
     d.unexplained = [s for s in struggling if s not in with_path]
     d.practised = practised_procedures(conn, alias)
+    d.as_of = rows(conn, "MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true}) "
+                         "RETURN max(m.as_of) AS t", {"alias": alias})[0]["t"]
     # Sub-skills of the procedures the student worked; a procedure never practised says nothing about them.
     # (With nothing practised at all, every sub-skill is unknown.)
     d.unknown = [r["skill"] for r in rows(conn,
@@ -161,6 +164,9 @@ def judged_at(as_of: str) -> str:
 
 def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
     out: List[str] = [f"Student {d.alias}"]
+    if d.as_of:
+        # Judgements are dated by the practice they rest on, so the output is the same on any day it is read.
+        out.append(f"  As of {judged_at(d.as_of)}, the newest practice in this store (not today's date)")
     out.append(f"  Struggling skills: {', '.join(d.struggling) if d.struggling else 'none'}")
     if not d.causes:
         if d.not_enough_evidence:

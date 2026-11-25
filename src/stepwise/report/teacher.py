@@ -45,7 +45,8 @@ def gather(conn) -> Dict[str, Any]:
     lessons = {b["skill"]: [r for r in run_query(conn, "lessons_for", {"skill": b["skill"], "limit": 2}) if r["on_topic"]]
                for b in blockers}
     return {"helpers": helpers, "blockers": blockers, "students": students, "lessons": lessons,
-            "modes": data_modes(conn)}
+            "modes": data_modes(conn),
+            "as_of": rows(conn, "MATCH (m:Mastery {current: true}) RETURN max(m.as_of) AS t")[0]["t"]}
 
 
 def judgements(data: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -154,6 +155,9 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
       f"{_e(source_sentence(modes, 'The practice data in this store'))} Misconceptions (Eedi Misconceptions Graph v1.0) and lessons "
       "(Illustrative Mathematics 360) come from the Learning Commons Knowledge Graph, CC BY 4.0; the matches to "
       "Stepwise error types are this project's own.</p>")
+    if data.get("as_of"):
+        w(f"<p class='note'>As of {_e(judged_at(data['as_of']))}, the newest practice in this store. Every judgement "
+          "keeps the date of the practice it rests on; nothing is re-dated to the day this page is opened.</p>")
     # (a)
     w("<h2>Who needs help today, and why</h2><table><tr><th>Student</th><th>Struggling prerequisites</th><th>Next step</th><th>Evidence</th></tr>")
     for s in data["students"]:
