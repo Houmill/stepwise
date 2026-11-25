@@ -62,6 +62,35 @@ GRAPH_TOOLS = [
     PROPOSE,
 ]
 
+PROBE = {
+    "name": "propose_probe",
+    "description": "Propose a problem that tests a suspicion: the sub-skill you suspect, the entry ids (from "
+                   "get_recent_evidence) your suspicion rests on, and the problem. The validator checks the skill, the "
+                   "entries and the constraints. After the student works it, a fixed rule (not you) records the "
+                   "suspicion as confirmed, refuted or inconclusive.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "skill": {"type": "string", "description": "the sub-skill you suspect"},
+            "basis": {"type": "array", "items": {"type": "string"}, "description": "entry ids the suspicion rests on"},
+            "procedure": {"type": "string", "description": "procedure id from get_catalog"},
+            "constraints": {"type": "object", "description": "constraint name -> allowed value, from get_catalog"},
+            "rationale": {"type": "string", "description": "one or two sentences citing what you saw"},
+        },
+        "required": ["skill", "basis", "procedure", "constraints", "rationale"],
+    },
+}
+
+BEHAVIOUR = {"name": "get_behaviour_summary", "description": "For one sub-skill: how the student's first entries on it "
+             "were made (pause before the first key, edits before committing, entries after wrong feedback), "
+             "counted over entries without time away from the tab.",
+             "input_schema": {"type": "object", "properties": {"skill": {"type": "string"}}, "required": ["skill"]}}
+
+# The hypothesis loop (Experiment 5a/5b): the graph tools and probes, with or without the behaviour summary.
+HYPOTHESIS_TOOLS = GRAPH_TOOLS[:-1] + [BEHAVIOUR, PROPOSE, PROBE]
+HYPOTHESIS_ACCURACY_TOOLS = GRAPH_TOOLS[:-1] + [PROPOSE, PROBE]
+TOOLS = {"graph": GRAPH_TOOLS, "hypothesis": HYPOTHESIS_TOOLS, "hypothesis-accuracy": HYPOTHESIS_ACCURACY_TOOLS}
+
 BASELINE_TOOLS = [
     {"name": "get_catalog", "description": "Procedures and their allowed constraints.",
      "input_schema": {"type": "object", "properties": {}}},
@@ -81,7 +110,7 @@ class LLMAgent:
         load_env()  # ANTHROPIC_API_KEY / ANTHROPIC_MODEL from the root .env; the shell wins
         self.client = anthropic.Anthropic()
         self.kind = kind
-        self.view_kind = kind
+        self.view_kind = "hypothesis" if kind.startswith("hypothesis") else kind
         self.name = f"llm-{kind}"
         self.model = model or os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL
         self.label = f"LLM {kind} agent ({self.model}, live)"
@@ -91,18 +120,21 @@ class LLMAgent:
     def _run_tool(self, view, name: str, args: Dict[str, Any]) -> Any:
         if name == "get_catalog":
             return view.get_catalog()
-        if self.kind == "graph" and name == "get_mastery_summary":
+        graph = self.kind != "baseline"
+        if graph and name == "get_mastery_summary":
             return view.get_mastery_summary()
-        if self.kind == "graph" and name == "get_root_cause":
+        if graph and name == "get_root_cause":
             return view.get_root_cause()
-        if self.kind == "graph" and name == "get_recent_evidence":
+        if graph and name == "get_recent_evidence":
             return view.get_recent_evidence(str(args.get("skill", "")))
+        if self.kind == "hypothesis" and name == "get_behaviour_summary":
+            return view.get_behaviour_summary(str(args.get("skill", "")))
         if self.kind == "baseline" and name == "get_recent_attempts":
             return view.get_recent_attempts()
         raise ValueError(f"unknown tool {name}")
 
     def decide(self, view, feedback: Optional[str] = None, attempt: int = 0) -> Decision:
-        tools = GRAPH_TOOLS if self.kind == "graph" else BASELINE_TOOLS
+        tools = TOOLS.get(self.kind, BASELINE_TOOLS)
         text = f"Student {view.alias}: choose the next problem."
         if feedback:
             text += f"\nYour previous proposal was rejected: {feedback}"
@@ -124,7 +156,8 @@ class LLMAgent:
             messages.append({"role": "assistant", "content": resp.content})
             uses = [b for b in resp.content if b.type == "tool_use"]
             if not uses:
-                messages.append({"role": "user", "content": "Call propose_problem now."})
+                messages.append({"role": "user", "content": "Call propose_problem now." if self.kind in ("graph", "baseline")
+                                 else "Call propose_problem or propose_probe now."})
                 continue
             results = []
             for b in uses:
@@ -138,6 +171,17 @@ class LLMAgent:
                         rationale=str(args.get("rationale", "")),
                         agent=self.name,
                         meta={"model": self.model, "tool_calls": calls},
+                    )
+                if b.name == "propose_probe":
+                    basis = args.get("basis")
+                    return Decision(
+                        procedure=str(args.get("procedure", "")),
+                        constraints=args.get("constraints") or {},
+                        target_skill=args.get("skill"),
+                        rationale=str(args.get("rationale", "")),
+                        agent=self.name,
+                        meta={"model": self.model, "tool_calls": calls},
+                        basis=list(basis) if isinstance(basis, list) else [],
                     )
                 try:
                     out = self._run_tool(view, b.name, args)
@@ -162,6 +206,8 @@ class Recorder:
         rec = {"step": step, "attempt": attempt, "observation": obs_digest, "feedback": feedback,
                "label": self.label, "agent": d.agent, "procedure": d.procedure, "constraints": d.constraints,
                "target_skill": d.target_skill, "rationale": d.rationale, "meta": d.meta}
+        if d.basis is not None:
+            rec["basis"] = d.basis
         with open(self.path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, sort_keys=True, default=str) + "\n")
 
@@ -187,4 +233,4 @@ class RecordedAgent:
         if r["observation"] != digest(view.observation()):
             self.diverged += 1
         return Decision(r["procedure"], r["constraints"], r["target_skill"], r["rationale"], self.name,
-                        {"recorded": True})
+                        {"recorded": True}, r.get("basis"))

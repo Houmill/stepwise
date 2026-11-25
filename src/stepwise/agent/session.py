@@ -24,8 +24,9 @@ from ..graph.schema import load_vocabulary
 from ..procedures import default_registry
 from ..synth.generator import START, SimStudent, Truth, iso
 from .llm import Recorder, digest
-from .tools import BaselineView, GraphView
-from .validator import Decision, validate
+from .hypotheses import resolve_hypothesis, write_hypothesis
+from .tools import BaselineView, GraphView, HypothesisView
+from .validator import Decision, validate, validate_probe
 
 FIRST_PROBLEM = ("long_division", (756, 4))  # every run starts from the same problem
 
@@ -49,6 +50,7 @@ class RunResult:
     steps: List[StepLog] = field(default_factory=list)
     rejections: int = 0
     fallbacks: int = 0
+    hypotheses: List[Dict[str, Any]] = field(default_factory=list)  # outcomes of the probes (Experiment 5a)
 
 
 def write_proposal(conn, alias: str, n: int, at: str, d: Decision, accepted: bool,
@@ -77,7 +79,7 @@ def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional
     load_vocabulary(conn)
     sim = sim if sim is not None else SimStudent(truth, reg)
     alias = truth.alias
-    view = GraphView(conn, alias) if policy.view_kind == "graph" else BaselineView(conn, alias)
+    view = {"graph": GraphView, "hypothesis": HypothesisView}.get(policy.view_kind, BaselineView)(conn, alias)
     result = RunResult(alias, policy.name, getattr(policy, "label", policy.name))
     t = START
     proposals = 0
@@ -96,7 +98,8 @@ def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional
                 d = policy.decide(view, feedback, attempt=k)
                 if recorder:
                     recorder.write(step, k, obs, d, feedback)
-                v = validate(conn, alias, d, seed=f"{alias}:{step}:{k}", registry=reg)
+                check = validate_probe if d.basis is not None else validate
+                v = check(conn, alias, d, seed=f"{alias}:{step}:{k}", registry=reg)
                 proposals += 1
                 if v.accepted:
                     problem = v.problem
@@ -118,6 +121,10 @@ def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional
         import_events(conn, events, reg, vocabulary=False)
         if d.agent != "session":
             write_proposal(conn, alias, proposals, iso(t), d, True, None, aid)
+        if d.basis is not None:  # deterministic code writes the hypothesis and sets its outcome by the fixed rule
+            hid = f"h:{alias}:{proposals}"
+            write_hypothesis(conn, alias, hid, d.target_skill, d.basis, aid, iso(t), d.agent, d.rationale)
+            result.hypotheses.append({"hypothesis": hid, "skill": d.target_skill, **resolve_hypothesis(conn, hid)})
         t = t_end + timedelta(seconds=30)
         top = diagnose(conn, alias).top
         correct = (bool(top) and top[0] in gaps) if gaps else None

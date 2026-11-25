@@ -4,7 +4,7 @@ import importlib.util
 
 from conftest import ROOT
 
-from stepwise.agent.policies import GraphRulesPolicy
+from stepwise.agent.policies import GraphRulesPolicy, HypothesisRulesPolicy
 from stepwise.agent.session import run_session
 from stepwise.graph.schema import CONSTRAINTS, LAYERS, RELATIONSHIPS
 from stepwise.graph.store import open_store, rows
@@ -25,6 +25,9 @@ def test_relationships_are_exactly_what_the_stores_and_a_policy_run_write(store_
     truth = next(t for t in load_truths("dev") if t.alias == "dev-18")
     with open_store(":memory:") as c:
         run_session(c, truth, GraphRulesPolicy(), budget=2)
+        seen |= triples(c)
+    with open_store(":memory:") as c:
+        run_session(c, truth, HypothesisRulesPolicy(), budget=3)   # the hypothesis loop (Experiment 5a)
         seen |= triples(c)
     assert seen == set(RELATIONSHIPS)
 

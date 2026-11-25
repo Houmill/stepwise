@@ -20,6 +20,7 @@ digraph stepwise {
   subgraph cluster_2 { label="judgements (rules and policies)"; margin=14; style="rounded"; color="#bbbbbb"; fontsize=11;
     Mastery [fillcolor="#e9f6ec"];
     Proposal [fillcolor="#e9f6ec"];
+    Hypothesis [fillcolor="#e9f6ec"];
   }
   Skill -> Skill [label="PART_OF\nREQUIRES\nBUILDS_TOWARDS"];
   Procedure -> Skill [label="USES"];
@@ -44,4 +45,7 @@ digraph stepwise {
   Mastery -> Mastery [label="SUPERSEDES"];
   Proposal -> Skill [label="FOR"];
   Proposal -> Attempt [label="LED_TO"];
+  Hypothesis -> Skill [label="ABOUT"];
+  Hypothesis -> Entry [label="RESTS_ON"];
+  Hypothesis -> Attempt [label="TESTED_BY"];
 }

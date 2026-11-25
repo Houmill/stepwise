@@ -269,3 +269,51 @@ optional multiple-choice questions close the session. The session is kept in the
 sessions, and leaves it only through "Download session"; "Delete my session from this browser" removes it.
 `consent` and `closing` events stay in the file and are not imported. `web/e2e/study.spec.ts` walks a whole
 session (with a reload), and CI imports the download and runs `eval.behaviour` on it.
+
+## Experiment 5a: the hypothesis loop
+
+A probe (`propose_probe`) names the sub-skill an agent suspects, the entry ids the suspicion rests on, and a
+problem to test it. `validate_probe` (src/stepwise/agent/validator.py) rejects an unknown skill, a cited entry
+that does not exist or belongs to another student, an empty basis, and constraints outside the procedure's closed
+list. It then applies every check of an ordinary proposal. After the student works the probe, deterministic code
+(src/stepwise/agent/hypotheses.py) writes `(Hypothesis)-[:ABOUT]->(Skill)`, `-[:RESTS_ON]->(Entry)` and
+`-[:TESTED_BY]->(Attempt)`, and sets the outcome by the brief's fixed rule:
+
+- **confirmed:** first-entry accuracy on the skill in the probe is 0.60 or below, or an entry in the probe shows
+  an error type that points to the skill;
+- **refuted:** every first entry on the skill is right;
+- **inconclusive:** anything else, including a probe with no step on the skill.
+
+Nothing in the loop reads or writes Mastery. A test (`tests/test_hypotheses.py`) compares every Mastery node
+before and after a hypothesis is written and resolved. A second test runs the same student with the graph policy
+and with the loop, and checks that the statuses are identical. `get_behaviour_summary(skill)` reports the section 3
+measures in a closed behavioural vocabulary, leaving out entries with time away from the tab or the idle flag. A
+test scans its output for trait words. The language-model agent has two kinds: `hypothesis` (with the behaviour
+summary) and `hypothesis-accuracy` (without), for 5b. Neither has been run live.
+
+**Shown on a store copy** (deterministic `HypothesisRulesPolicy`: the graph policy's choices, made into a probe
+whenever the recent first entries on its target include wrong ones; no model):
+
+    python -m eval.hypothesis_loop --alias dev-18 --budget 6 --store loop.rl
+    dev-18 (gaps: sub_regroup): 6 problems, 5 probes; confirmed 4, refuted 1, inconclusive 0
+    python -m stepwise query hypothesis_audit --store loop.rl
+    {"hypothesis": "h:dev-18:3", "skill": "sub_regroup",
+     "rests_on": [{"entry": "dev-18-hypothesis-rules-a002:e12", "value": "16", "expected": "4",
+                   "error": "E_SUB_REGROUP"}],
+     "probe_attempt": "dev-18-hypothesis-rules-a004", "outcome": "confirmed",
+     "probe_opportunities": 4, "probe_right": 0, "probe_matching_errors": 4, ...}
+
+**What the fixed rule does on dev students** (24 problems, this policy):
+
+| Student | Gaps | Probes | Confirmed | On a true gap | Confirmed by the error clause alone |
+|---|---|---|---|---|---|
+| dev-18 | sub_regroup | 23 | 21 | 20 | 4 |
+| dev-28 | mult_facts_high | 11 | 6 | 1 | 5 |
+| dev-06 | none (careless) | 14 | 7 | 0 | 5 |
+| dev-17 | none (careless) | 13 | 4 | 0 | 3 |
+
+The clause "a matching error type seen" confirms a hypothesis on a single slip. On the two careless students with
+no gap, it produced 8 of the 11 confirmations. This is a property of the rule as fixed in the brief, and it is
+reported rather than tuned: a confirmation means "the suspected error happened again in the probe", not "the skill
+is a gap". The loop records suspicions. Diagnosis remains the mastery rules' job. These four students are an
+illustration on simulated data, not a measurement.

@@ -119,6 +119,29 @@ class GraphRulesPolicy:
         return Decision(pid, cons, target, why, self.name)
 
 
+class HypothesisRulesPolicy(GraphRulesPolicy):
+    """The rule-based graph policy run as a hypothesis loop: when the recent first entries on the skill it would
+    probe include wrong ones, the proposal becomes a probe that cites them. Deterministic, no LLM; it does not read
+    the behaviour summary, so its choices are the graph policy's."""
+
+    name = "hypothesis-rules"
+    view_kind = "hypothesis"
+    label = "rule-based hypothesis loop (deterministic, no LLM)"
+
+    def decide(self, view, feedback: Optional[str] = None, attempt: int = 0) -> Decision:
+        d = super().decide(view, feedback, attempt)
+        d.agent = self.name
+        if d.target_skill is None:
+            return d
+        ev = view.get_recent_evidence(d.target_skill)
+        wrong = [e["entry"] for e in ev if e["correct"] is False]
+        if wrong:
+            d.basis = wrong[:4]
+            d.rationale = (f"Suspect {d.target_skill}: {len(wrong)} of the last {len(ev)} first entries on it were "
+                           f"wrong. " + d.rationale)
+        return d
+
+
 class BaselineRulesPolicy:
     name = "baseline-rules"
     view_kind = "baseline"

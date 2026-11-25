@@ -29,6 +29,7 @@ class Decision:
     rationale: str
     agent: str = ""
     meta: Dict[str, Any] = field(default_factory=dict)
+    basis: Optional[List[str]] = None  # a probe (Experiment 5a): the entry ids the suspicion rests on
 
 
 @dataclass
@@ -76,3 +77,24 @@ def validate(conn, alias: str, d: Decision, seed: Any = 0,
         too_hard += 1
         seen = seen + [p.id]
     return Verdict(False, f"difficulty jump: every candidate is above level {cap}")
+
+
+def validate_probe(conn, alias: str, d: Decision, seed: Any = 0,
+                   registry: Optional[Dict[str, Procedure]] = None, tries: int = 40) -> Verdict:
+    """A probe (propose_probe): the suspected skill exists, every cited entry exists and is this student's, then
+    every check of an ordinary proposal (closed constraint list, a skill the procedure exercises, a new problem,
+    the difficulty step)."""
+    if not d.target_skill:
+        return Verdict(False, "a probe names the skill it suspects")
+    if not rows(conn, "MATCH (k:Skill {id: $id}) RETURN k.id AS id", {"id": d.target_skill}):
+        return Verdict(False, f"unknown skill '{d.target_skill}'")
+    basis = d.basis or []
+    if not basis or not all(isinstance(x, str) for x in basis):
+        return Verdict(False, "a probe cites at least one entry id it rests on")
+    found = {r["id"] for r in rows(
+        conn, "MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(e:Entry) "
+              "WHERE e.id IN $ids RETURN e.id AS id", {"alias": alias, "ids": list(basis)})}
+    missing = [x for x in basis if x not in found]
+    if missing:
+        return Verdict(False, f"cited entries not found for this student: {', '.join(missing[:5])}")
+    return validate(conn, alias, d, seed=seed, registry=registry, tries=tries)

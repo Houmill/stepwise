@@ -28,6 +28,7 @@ CONSTRAINTS = [
     ("entry_id", "Entry", "id"),
     ("mastery_id", "Mastery", "id"),
     ("proposal_id", "Proposal", "id"),
+    ("hypothesis_id", "Hypothesis", "id"),
     ("misconception_id", "Misconception", "id"),
     ("learning_component_id", "LearningComponent", "id"),
     ("lesson_id", "Lesson", "id"),
@@ -64,11 +65,14 @@ RELATIONSHIPS = [
     ("Mastery", "SUPERSEDES", "Mastery"),
     ("Proposal", "FOR", "Skill"),             # next-problem decisions (policy and agent runs)
     ("Proposal", "LED_TO", "Attempt"),
+    ("Hypothesis", "ABOUT", "Skill"),         # the agent's suspicions and how they were tested (Experiment 5a)
+    ("Hypothesis", "RESTS_ON", "Entry"),
+    ("Hypothesis", "TESTED_BY", "Attempt"),
 ]
 LAYERS = {
     "curriculum (Learning Commons + authored)": ["Skill", "Procedure", "LearningComponent", "Lesson", "ErrorType", "Misconception"],
     "evidence (one student's steps)": ["Student", "Attempt", "Problem", "Step", "Entry"],
-    "judgements (rules and policies)": ["Mastery", "Proposal"],
+    "judgements (rules and policies)": ["Mastery", "Proposal", "Hypothesis"],
 }
 
 

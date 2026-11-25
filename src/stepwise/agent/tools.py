@@ -64,6 +64,17 @@ class GraphView:
         return {"root_cause": self.get_root_cause(), "mastery": self.get_mastery_summary()}
 
 
+class HypothesisView(GraphView):
+    """Tools of the hypothesis loop (Experiment 5a): the graph agent's tools, plus the behaviour summary of one
+    sub-skill in behavioural wording. Proposals may be probes that cite the entries a suspicion rests on."""
+
+    kind = "hypothesis"
+
+    def get_behaviour_summary(self, skill: str) -> Dict[str, Any]:
+        from .hypotheses import behaviour_summary
+        return behaviour_summary(self._conn, self.alias, skill)
+
+
 class BaselineView:
     """Tools of the baseline agent: final answers only. No graph, no steps."""
 
