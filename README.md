@@ -106,7 +106,7 @@ copy stores\student_single_gap.rl work.rl
 .\.venv\Scripts\python -m stepwise diagnose --store work.rl
 ```
 
-CI runs both blocks as written from a fresh clone on all three systems (`scripts/quickstart.py`). The last command
+The CI workflow (started by hand) runs both blocks as written from a fresh clone on all three systems (`scripts/quickstart.py`). The last command
 prints the screenshot above. Only the optional live language-model mode needs Python 3.10+ and a key: run
 `cp .env.example .env`, then fill in `ANTHROPIC_API_KEY` (`.env` is git-ignored; the shell's variables win).
 

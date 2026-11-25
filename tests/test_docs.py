@@ -87,7 +87,8 @@ def test_quick_start_runner_substitutes_only_the_clone_source(tmp_path):
 
 def test_quick_start_last_commands_run(tmp_path):
     """The copy + diagnose lines of the bash quick start, run in a clean temp directory with this interpreter.
-    (CI also runs the whole block, from a fresh clone, on macOS, Linux and Windows: scripts/quickstart.py.)"""
+    (The CI workflow, started by hand, also runs the whole block, from a fresh clone, on macOS, Linux and Windows:
+    scripts/quickstart.py.)"""
     block = quickstart().quickstart_block("bash", README)
     assert block[-2] == "cp stores/student_single_gap.rl work.rl"
     assert block[-1] == "python -m stepwise diagnose --store work.rl"
