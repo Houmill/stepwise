@@ -61,7 +61,7 @@ def main() -> int:
             print(f"missing {session}; run `cd web && npm run instrument` first", file=sys.stderr)
             return 1
         events = read_events(session)
-        records = json.loads(rec_file.read_text())["records"]
+        records = json.loads(rec_file.read_text(encoding="utf-8"))["records"]
         start = events[0]
         with open_store(":memory:") as c:
             judged = sorted(import_events(c, [dict(e) for e in events]), key=lambda j: j.started_at)

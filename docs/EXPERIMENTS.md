@@ -86,7 +86,7 @@ Store size, the same session imported without (format 1) and with behaviour:
 | touch | 14 | 77 | 737,280 | 806,912 | 904 |
 
 **Decision.** Nothing is too noisy to use at this level: every timing error is at most 10 ms, against
-think times of hundreds of milliseconds and the 5-second pauses the hypotheses are about, and hidden-tab time is
+scripted think times of 150 to 800 ms, and hidden-tab time is
 removed from the latency (the errors with a hidden tab stay under 10 ms). The positive bias on focus to first key
 (+4 ms) is the driver's own dispatch time of a key. Two limits stay: this is the timing of an automated browser,
 not of people on their own devices, and real on-screen keyboards (autocorrect, predictive text) were not tested.
