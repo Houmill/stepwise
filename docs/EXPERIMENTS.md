@@ -91,3 +91,23 @@ removed from the latency (the errors with a hidden tab stay under 10 ms). The po
 (+4 ms) is the driver's own dispatch time of a key. Two limits stay: this is the timing of an automated browser,
 not of people on their own devices, and real on-screen keyboards (autocorrect, predictive text) were not tested.
 Behaviour adds about 900 bytes per entry to a student store.
+
+## Experiment 4: robustness on synthetic data
+
+`eval/inject_behaviour.py` adds format 2 events to every dev session without touching an existing field: a focus
+and keys before every entry (random think time, 10% long pauses of 10–90 s), edits before the commit on 15% of
+entries, hidden-tab spells of 2 s to 2 minutes on 8%, and feedback events. `python -m eval.run --split dev
+--inject-behaviour 7` then prints the diagnosis table and compares the whole dev diagnosis section with
+eval/results.md:
+
+```
+Diagnosis on split 'dev' with injected behaviour (seed 7, 30 students, 12.4s)
+| overall | 30 | 94% (17/18) | 94% (17/18) | 22% (2/9) | 67% (2/3) | 100% (18/18) | 100% (18/18) | 78% (7/9) | 0% (0/3) | 0% (0/18) | 100% (9/9) | 0% (0/3) | 8.2% (126/1538) |
+Identical to the diagnosis-dev section of eval/results.md: yes
+```
+
+`tests/test_robustness.py` (in CI) checks that the injection keeps every existing field and really adds behaviour
+(dev-18: a latency on every entry, more than 5 hidden-tab entries, 20 with edits, 10 long pauses), and that over
+all 30 dev students every Mastery version (skill, sequence, status, time, accuracy, opportunities, current), every
+diagnosis and baseline output and the dev table are identical with and without it. A deliberate leak (an edit
+before commit marking the entry wrong) makes it fail.

@@ -14,7 +14,7 @@ import sys
 import time
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from stepwise.diagnosis import diagnose
 from stepwise.graph.importer import import_events, read_events
@@ -40,10 +40,20 @@ def judge_names(names: List[str], truth) -> Dict[str, Any]:
     return {"abstain": not names}
 
 
-def eval_student(truth, synth_dir: Path) -> Dict[str, Any]:
+def eval_student(truth, synth_dir: Path, inject_seed: Optional[int] = None,
+                 keep_mastery: bool = False) -> Dict[str, Any]:
     events = read_events(Path(synth_dir) / truth.split / f"{truth.alias}.jsonl")
+    if inject_seed is not None:  # Experiment 4: random behaviour events, existing fields untouched
+        from .inject_behaviour import inject
+        events = inject(events, inject_seed)
+    mastery = None
     with open_store(":memory:") as conn:
         import_events(conn, events)
+        if keep_mastery:
+            mastery = rows(conn, "MATCH (:Student {alias: $a})-[:HAS]->(m:Mastery)-[:OF]->(k:Skill) "
+                                 "RETURN k.id AS skill, m.seq AS seq, m.status AS status, m.as_of AS as_of, "
+                                 "m.first_entry_accuracy AS acc, m.opportunities AS opp, m.current AS current "
+                                 "ORDER BY skill, seq", {"a": truth.alias})
         d = diagnose(conn, truth.alias)
         a = baseline_a(conn, truth.alias)
         b = baseline_b(conn, truth.alias)
@@ -63,6 +73,7 @@ def eval_student(truth, synth_dir: Path) -> Dict[str, Any]:
         "NP": np_, "NP_judged": judge_names(np_, truth),
         "At": at, "At_judged": judge_names(at, truth),
         "wrong": err["wrong"], "unclassified": err["uncl"],
+        **({"mastery": mastery} if keep_mastery else {}),
     }
 
 
@@ -179,7 +190,8 @@ def failures(results: List[Dict[str, Any]]) -> List[str]:
     return out
 
 
-def run_diagnosis(split: str, synth_dir: Path = SYNTH_DIR) -> Dict[str, Any]:
+def run_diagnosis(split: str, synth_dir: Path = SYNTH_DIR, inject_seed: Optional[int] = None,
+                  keep_mastery: bool = False) -> Dict[str, Any]:
     truths = load_truths(split)
     if not truths:
         raise SystemExit(f"no truth files for split '{split}'. Run: make data (regenerates the held-out splits and "
@@ -188,7 +200,7 @@ def run_diagnosis(split: str, synth_dir: Path = SYNTH_DIR) -> Dict[str, Any]:
         raise SystemExit(f"split '{split}' has {len(truths)} of its {SPLITS[split][2]} students (only samples are "
                          "committed). Run: make data")
     t0 = time.time()
-    results = [eval_student(t, synth_dir) for t in truths]
+    results = [eval_student(t, synth_dir, inject_seed, keep_mastery) for t in truths]
     table = summarise(results)
     return {"split": split, "seed": SPLITS[split][1], "results": results, "table": table,
             "seconds": round(time.time() - t0, 1)}
@@ -214,11 +226,9 @@ def write_section(key: str, body: str, path: Path = RESULTS) -> None:
     _write_sections(sections, path)
 
 
-def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = None, path: Path = RESULTS) -> None:
+def diagnosis_section(split: str, diag: Dict[str, Any]) -> str:
     cfg = load_config()
-    sections = read_sections(path)
-    if diag:
-        body = [
+    body = [
             f"## Diagnosis, split `{split}` (seed {diag['seed']}, rules {cfg['rules_version']})",
             "",
             f"Command: `python -m eval.run --split {split}`. Students are synthetic; see the README.",
@@ -245,7 +255,13 @@ def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = Non
             "Failures of the graph diagnosis:",
             "",
         ] + (failures(diag["results"]) or ["- none"])
-        sections[f"diagnosis-{split}"] = "\n".join(body) + "\n"
+    return "\n".join(body) + "\n"
+
+
+def write_results(split: str, diag: Dict[str, Any], agents: Dict[str, Any] = None, path: Path = RESULTS) -> None:
+    sections = read_sections(path)
+    if diag:
+        sections[f"diagnosis-{split}"] = diagnosis_section(split, diag)
     if agents:
         sections[f"agents-{split}"] = agents["markdown"] + "\n"
     _write_sections(sections, path)
@@ -272,7 +288,19 @@ def main(argv=None) -> int:
     ap.add_argument("--live", action="store_true", help="also run the language-model agent live (needs ANTHROPIC_API_KEY)")
     ap.add_argument("--no-diagnosis", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--inject-behaviour", type=int, metavar="SEED",
+                    help="Experiment 4: inject random behaviour events into every session, then check that the "
+                         "diagnosis section is identical to eval/results.md (writes nothing; exit 1 if not)")
     args = ap.parse_args(argv)
+    if args.inject_behaviour is not None:
+        diag = run_diagnosis(args.split, inject_seed=args.inject_behaviour)
+        print(f"Diagnosis on split '{args.split}' with injected behaviour (seed {args.inject_behaviour}, "
+              f"{len(diag['results'])} students, {diag['seconds']}s)")
+        print(render_table(diag["table"]))
+        # sections are compared without trailing newlines (the file separates sections with a blank line)
+        same = diagnosis_section(args.split, diag).rstrip("\n") == read_sections().get(f"diagnosis-{args.split}", "").rstrip("\n")
+        print(f"\nIdentical to the diagnosis-{args.split} section of {RESULTS.relative_to(ROOT)}: {'yes' if same else 'NO'}")
+        return 0 if same else 1
     diag = None
     if not args.no_diagnosis:
         diag = run_diagnosis(args.split)
