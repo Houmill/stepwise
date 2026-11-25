@@ -257,3 +257,15 @@ What this shows about the analysis, before any real data:
 Tests (`tests/test_behaviour_analysis.py`): planted effects recovered and none reported without them (seed 0),
 rapid-run detection, warm-up and exclusions, reading one store per participant (a participant in two stores is
 refused), and the protocol against the brief and the browser fixture.
+
+## Study mode (for Experiments 1 and 2)
+
+`cd web && npm run dev`, then open the printed address with `?study=1`. The page shows the consent text of the
+brief (section 8) and records nothing until the participant enters a code name (`p` and two digits; a name is
+refused) and presses "I agree"; the consent is the first event after `session_start`. The live graph and the
+practice settings are hidden, since the graph shows right and wrong as each box is typed. The 27 problems follow
+the protocol, with order A (odd code numbers) or B (even); a reload resumes after the last finished problem. Three
+optional multiple-choice questions close the session. The session is kept in the browser apart from practice
+sessions, and leaves it only through "Download session"; "Delete my session from this browser" removes it.
+`consent` and `closing` events stay in the file and are not imported. `web/e2e/study.spec.ts` walks a whole
+session (with a reload), and CI imports the download and runs `eval.behaviour` on it.

@@ -36,6 +36,7 @@ ENTRIES = """
 MATCH (st:Student)-[:MADE]->(a:Attempt)-[:HAS_STEP]->(s:Step)-[:HAS_ENTRY]->(e:Entry)
 OPTIONAL MATCH (s)-[:EXERCISES]->(k:Skill)
 RETURN st.alias AS alias, a.id AS attempt, a.started_at AS started, a.feedback AS feedback, a.block AS block,
+       a.study_index AS study_index,
        s.index AS step, s.kind AS kind, k.id AS skill, e.id AS id, e.t AS t, e.is_first AS first,
        e.correct_given_prior AS right, e.latency_first_key_ms AS lat, e.z_latency AS z,
        e.edits_before_commit AS edits, e.away_ms AS away, e.idle_flag AS idle, e.after_feedback AS after
@@ -46,11 +47,13 @@ RETURN st.alias AS alias, a.id AS attempt, a.started_at AS started, a.feedback A
 
 def prepare(entries: List[dict]) -> Dict[str, Any]:
     """One participant's entries with warm-up removed, exclusions applied and the main-block half attached."""
-    attempts = sorted({(e["started"], e["attempt"], e["block"]) for e in entries})
-    marked = any(b is not None for _, _, b in attempts)
-    warm = {a for i, (_, a, b) in enumerate(attempts) if (b == "warmup" if marked else i < WARMUP_DEFAULT)}
-    main = [a for _, a, _ in attempts if a not in warm]
-    half = {a: (0 if i < 12 else 1) for i, a in enumerate(main)}
+    attempts = sorted({(e["started"], e["attempt"], e["block"], e.get("study_index")) for e in entries})
+    marked = any(b is not None for _, _, b, _ in attempts)
+    warm = {a for i, (_, a, b, _) in enumerate(attempts) if (b == "warmup" if marked else i < WARMUP_DEFAULT)}
+    main = [(a, k) for _, a, _, k in attempts if a not in warm]
+    # the half is the problem's place in the protocol when the study mode wrote it (a problem restarted after a
+    # reload keeps its place), otherwise the attempt's place in time
+    half = {a: (0 if (k if k is not None else i) < 12 else 1) for i, (a, k) in enumerate(main)}
     kept = [dict(e, half=half[e["attempt"]]) for e in entries
             if e["attempt"] not in warm and not (e["away"] or 0) > 0 and not e["idle"]]
     return {"entries": kept, "attempts": len(main)}
@@ -194,7 +197,7 @@ def render(res: Dict[str, Any], title: str) -> str:
              "|---|---|---|---|---|---|---|"]
     for r in res["rows"]:
         ci = "–" if r["ci"] is None else f"{fmt(r['ci'][0])} to {fmt(r['ci'][1])}"
-        unit = f" {r['unit']}" if r["unit"] else ""
+        unit = f" {r['unit']}" if r["unit"] and r["effect"] is not None else ""
         lines.append(f"| {r['id']} | {r['measure']} | {r['n']} | {fmt(r['effect'])}{unit} | {ci} | "
                      f"{r['direction']} of {r['n']} | {'yes' if r['found'] else 'no'} |")
     lines += ["", f"Rapid runs (3+ entries on one step, each within {RUN_GAP_MS} ms): {res['runs']['step']} in "

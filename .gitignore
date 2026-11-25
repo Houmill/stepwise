@@ -20,6 +20,7 @@ web/playwright-report/
 /explore.rl
 /mine.rl
 /browser.rl
+/study/
 /s.json
 stepwise-session-*.jsonl
 

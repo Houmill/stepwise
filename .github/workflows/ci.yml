@@ -65,3 +65,5 @@ jobs:
         run: |
           python -m pip install -e .
           python -m stepwise import-session web/test-results/e2e-session.jsonl --store browser.rl
+          mkdir study && python -m stepwise import-session web/test-results/study-session.jsonl --store study/p02.rl
+          python -m eval.behaviour --stores study --out study/behaviour.md

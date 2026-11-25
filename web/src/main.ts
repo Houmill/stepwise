@@ -1,9 +1,15 @@
 import { JudgedEntry, PROCEDURES, Problem, RawEntry, Step, judgeEntries } from "./engine";
 import { openGraph, readAttempt, writeAttempt } from "./graph";
 import { Capture, Ev, keysFromInput } from "./capture";
+import { CLOSING, CONSENT, CONSENT_VERSION, StudyItem, participantNumber, plan, resume } from "./study";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const STORE_KEY = "stepwise.session.v1";
+const STUDY = new URLSearchParams(location.search).has("study");
+// a study session is kept apart from practice sessions in this browser
+const STORE_KEY = STUDY ? "stepwise.study.v1" : "stepwise.session.v1";
+let studyCode = "";
+let studyPlan: StudyItem[] = [];
+let studyNext = 0;
 
 type Event = Record<string, unknown> & { type: string; attempt_id: string };
 
@@ -29,6 +35,7 @@ let graphReady = false;
 const ALIAS_KEY = "stepwise.alias.v1";
 
 function currentAlias(): string {
+  if (STUDY) return studyCode;
   const typed = ($("alias") as HTMLInputElement).value.trim();
   if (typed) {
     localStorage.setItem(ALIAS_KEY, typed);
@@ -85,20 +92,21 @@ function describe(p: Problem): string {
   return `Multiply ${a} by ${b}. Write carries in the small boxes above.`;
 }
 
-function startProblem() {
+function startProblem(item?: StudyItem) {
   if (cur && !cur.done && cur.entries.length) finish();
   const alias = currentAlias();
-  const pid = ($("procedure") as HTMLSelectElement).value;
+  const pid = item ? item.procedure : ($("procedure") as HTMLSelectElement).value;
   const proc = PROCEDURES[pid];
-  let ops = parseOperands(pid, ($("operands") as HTMLInputElement).value);
+  let ops = item ? item.operands : parseOperands(pid, ($("operands") as HTMLInputElement).value);
   if (!ops || !proc.validOperands(ops)) {
     if (ops) setResult(`Those numbers are outside what this procedure supports; using a random problem.`, "");
     do ops = proc.randomOperands(Math.random); while (!proc.validOperands(ops));
   } else setResult("", "");
   const problem = { procedure: pid, operands: ops };
   const id = `${alias}-w${Date.now().toString(36)}`;
-  const feedback = ($("feedback") as HTMLSelectElement).value as "end" | "step";
-  const start: Event = { type: "attempt_start", attempt_id: id, student: alias, problem: { procedure: pid, operands: ops }, at: now(), mode: "captured", feedback };
+  const feedback = item ? item.feedback : (($("feedback") as HTMLSelectElement).value as "end" | "step");
+  const start: Event = { type: "attempt_start", attempt_id: id, student: alias, problem: { procedure: pid, operands: ops }, at: now(), mode: "captured", feedback,
+    ...(item ? { block: item.block, study_index: item.index, study_n: item.n } : {}) };
   cur = { id, problem, steps: proc.expectedSteps(problem), entries: [], committed: {}, lastAt: Date.now(), feedback, done: false, start, started: false };
   $("prompt").textContent = describe(problem);
   ($("finish") as HTMLButtonElement).disabled = false;
@@ -261,7 +269,89 @@ function finish() {
     : `The answer is not right yet.${why ? ` ${why}` : ""}`, finalCorrect ? "ok" : "bad");
   document.querySelectorAll<HTMLInputElement>("#grid input").forEach((i) => (i.readOnly = true));
   ($("finish") as HTMLButtonElement).disabled = true;
+  if (STUDY) {
+    $("next").hidden = false;
+    $("next").textContent = studyNext < studyPlan.length ? "Next problem" : "Continue";
+    $("next").focus();
+  }
   refreshGraph();
+}
+
+// ---- study mode ----------------------------------------------------------------
+function studyStep() {
+  $("next").hidden = true;
+  if (studyNext >= studyPlan.length) return showClosing();
+  const item = studyPlan[studyNext++];
+  $("progress").hidden = false;
+  $("progress").textContent = `Problem ${item.n + 1} of ${studyPlan.length}${item.block === "warmup" ? " (warm-up, not counted)" : ""} · ` +
+    (item.feedback === "end" ? "right or wrong is shown when you finish the problem" : "right or wrong is shown after each box");
+  startProblem(item);
+}
+
+function showClosing() {
+  $("progress").textContent = "All problems done.";
+  ($("finish") as HTMLButtonElement).hidden = true;
+  $("grid").innerHTML = "";
+  $("prompt").textContent = "";
+  setResult("", "");
+  const qs = $("closingqs");
+  qs.innerHTML = "";
+  for (const q of CLOSING) {
+    const fs = document.createElement("fieldset");
+    const lg = document.createElement("legend");
+    lg.textContent = q.question;
+    fs.appendChild(lg);
+    for (const o of q.options) {
+      const l = document.createElement("label");
+      const r = document.createElement("input");
+      r.type = "radio";
+      r.name = q.id;
+      r.value = o;
+      l.append(r, ` ${o}`);
+      fs.appendChild(l);
+    }
+    qs.appendChild(fs);
+  }
+  $("closing").hidden = false;
+}
+
+function setupStudy() {
+  document.body.classList.add("study");
+  $("studypanel").hidden = false;
+  $("consenttext").textContent = CONSENT;
+  $("clear").textContent = "Delete my session from this browser";
+  $("next").addEventListener("click", studyStep);
+  $("closing").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers: Record<string, string | null> = {};
+    for (const q of CLOSING) answers[q.id] = (document.querySelector<HTMLInputElement>(`input[name='${q.id}']:checked`))?.value ?? null;
+    capture.emit({ type: "closing", answers, at: now() });
+    $("closing").hidden = true;
+    $("studydone").hidden = false;
+  });
+  const back = resume(events);
+  if (back) {
+    studyCode = back.code;
+    studyPlan = plan(studyCode);
+    studyNext = back.next;
+    $("consent").hidden = true;
+    document.body.classList.add("agreed");
+    studyStep();
+    return;
+  }
+  $("agree").addEventListener("click", () => {
+    const code = ($("code") as HTMLInputElement).value.trim();
+    if (participantNumber(code) === null) {
+      $("consentmsg").textContent = "Please enter the code name you were given (p followed by two digits), not your name.";
+      return;
+    }
+    studyCode = code;
+    studyPlan = plan(code);
+    capture.emit({ type: "consent", participant: code, version: CONSENT_VERSION, at: now() });
+    $("consent").hidden = true;
+    document.body.classList.add("agreed");
+    studyStep();
+  });
 }
 
 function setResult(text: string, cls: string) {
@@ -371,7 +461,7 @@ function refreshGraph() {
 }
 
 // ---- wiring ------------------------------------------------------------------
-$("new").addEventListener("click", startProblem);
+$("new").addEventListener("click", () => startProblem());
 $("finish").addEventListener("click", finish);
 $("download").addEventListener("click", download);
 $("clear").addEventListener("click", () => {
@@ -379,6 +469,7 @@ $("clear").addEventListener("click", () => {
     events = [];
     save();
     capture.reset();
+    if (STUDY) return location.reload();
     // The problem on screen began in the deleted events; its later entries would have no attempt_start
     // and the importer would refuse the whole file. Start a fresh problem instead.
     cur = null;
@@ -392,7 +483,8 @@ if (params.get("procedure")) ($("procedure") as HTMLSelectElement).value = param
 if (params.get("operands")) ($("operands") as HTMLInputElement).value = params.get("operands")!;
 if (params.get("feedback")) ($("feedback") as HTMLSelectElement).value = params.get("feedback")!;
 
+if (STUDY) setupStudy();
 openGraph()
   .then(() => { graphReady = true; refreshGraph(); document.body.dataset.graph = "ready"; })
   .catch((e) => { $("graphview").textContent = `The in-browser graph could not start: ${e}`; document.body.dataset.graph = "failed"; });
-startProblem();
+if (!STUDY) startProblem();
