@@ -7,7 +7,7 @@ name = "stepwise"
 version = "0.1.0"
 description = "Step-level learning graph: traces repeated arithmetic errors to the earliest missing prerequisite, stored in Relate."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = [
   "relate-db==1.2.0",
@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
-live = ["anthropic>=2.13"]  # agent/llm.py uses output_config and server-side fallbacks
+live = ["anthropic>=2.13"]  # needs Python 3.10+; agent/llm.py uses output_config and server-side fallbacks
 
 [project.scripts]
 stepwise = "stepwise.cli:main"

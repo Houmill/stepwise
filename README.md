@@ -73,9 +73,9 @@ Full query with comments: [queries/root_cause.cypher](queries/root_cause.cypher)
 
 ## Setup and run
 
-Needs Python 3.10+ (tested on 3.11; check `python3 --version`). No API key, no server, no network after install.
+Needs git and Python 3.9+ (macOS's own `python3` works); no API key, server or network after install. macOS, Linux:
 
-```
+```bash
 git clone https://github.com/Houmill/stepwise && cd stepwise
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -U pip && pip install -e .
@@ -83,12 +83,19 @@ cp stores/student_single_gap.rl work.rl
 python -m stepwise diagnose --store work.rl
 ```
 
-macOS ships Python 3.9 as `python3`, which is too old: install 3.11 (python.org or `brew install python@3.11`)
-and use `python3.11` on line 2, or skip lines 2–3 with [uv](https://docs.astral.sh/uv/):
-`uv run python -m stepwise diagnose --store work.rl` (uv fetches a suitable Python). On Windows use
-`py -3.11 -m venv .venv`, `.venv\Scripts\activate` and `copy` instead of `cp`; in Windows PowerShell 5.1, which
-has no `&&`, run the two commands of each line one after the other. The last command prints the screenshot above:
-the struggling skills, the root-cause path, the evidence entries, and the next problem.
+Windows (PowerShell, no activation needed; below, write `.\.venv\Scripts\python` where it says `python`):
+```powershell
+git clone https://github.com/Houmill/stepwise
+cd stepwise
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -U pip
+.\.venv\Scripts\python -m pip install -e .
+copy stores\student_single_gap.rl work.rl
+.\.venv\Scripts\python -m stepwise diagnose --store work.rl
+```
+
+CI runs both blocks as written from a fresh clone on all three systems (`scripts/quickstart.py`). The last command
+prints the screenshot above. Only the optional live language-model mode needs Python 3.10+.
 
 More to try (each on a **copy**, because a store opened by one process is locked for all others):
 
@@ -241,7 +248,8 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   after a correct borrow; a slip of one that equals a neighbouring column's result is called place value
   (about 1 in 8); a wrong digit in a multiplication column fits some neighbouring fact about 7 times in 10.
   A step also counts for one skill only (a multiplication step with a carry counts for carrying, whatever
-  went wrong), and trivial steps (0 × the divisor, subtracting 0) count as opportunities.
+  went wrong), and trivial steps (0 × the divisor, subtracting 0) count as opportunities. About 8% of wrong
+  entries stay `E_UNCLASSIFIED`.
 - **Remaining failures**: careless students whose slips cluster on one skill (2 on dev, 1 on each test split);
   a gap with too little evidence to name from the log (dev, `zero_in_quotient`; the agent finds it by probing);
   a true gap ranked second (test, `mult_facts_high`).
@@ -250,7 +258,6 @@ iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
   decisions for keyless replay. No recorded LLM runs are committed yet.
 - **Students who learn are tracked worst**: on the held-out learning split the rule detects 33% of the moments a
   skill is truly a gap and only 20% of its flags there are real, because 6 opportunities lag a changing state.
-- Classification covers documented bug patterns; about 8% of wrong entries stay `E_UNCLASSIFIED`.
 - The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
   hands over a JSONL session that Python imports (see [docs/RELATE_NOTES.md](docs/RELATE_NOTES.md)).
 

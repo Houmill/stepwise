@@ -50,11 +50,45 @@ def test_docs_exist():
         assert (ROOT / "docs" / d).stat().st_size > 500, d
 
 
+def quickstart():
+    """The README quick-start blocks, extracted exactly as scripts/quickstart.py (and CI) runs them."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("quickstart", ROOT / "scripts" / "quickstart.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_quick_start_blocks_have_the_expected_shape():
+    qs = quickstart()
+    bash, ps = qs.quickstart_block("bash", README), qs.quickstart_block("powershell", README)
+    assert bash[0] == f"git clone {qs.REPO_URL} && cd stepwise"
+    assert bash[1] == "python3 -m venv .venv && source .venv/bin/activate"
+    assert bash[2] == "python -m pip install -U pip && pip install -e ."
+    assert bash[-2:] == ["cp stores/student_single_gap.rl work.rl", "python -m stepwise diagnose --store work.rl"]
+    assert ps[0] == f"git clone {qs.REPO_URL}" and ps[1] == "cd stepwise"
+    assert ps[-2:] == ["copy stores\\student_single_gap.rl work.rl",
+                       ".\\.venv\\Scripts\\python -m stepwise diagnose --store work.rl"]
+    assert len(bash) <= 6, "the quick start is at most six commands (BUILD_BRIEF section 18)"
+    assert "Python 3.9+" in README
+    # The package must accept every Python the README promises.
+    assert 'requires-python = ">=3.9"' in (ROOT / "pyproject.toml").read_text()
+
+
+def test_quick_start_runner_substitutes_only_the_clone_source(tmp_path):
+    qs = quickstart()
+    for shell in ("bash", "powershell"):
+        lines = qs.quickstart_block(shell, README)
+        script = qs.script_for(shell, lines, clone_from=str(tmp_path))
+        assert qs.REPO_URL not in script and tmp_path.resolve().as_posix() in script
+        for line in lines[1:]:
+            assert line in script
+
+
 def test_quick_start_last_commands_run(tmp_path):
-    """The copy + diagnose lines of the quick start, run in a clean temp directory."""
-    block = re.search(r"## Setup and run.*?```\n(.*?)```", README, re.S).group(1).splitlines()
-    assert block[1].startswith("python3 -m venv") and block[2] == "python -m pip install -U pip && pip install -e ."
-    assert "Python 3.10+" in README and "uv run python -m stepwise diagnose" in README
+    """The copy + diagnose lines of the bash quick start, run in a clean temp directory with this interpreter.
+    (CI also runs the whole block, from a fresh clone, on macOS, Linux and Windows: scripts/quickstart.py.)"""
+    block = quickstart().quickstart_block("bash", README)
     assert block[-2] == "cp stores/student_single_gap.rl work.rl"
     assert block[-1] == "python -m stepwise diagnose --store work.rl"
     (tmp_path / "stores").mkdir()
