@@ -168,7 +168,7 @@ named query on every store. The CLI sends anonymous usage metrics unless `DO_NOT
 | `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 504 nodes, 728 relationships | copied, read-only |
 | `stores/class.rl` | teacher store for the 30 dev students: 9,968 nodes, 22,879 relationships; every Mastery version, but entries only for the current ones | copied, read-only |
 | `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
-| `data/synth/{dev,test,test2,final}/*.jsonl` | synthetic sessions, the same event format as the browser; `dev` complete, the held-out splits as five samples each: `make data` regenerates the rest and checks every file against `data/MANIFEST.sha256` | input to `build-stores` and the evaluation |
+| `data/synth/{dev,test,test2,final,classroom}/*.jsonl` | synthetic sessions, the same event format as the browser; `dev` complete, the held-out splits as five samples each: `make data` regenerates the rest and checks every file against `data/MANIFEST.sha256` | input to `build-stores` and the evaluation |
 | `data/synth/*-{a,b}/` (not committed) | simulator variants (`learning-a` for the learning-gain check): `make variants` | `eval/agents.py --learning-gain` only |
 | `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
 | `data/recorded/` | recorded language-model agent decisions for no-key replay | read by `--recorded` |
@@ -214,8 +214,9 @@ The choices are not equal: the graph and random policies pick among all seven pr
 (a breakdown made after the run), the graph policy still leads, but by less: stable for 84 against 76, median 6 against 7 problems, ends correct for 83 against 74. On `dev` the final-answers policy was faster (median 5.0 against 7.0),
 so it is not reliably faster; its gain is that practice follows the gap into other procedures. In a simulator that learns from practice (`learning-a`) its learning gain leads only for gaps outside those three.
 
-Numbers that are high or low by construction (misconception fits, final answers only, tracking rules) are
-in [docs/APPENDIX_EVAL.md](docs/APPENDIX_EVAL.md), each with the reason it is weak evidence.
+**Closer-to-classroom students** (split `classroom`, 240 students, seed 6601, generated once and run once with `python -m eval.run --split classroom --policies`): each student repeats a bug of their own, which can change between sessions; hard instances (7 × 8, borrowing across a zero) fail more; slips are fast and skill errors slow; classes practise in 8–15 minute lessons on school days with a weekly topic ([`synth/classroom.py`](src/stepwise/synth/classroom.py)). These are assumptions, not fitted to real children.
+Top-1 falls to 81% (117/144; 74–87%), false alarms to 28% (20/72), abstention stays 83%; the per-skill rule gets 80% and 11%. Of the 27 misses, 17 are gaps practised fewer than 6 times (the class's topics did not reach them), 3 were seen mostly on easy instances and 6 ranked second. The graph policy, which probes, became stable for 131 of 144 (median 8 problems) against 88 for final-answers rules.
+Numbers that are high or low by construction (misconception fits, final answers only, tracking rules) are in [docs/APPENDIX_EVAL.md](docs/APPENDIX_EVAL.md), each with the reason it is weak evidence.
 Full tables, per archetype, every failure listed: [eval/results.md](eval/results.md); iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 
 ## Behaviour and agent experiments
@@ -230,7 +231,7 @@ probes and rule-set outcomes are graph nodes, and a recorded agent sample on six
 - **Synthetic students.** The simulator and the diagnosis share the same prerequisite graph (a gap also
   weakens the skills that require it, by a quarter of its shortfall), so these numbers are an upper bound for real children. A per-skill accuracy rule names the gap as often as the graph,
   because a simulated gap lowers that skill's step accuracy directly. The graph's gains are the *path and
-  evidence* (why division fails), earlier judgements through shared skills, and practice that follows the gap.
+  evidence* (why division fails), earlier judgements through shared skills, and practice that follows the gap. The `classroom` split's own bugs, harder instances and timetables are assumptions too, not fitted to real logs.
 - **Experimental procedures.** Column addition and decimals are unit-tested and the graph policy may
   choose them, but no evaluated split plants gaps in them, so they have no diagnosis numbers (marked in the CLI and browser).
 - **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
@@ -245,7 +246,7 @@ probes and rule-set outcomes are graph nodes, and a recorded agent sample on six
   after a correct borrow; a slip of one that equals a neighbouring column's result is called place value
   (about 1 in 8); a wrong digit in a multiplication column fits some neighbouring fact about 7 times in 10.
   A step also counts for one skill only (a multiplication step with a carry counts for carrying, whatever
-  went wrong), and trivial steps (0 × the divisor, subtracting 0) count. 8% of wrong entries are `E_UNCLASSIFIED`.
+  went wrong), and trivial steps (0 × the divisor, subtracting 0) count. 12% of wrong entries on `final` are `E_UNCLASSIFIED` (8% on `dev`).
 - **Remaining failures** (final, all listed in [eval/results.md](eval/results.md)): false alarms on 26 of 72 no-gap
   students, mostly careless ones whose slips cluster on one skill; gaps with too little evidence to name from the log
   (`zero_in_quotient`, `add_carry`; the graph policy finds them by probing); 2 true gaps ranked second.

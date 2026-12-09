@@ -342,6 +342,144 @@ Failures of the graph diagnosis:
 
 - `test2-01` (careless): truth gaps none; graph named ['place_value']; not enough evidence on ['zero_in_quotient']
 
+<!-- section: diagnosis-classroom -->
+## Diagnosis, split `classroom` (seed 6601, rules r5)
+
+Command: `python -m eval.run --split classroom`. Students are synthetic; see the README.
+
+graph = `root_cause` on the Relate store (prerequisite paths + evidence). A = lowest step accuracy, ignoring prerequisites. B = final answers only. top-1/top-2 on gap archetypes; FP = a cause named for a student with no gap; abstain = nothing named for a thin-data student; unclassified = share of wrong entries left `E_UNCLASSIFIED`.
+
+| archetype | n | graph top-1 | graph top-2 | graph FP | graph abstain | A top-1 | A top-2 | A FP | A abstain | B top-1 | B FP | B abstain | unclassified |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| single_gap | 96 | 75% (72/96) | 82% (79/96) | – | – | 81% (78/96) | 94% (90/96) | – | – | 0% (0/96) | – | – | 12.9% (784/6096) |
+| two_gaps | 36 | 97% (35/36) | 97% (35/36) | – | – | 89% (32/36) | 100% (36/36) | – | – | 0% (0/36) | – | – | 11.5% (336/2918) |
+| late_gap | 12 | 83% (10/12) | 83% (10/12) | – | – | 92% (11/12) | 92% (11/12) | – | – | 0% (0/12) | – | – | 11.0% (79/720) |
+| careless | 36 | – | – | 53% (19/36) | – | – | – | 100% (36/36) | – | – | 100% (36/36) | – | 13.7% (311/2272) |
+| clean | 24 | – | – | 0% (0/24) | – | – | – | 83% (20/24) | – | – | 100% (24/24) | – | 13.2% (94/711) |
+| slow | 12 | – | – | 8% (1/12) | – | – | – | 92% (11/12) | – | – | 100% (12/12) | – | 17.0% (69/405) |
+| thin | 24 | – | – | – | 83% (20/24) | – | – | – | 21% (5/24) | – | – | 25% (6/24) | 8.0% (10/125) |
+| overall | 240 | 81% (117/144) | 86% (124/144) | 28% (20/72) | 83% (20/24) | 84% (121/144) | 95% (137/144) | 93% (67/72) | 21% (5/24) | 0% (0/144) | 100% (72/72) | 25% (6/24) | 12.7% (1683/13247) |
+
+What the prerequisite path adds (review item C1; definitions in docs/IMPROVEMENT_LOG.md):
+
+| method | top-1 (gap students) | top-2 | FP (no-gap students) | abstain (thin data) |
+|---|---|---|---|---|
+| graph: `root_cause` (statuses + REQUIRES paths) | 81% (117/144) | 86% (124/144) | 28% (20/72) | 83% (20/24) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 78% (113/144) | 86% (124/144) | 28% (20/72) | 83% (20/24) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 80% (115/144) | 84% (121/144) | 11% (8/72) | 88% (21/24) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 84% (121/144) | 95% (137/144) | 93% (67/72) | 21% (5/24) |
+| Baseline B: final answers only | 0% (0/144) | 0% (0/144) | 100% (72/72) | 25% (6/24) |
+
+The same rates with 95% Wilson score intervals:
+
+| method | top-1 (gap students) | FP (no-gap students) | abstain (thin data) |
+|---|---|---|---|
+| graph: `root_cause` (statuses + REQUIRES paths) | 81% (117/144; 95% CI 74%–87%) | 28% (20/72; 95% CI 19%–39%) | 83% (20/24; 95% CI 64%–93%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 78% (113/144; 95% CI 71%–84%) | 28% (20/72; 95% CI 19%–39%) | 83% (20/24; 95% CI 64%–93%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 80% (115/144; 95% CI 73%–86%) | 11% (8/72; 95% CI 6%–20%) | 88% (21/24; 95% CI 69%–96%) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 84% (121/144; 95% CI 77%–89%) | 93% (67/72; 95% CI 85%–97%) | 21% (5/24; 95% CI 9%–40%) |
+| Baseline B: final answers only | 0% (0/144; 95% CI 0%–3%) | 100% (72/72; 95% CI 95%–100%) | 25% (6/24; 95% CI 12%–45%) |
+
+Top-1 by where the planted gap sits (gap students):
+
+| method | original sub-skills | fraction sub-skills | both kinds |
+|---|---|---|---|
+| graph: `root_cause` (statuses + REQUIRES paths) | 82% (75/92; 95% CI 72%–88%) | 69% (22/32; 95% CI 51%–82%) | 100% (20/20; 95% CI 84%–100%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 77% (71/92; 95% CI 68%–85%) | 72% (23/32; 95% CI 55%–84%) | 95% (19/20; 95% CI 76%–99%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 79% (73/92; 95% CI 70%–86%) | 72% (23/32; 95% CI 55%–84%) | 95% (19/20; 95% CI 76%–99%) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 83% (76/92; 95% CI 74%–89%) | 81% (26/32; 95% CI 65%–91%) | 95% (19/20; 95% CI 76%–99%) |
+| Baseline B: final answers only | 0% (0/92; 95% CI 0%–4%) | 0% (0/32; 95% CI 0%–11%) | 0% (0/20; 95% CI 0%–16%) |
+
+Students where the graph and the no-paths ablation name different skills (first two):
+
+- `classroom-12` (two_gaps, truth ['sub_no_regroup', 'frac_simplify']): graph ['sub_no_regroup', 'frac_simplify'], NP ['frac_simplify', 'sub_no_regroup']
+- `classroom-134` (late_gap, truth ['remainder']): graph ['sub_no_regroup', 'frac_addsub_like'], NP ['frac_addsub_like', 'sub_no_regroup']
+- `classroom-152` (single_gap, truth ['sub_no_regroup']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
+- `classroom-154` (careless, truth none): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_equiv']
+- `classroom-155` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low'], NP ['frac_simplify', 'mult_facts_low']
+- `classroom-16` (two_gaps, truth ['sub_no_regroup', 'frac_common_den']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
+- `classroom-163` (single_gap, truth ['frac_simplify']): graph ['place_value', 'frac_simplify'], NP ['frac_simplify', 'place_value']
+- `classroom-17` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low', 'sub_regroup'], NP ['mult_facts_low', 'frac_equiv']
+- `classroom-187` (single_gap, truth ['mult_facts_low']): graph ['place_value', 'add_carry'], NP ['add_carry', 'place_value']
+- `classroom-20` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low', 'place_value'], NP ['frac_simplify', 'mult_facts_low']
+- `classroom-203` (two_gaps, truth ['place_value', 'add_carry']): graph ['place_value', 'add_carry'], NP ['add_carry', 'place_value']
+- `classroom-207` (careless, truth none): graph ['sub_no_regroup', 'frac_simplify'], NP ['frac_simplify', 'sub_no_regroup']
+- `classroom-230` (two_gaps, truth ['frac_equiv', 'mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_high', 'mult_facts_low']
+- `classroom-49` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_equiv']
+- `classroom-54` (single_gap, truth ['add_carry']): graph ['add_carry', 'frac_simplify'], NP ['add_carry', 'partial_products']
+- `classroom-58` (careless, truth none): graph ['place_value', 'frac_equiv'], NP ['frac_equiv', 'place_value']
+- `classroom-65` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_high', 'mult_facts_low']
+- `classroom-97` (single_gap, truth ['place_value']): graph ['place_value', 'mult_carry'], NP ['mult_carry', 'place_value']
+
+Failures of the graph diagnosis:
+
+- `classroom-104` (careless): truth gaps none; graph named ['mult_facts_low', 'sub_no_regroup']; not enough evidence on ['zero_in_quotient']
+- `classroom-108` (careless): truth gaps none; graph named ['mult_facts_high', 'sub_regroup']; not enough evidence on ['mult_facts_low', 'sub_no_regroup']
+- `classroom-109` (single_gap): truth gaps ['frac_addsub_like']; graph named nothing; not enough evidence on ['zero_in_quotient']
+- `classroom-111` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
+- `classroom-114` (single_gap): truth gaps ['zero_in_quotient']; graph named ['frac_equiv', 'partial_products']; not enough evidence on ['add_no_carry']
+- `classroom-119` (single_gap): truth gaps ['quotient_estimate']; graph named ['frac_equiv']; not enough evidence on ['add_no_carry', 'place_value']
+- `classroom-120` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['add_no_carry']
+- `classroom-121` (careless): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-123` (careless): truth gaps none; graph named ['place_value', 'sub_regroup']; not enough evidence on ['add_no_carry']
+- `classroom-124` (careless): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['zero_in_quotient']
+- `classroom-128` (single_gap): truth gaps ['mult_facts_low']; graph named ['frac_simplify']; not enough evidence on ['mult_facts_low']
+- `classroom-133` (single_gap): truth gaps ['add_carry']; graph named nothing; not enough evidence on ['add_no_carry']
+- `classroom-134` (late_gap): truth gaps ['remainder']; graph named ['sub_no_regroup', 'frac_addsub_like']; not enough evidence on ['add_no_carry', 'place_value']
+- `classroom-138` (careless): truth gaps none; graph named ['mult_facts_low', 'sub_regroup']; not enough evidence on nothing
+- `classroom-14` (single_gap): truth gaps ['frac_equiv']; graph named nothing; not enough evidence on nothing
+- `classroom-144` (careless): truth gaps none; graph named ['mult_carry', 'partial_products']; not enough evidence on ['add_no_carry']
+- `classroom-154` (careless): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['add_no_carry']
+- `classroom-157` (careless): truth gaps none; graph named ['frac_simplify', 'sub_no_regroup', 'partial_products']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-158` (single_gap): truth gaps ['mult_facts_low']; graph named ['mult_carry', 'mult_facts_low']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-163` (single_gap): truth gaps ['frac_simplify']; graph named ['place_value', 'frac_simplify']; not enough evidence on ['add_no_carry']
+- `classroom-166` (single_gap): truth gaps ['frac_equiv']; graph named nothing; not enough evidence on nothing
+- `classroom-173` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
+- `classroom-174` (careless): truth gaps none; graph named ['mult_carry']; not enough evidence on ['add_no_carry']
+- `classroom-175` (late_gap): truth gaps ['remainder']; graph named nothing; not enough evidence on nothing
+- `classroom-178` (single_gap): truth gaps ['zero_in_quotient']; graph named ['frac_simplify', 'sub_regroup', 'mult_carry']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-183` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-187` (single_gap): truth gaps ['mult_facts_low']; graph named ['place_value', 'add_carry', 'sub_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-194` (single_gap): truth gaps ['frac_equiv']; graph named ['sub_regroup', 'frac_equiv']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-198` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['add_no_carry']
+- `classroom-207` (careless): truth gaps none; graph named ['sub_no_regroup', 'frac_simplify']; not enough evidence on ['zero_in_quotient']
+- `classroom-214` (careless): truth gaps none; graph named ['frac_common_den']; not enough evidence on ['zero_in_quotient']
+- `classroom-23` (thin): truth gaps ['sub_regroup']; graph named ['sub_regroup']; not enough evidence on ['place_value']
+- `classroom-234` (thin): truth gaps ['mult_facts_low']; graph named ['mult_facts_low']; not enough evidence on ['zero_in_quotient']
+- `classroom-238` (careless): truth gaps none; graph named ['frac_common_den', 'remainder']; not enough evidence on ['zero_in_quotient']
+- `classroom-240` (thin): truth gaps ['mult_facts_high']; graph named ['mult_facts_high']; not enough evidence on ['mult_facts_low']
+- `classroom-25` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on nothing
+- `classroom-33` (careless): truth gaps none; graph named ['partial_products', 'place_value', 'sub_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-36` (two_gaps): truth gaps ['frac_common_den', 'frac_mul']; graph named nothing; not enough evidence on nothing
+- `classroom-45` (slow): truth gaps none; graph named ['frac_mul']; not enough evidence on nothing
+- `classroom-48` (single_gap): truth gaps ['frac_common_den']; graph named nothing; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-58` (careless): truth gaps none; graph named ['place_value', 'frac_equiv']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-60` (careless): truth gaps none; graph named ['sub_no_regroup']; not enough evidence on ['add_no_carry']
+- `classroom-63` (careless): truth gaps none; graph named ['place_value', 'sub_no_regroup']; not enough evidence on ['zero_in_quotient']
+- `classroom-69` (thin): truth gaps none; graph named ['sub_no_regroup']; not enough evidence on ['zero_in_quotient']
+- `classroom-78` (single_gap): truth gaps ['frac_addsub_like']; graph named ['zero_in_quotient', 'frac_addsub_like']; not enough evidence on nothing
+- `classroom-79` (careless): truth gaps none; graph named ['sub_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-84` (single_gap): truth gaps ['mult_facts_high']; graph named ['frac_simplify', 'mult_facts_high']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-85` (single_gap): truth gaps ['frac_equiv']; graph named ['frac_common_den', 'frac_equiv']; not enough evidence on nothing
+- `classroom-95` (single_gap): truth gaps ['frac_addsub_like']; graph named ['sub_regroup', 'frac_addsub_like', 'frac_common_den']; not enough evidence on ['mult_facts_high', 'place_value']
+- `classroom-96` (careless): truth gaps none; graph named ['sub_no_regroup']; not enough evidence on nothing
+- `classroom-99` (single_gap): truth gaps ['add_carry']; graph named nothing; not enough evidence on nothing
+
+<!-- section: agents-classroom -->
+## Next-problem policies, split `classroom` (144 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
+
+Command: `python -m eval.run --split classroom --policies` (176.7s).
+Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
+
+| policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
+|---|---|---|---|---|---|---|---|---|---|
+| graph-rules | rule-based graph policy (deterministic, no LLM) | 131/144 | 8.0 | 8.1 | 123/144 | 6715/32028 (21%) | 18% | 0 / 0 | 48% |
+| baseline-rules | rule-based final-answers policy (deterministic, no LLM) | 88/144 | 13.0 | 7.0 | 83/144 | 2889/26579 (11%) | 10% | 0 / 0 | 33% |
+| random | random problem selection | 88/144 | 18.0 | 12.1 | 88/144 | 1374/18798 (7%) | 6% | 0 / 0 | 86% |
+| fixed-sequence | fixed easy-to-hard sequence | 89/144 | 16.0 | 9.9 | 86/144 | 1757/21520 (8%) | 7% | 0 / 0 | 65% |
+
+Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them.
+
 <!-- section: learning-learning-a -->
 ## Learning gain, split `learning-a` (24 gap students of the `learning` simulator, budget 24)
 

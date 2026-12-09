@@ -118,6 +118,10 @@ class Truth:
     learn_to: float = 0.0
     forget_half_life_days: float = 0.0
     trace: List[Dict[str, Any]] = field(default_factory=list)     # per attempt: the learning skills' p at its start
+    # classroom variant (synth/classroom.py)
+    own_bugs: Dict[str, str] = field(default_factory=dict)        # "procedure:step_kind" -> the student's own bug
+    bug_switches: List[Dict[str, Any]] = field(default_factory=list)  # own bug changed at the start of a session
+    school_class: Optional[int] = None
 
     def to_json(self) -> str:
         d = asdict(self)
@@ -139,7 +143,8 @@ class Truth:
 
 
 _VARIANT_DEFAULTS = {"variant": "classic", "hidden_links": [], "learning": {}, "learn_to": 0.0,
-                     "forget_half_life_days": 0.0, "trace": []}
+                     "forget_half_life_days": 0.0, "trace": [], "own_bugs": {}, "bug_switches": [],
+                     "school_class": None}
 
 
 def make_truth(alias: str, split: str, seed: int, archetype: str, registry=None) -> Truth:

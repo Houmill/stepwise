@@ -12,6 +12,10 @@ assumptions. Every variant has a tuning split (``-a``) and a held-out split (``-
     noisy      more slips, partial gaps (0.35 to 0.65), a third of wrong values random
     irregular  short sessions with long breaks (some longer than the 30-day stale limit) and two
                favourite procedures per student
+    classroom  closer to what a teacher sees (synth/classroom.py): own bugs per student that can change between
+               sessions, harder instances fail more, fast slips and slow skill errors, classes practising in
+               lessons on school days with a weekly topic and tiring within a session. Evaluated procedures,
+               240 students, one held-out split, generated once and run once (no tuning split).
     final      the held-out split behind the headline (review item C4): base, restricted to the evaluated
                procedures (the original three and the two fraction procedures; addition and decimals are
                experimental). 240 students, new seed, generated once after the rules were frozen, run once.
@@ -62,7 +66,7 @@ class Variant:
     learning: Tuple[float, float] = (0.0, 0.0)   # per-opportunity rate range for gap skills (0 = no learning)
     learn_to: float = 0.85
     forget_half_life_days: float = 0.0
-    schedule: str = "daily"                      # daily | irregular
+    schedule: str = "daily"                      # daily | irregular | classroom
     focus: bool = False                          # two favourite procedures take 80% of problems
 
 
@@ -76,6 +80,7 @@ VARIANTS: Dict[str, Variant] = {
                                              and s not in ("long_division", "dec_addsub", "frac_addsub", "frac_multiplication"))),
     "noisy": Variant("noisy", slip=(0.05, 0.12), careless_slip=(0.10, 0.16), gap_level=(0.35, 0.65), random_bug_share=0.33),
     "irregular": Variant("irregular", schedule="irregular", focus=True, n_problems=(20, 45), thin_problems=(3, 6)),
+    "classroom": Variant("classroom", procedures=EVALUATED_PROCEDURES, schedule="classroom"),
 }
 
 # split -> (variant, seed, students)
@@ -86,6 +91,15 @@ for _v, _seed in [("base", 4100), ("learning", 4200), ("offgraph", 4300), ("nois
     SPLITS[f"{_v}-a"] = (_v, _seed + 1, 40)   # tuning
     SPLITS[f"{_v}-b"] = (_v, _seed + 2, 40)   # held out, run once
 SPLITS["final"] = ("final", 5501, 240)        # headline split (C4): generated after the freeze, run once
+SPLITS["classroom"] = ("classroom", 6601, 240)  # closer-to-classroom students: held out, run once
+
+
+def student_for(truth: g.Truth, registry=None) -> g.SimStudent:
+    """The simulated student that matches the truth file's variant."""
+    if truth.variant == "classroom":
+        from .classroom import ClassroomStudent
+        return ClassroomStudent(truth, registry)
+    return g.SimStudent(truth, registry)
 
 
 def registry_for(variant: str):
@@ -228,8 +242,13 @@ def generate_split(split: str, synth_dir: Path = g.SYNTH_DIR, truth_dir: Path = 
     truths = []
     for i, arch in enumerate(plan, 1):
         alias = f"{split}-{i:02d}"
-        truth = make_truth(alias, split, seed, arch, variant, registry)
-        events, truth = generate_student(truth, variant, registry)
+        if variant.schedule == "classroom":
+            from . import classroom
+            truth = classroom.make_truth(alias, split, seed, arch, variant, registry, i)
+            events, truth = classroom.generate_student(truth, variant, registry)
+        else:
+            truth = make_truth(alias, split, seed, arch, variant, registry)
+            events, truth = generate_student(truth, variant, registry)
         (out_s / f"{alias}.jsonl").write_bytes("".join(json.dumps(e, sort_keys=True) + "\n" for e in events).encode("utf-8"))  # LF on every OS
         (out_t / f"{alias}.json").write_bytes((truth.to_json() + "\n").encode("utf-8"))
         truths.append(truth)

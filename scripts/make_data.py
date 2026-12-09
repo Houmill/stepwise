@@ -2,7 +2,7 @@
 
     python scripts/make_data.py            # or: make data
 
-The sessions and truth files of `test`, `test2` and `final` are not committed (only five sample students per split,
+The sessions and truth files of `test`, `test2`, `final` and `classroom` are not committed (only five sample students per split,
 for inspection). They are deterministic: this script regenerates them and fails unless every file is byte-identical
 to the one that was evaluated, as recorded in data/MANIFEST.sha256. `dev` stays committed (tests and `make eval`
 read it) and is checked too.
@@ -23,8 +23,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from stepwise.synth.variants import generate_split  # noqa: E402
 
 MANIFEST = ROOT / "data" / "MANIFEST.sha256"
-SPLITS = ("dev", "test", "test2", "final")
-REGENERATE = ("test", "test2", "final")
+SPLITS = ("dev", "test", "test2", "final", "classroom")
+REGENERATE = ("test", "test2", "final", "classroom")
 
 
 def files(splits=SPLITS):

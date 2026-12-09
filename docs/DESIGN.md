@@ -121,6 +121,6 @@ check (`python -m eval.agents --learning-gain`).
   bound; baseline A (lowest step accuracy) is strong here because a gap directly lowers step accuracy.
 - False positives on no-gap students: 22% on dev, 11% on test2 at r4 (careless students whose slips cluster on one skill).
   See `docs/IMPROVEMENT_LOG.md`.
-- Classification covers the documented bug patterns; ~8% of wrong entries stay `E_UNCLASSIFIED`.
+- Classification covers the documented bug patterns; about 12% of wrong entries stay `E_UNCLASSIFIED` on `final` (12.4%) and `classroom` (12.7%), 8% on `dev`.
 - Students who learn are tracked worst (held out: 33% of true-gap moments detected, 20% flag precision): a status
   needs 6 opportunities, and the state changes within them.

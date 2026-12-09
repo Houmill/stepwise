@@ -23,14 +23,15 @@ def test_classic_split_reproduces_the_committed_dev_files(tmp_path):
         assert filecmp.cmp(tmp_path / "t" / "dev" / f"{name}.json", f"data/truth/dev/{name}.json", shallow=False)
 
 
-@pytest.mark.parametrize("split", ["base-a", "learning-a", "offgraph-a", "noisy-a", "irregular-a"])
+@pytest.mark.parametrize("split", ["base-a", "learning-a", "offgraph-a", "noisy-a", "irregular-a", "classroom"])
 def test_variants_are_deterministic_and_hold_no_truth(tmp_path, split):
     a, b = _gen(tmp_path, split, "a"), _gen(tmp_path, split, "b")
     assert [t.to_json() for t in a] == [t.to_json() for t in b]
     for f in (tmp_path / "a" / "s" / split).iterdir():
         assert f.read_bytes() == (tmp_path / "b" / "s" / split / f.name).read_bytes()
         for line in f.read_text().splitlines():
-            assert not {"gaps", "levels", "effective", "trace", "learning", "hidden_links"} & set(json.loads(line))
+            assert not {"gaps", "levels", "effective", "trace", "learning", "hidden_links", "own_bugs", "bug_switches",
+                        "school_class"} & set(json.loads(line))
     assert all(t.variant == v.SPLITS[split][0] for t in a)
     assert Truth.from_json(a[0].to_json()).to_json() == a[0].to_json()
 

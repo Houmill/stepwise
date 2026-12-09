@@ -23,6 +23,7 @@ from ..graph.importer import import_events
 from ..graph.schema import load_vocabulary
 from ..procedures import default_registry
 from ..synth.generator import START, SimStudent, Truth, iso
+from ..synth.variants import student_for
 from .llm import Recorder, digest
 from .hypotheses import resolve_hypothesis, write_hypothesis
 from .tools import BaselineView, GraphView, HypothesisView
@@ -77,7 +78,7 @@ def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional
     evaluation read its hidden proficiency afterwards. It never reaches the store."""
     reg = default_registry()
     load_vocabulary(conn)
-    sim = sim if sim is not None else SimStudent(truth, reg)
+    sim = sim if sim is not None else student_for(truth, reg)
     alias = truth.alias
     view = {"graph": GraphView, "hypothesis": HypothesisView}.get(policy.view_kind, BaselineView)(conn, alias)
     result = RunResult(alias, policy.name, getattr(policy, "label", policy.name))

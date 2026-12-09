@@ -45,6 +45,10 @@ stepwise-session-*.jsonl
 !/data/synth/final/final-0[1-5].jsonl
 /data/truth/final/*
 !/data/truth/final/final-0[1-5].json
+/data/synth/classroom/*
+!/data/synth/classroom/classroom-0[1-5].jsonl
+/data/truth/classroom/*
+!/data/truth/classroom/classroom-0[1-5].json
 
 # Environment
 .env

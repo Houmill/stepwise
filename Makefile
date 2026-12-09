@@ -6,7 +6,7 @@ test:            ## Python tests (the fast ones; `make test-all` before a push)
 	$(PY) -m pytest -q
 test-all:        ## every Python test, including the slow whole-split checks
 	$(PY) -m pytest -q --slow
-data:            ## regenerate test, test2 and final from their seeds; check against data/MANIFEST.sha256
+data:            ## regenerate test, test2, final and classroom from their seeds; check against data/MANIFEST.sha256
 	$(PY) scripts/make_data.py
 eval:            ## diagnosis evaluation on dev
 	$(PY) -m eval.run --split dev

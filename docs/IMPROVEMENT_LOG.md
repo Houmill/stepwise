@@ -605,3 +605,30 @@ procedures (a stable diagnosis for 122 of 144 against 84).*
   repeat their predecessor's status; the README limits say so.
 - E6: not started ("only if everything else is finished"; first in the cut order).
 - docs/REVIEW_OUTCOME.md: the final report of the review (section 10 of the brief).
+
+## Classroom simulator variant (2026-12-09)
+
+Asked by the author: make the synthetic students closer to real ones, still labelled synthetic. Not a tuning loop:
+no rule, threshold, classifier or query changed, and `dev`, `test`, `test2` and `final` are byte-identical (the
+manifest only gained the new split's 480 lines).
+
+- Change: `src/stepwise/synth/classroom.py`, a new variant `classroom` (own bug per student and step kind,
+  weight ×6, switching between sessions; instance difficulty on facts, borrowing across zero and common
+  denominators; fast slips and slow skill errors; classes of 30 practising in lessons on school days with a weekly
+  topic and slips growing within a session). The agent comparison simulates these students too (`student_for`).
+  Abandoned problems and skipped steps were left out on purpose (author's choice).
+- Constants were set on a scratch seed (9901, 60 students) from behaviour statistics only, no diagnosis run:
+  sessions 10–20 → 8–15 minutes (about 15 problems a lesson looked too many) and bug switching 0.15 → 0.08,
+  limited to bugs the student has shown (6 switches per student, mostly on step kinds never got wrong, was not
+  plausible). Then: own bug in 76% of a student's errors on a weak step kind (median), slips 2.3 s against 5.5 s
+  for skill errors, error rate on the weak skill 0.37 / 0.59 / 0.92 on easy / typical / hard instances.
+- Split `classroom` (seed 6601, 240 students) generated once with the frozen constants, run once
+  (`python -m eval.run --split classroom --policies`): graph top-1 81% (117/144), FP 28% (20/72), abstain 83%
+  (20/24); thresholded per-skill rule 80% / 11% / 88%; no-paths 78%. Policies: graph rules stable 131/144 (median 8),
+  final-answers rules 88/144 (median 13). Unclassified 12.7% (final 12.4%).
+- Read after the run, nothing changed: of 27 misses, 17 had fewer than 6 first entries on the gap skill (weekly
+  topics: each student covers 2–3 procedures in 2–3 weeks, e.g. `zero_in_quotient` with two long divisions),
+  3 saw the gap mostly on easy instances (×2 conversions read as "developing"), 6 ranked the gap second, and
+  `classroom-109` was judged "developing" on its last 12 fraction entries (8 right) from a week before.
+- "Bug migration" (Brown & VanLehn's repair theory) could not be checked: the copy found is a scanned PDF with no
+  text. The docs call switching between sessions a design assumption and cite only Brown & Burton (1978).
