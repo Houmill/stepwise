@@ -60,3 +60,22 @@ def alias_of(conn) -> str:
     """The single student in a student store (the committed example is chosen by build-stores)."""
     (row,) = conn.execute("MATCH (s:Student) RETURN s.alias AS a").fetchall()
     return row["a"]
+
+
+# ---- slow tests: skipped by `pytest -q`, run with `pytest -q --slow` (CI and before every push) ----
+
+def pytest_addoption(parser):
+    parser.addoption("--slow", action="store_true", help="also run tests marked slow (whole-split evaluations)")
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "slow: takes over a minute; run with --slow")
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--slow"):
+        return
+    skip = pytest.mark.skip(reason="slow: run with --slow")
+    for item in items:
+        if "slow" in item.keywords:
+            item.add_marker(skip)

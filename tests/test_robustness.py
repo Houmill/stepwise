@@ -1,6 +1,7 @@
 """Experiment 4: random behaviour injected into the dev sessions changes no mastery status, no diagnosis and no
 line of the dev evaluation table (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md, sections 1 and 4). Runs in CI."""
 
+import pytest
 from conftest import ROOT
 
 from eval.inject_behaviour import inject
@@ -28,6 +29,7 @@ def test_injection_adds_behaviour_and_leaves_every_existing_field_as_it_was():
     assert n["lat"] == n["all"] and n["away"] > 5 and n["edits"] > 20 and n["long"] > 10 and n["z"] > 100, n
 
 
+@pytest.mark.slow  # the whole dev evaluation twice (about 90 s); CI runs it with --slow
 def test_injected_dev_split_changes_no_status_no_diagnosis_and_no_table_line():
     plain = run_diagnosis("dev", keep_mastery=True)
     injected = run_diagnosis("dev", inject_seed=SEED, keep_mastery=True)
