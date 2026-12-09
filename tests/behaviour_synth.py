@@ -1,9 +1,9 @@
-"""Synthetic participants for testing the behaviour analysis (STEPWISE_EXPERIMENTS_PROMPT.md, section 6: "build and
-test the whole pipeline on synthetic sessions with planted effects ... before opening the volunteers' data").
+"""Synthetic participants in event format 2: a test fixture for the behaviour summary (tests/test_hypotheses.py).
 
-Each participant works the real study protocol (src/stepwise/study.py) in event format 2. With ``planted=True``
+Each participant works a fixed protocol (seed 20261212: 3 warm-up problems, then 24 main problems of subtraction,
+multiplication and long division; feedback order A or B). With ``planted=True``
 every hypothesis H0-H5 is true by construction; with ``planted=False`` none is (timing, edits, accuracy and runs are
-independent of tables, correctness, feedback and sub-skill). These are test fixtures for the analysis code, not
+independent of tables, correctness, feedback and sub-skill). These are test fixtures for the behaviour summary, not
 data about people.
 """
 
@@ -11,12 +11,62 @@ from __future__ import annotations
 
 import random
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Set
 
 from stepwise.procedures import get
-from stepwise.study import feedback_for, protocol
+
+SEED = 20261212
+ORDER = ("subtraction", "multiplication", "long_division")
+ORDERS = {"A": ["end", "step"], "B": ["step", "end"]}  # feedback for main problems 1-12, then 13-24
 
 START = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
+
+
+def _operands(pid: str, rng: random.Random, across_zero: bool = False) -> List[int]:
+    if pid == "subtraction":
+        while True:
+            a = rng.randint(2100, 9999)
+            if across_zero:
+                s = list(str(a))
+                s[rng.choice([1, 2])] = "0"
+                a = int("".join(s))
+            b = rng.randint(100, a - 1000)
+            if not get(pid).valid_operands([a, b]):
+                continue
+            p = get(pid).problem([a, b])
+            if 'needs_regroup="none"' not in p.features and ("regroup_across_zero=true" in p.features) == across_zero:
+                return [a, b]
+    if pid == "multiplication":
+        return [rng.randint(100, 999), rng.choice([d for d in range(12, 100) if d % 10])]
+    return [rng.randint(1000, 9999), rng.randint(3, 9)]
+
+
+def skills_of(problem: Dict[str, Any]) -> Set[str]:
+    proc = get(problem["procedure"])
+    return {s.skill for s in proc.expected_steps(proc.problem(problem["operands"]))}
+
+
+def protocol(seed: int = SEED) -> Dict[str, Any]:
+    rng = random.Random(seed)
+    warmup = [{"procedure": pid, "operands": _operands(pid, rng)} for pid in ORDER]
+    for tries in range(10_000):
+        zeros = set(rng.sample(range(8), 3))
+        main = []
+        for k in range(8):
+            for pid in ORDER:
+                main.append({"procedure": pid, "operands": _operands(pid, rng, pid == "subtraction" and k in zeros)})
+        first = set().union(*(skills_of(p) for p in main[:12]))
+        second = set().union(*(skills_of(p) for p in main[12:]))
+        if first == second:
+            return {"seed": seed, "tries": tries + 1, "warmup": warmup, "main": main,
+                    "skills": sorted(first), "orders": ORDERS}
+    raise RuntimeError("no protocol found")
+
+
+def feedback_for(order: str, block: str, index: int) -> str:
+    """Feedback mode of main problem ``index`` (0-23) or of a warm-up problem, for order A or B."""
+    first, second = ORDERS[order]
+    return first if block == "warmup" or index < 12 else second
 
 
 def _wall(t: int) -> str:

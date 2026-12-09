@@ -1,4 +1,4 @@
-"""Behaviour capture: derived per-entry measures (STEPWISE_EXPERIMENTS_PROMPT.md, section 3).
+"""Behaviour capture: derived per-entry measures (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md, section 3).
 
 Event format 2 adds optional events to a session (format 1 files have none and import exactly as before):
 

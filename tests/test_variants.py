@@ -1,11 +1,10 @@
-"""Simulator variants and the tracking evaluation (src/stepwise/synth/variants.py, eval/tracking.py)."""
+"""Simulator variants (src/stepwise/synth/variants.py)."""
 
 import filecmp
 import json
 
 import pytest
 
-from stepwise.rules.mastery import Opportunity, judge, load_config
 from stepwise.synth import variants as v
 from stepwise.synth.generator import Truth
 
@@ -72,28 +71,3 @@ def test_irregular_students_have_long_breaks(tmp_path):
         gaps = [(datetime.fromisoformat(b) - datetime.fromisoformat(a)).days for a, b in zip(days, days[1:])]
         longest.append(max(gaps, default=0))
     assert max(longest) > 7
-
-
-def test_trial_only_rule_keys_are_off_in_the_shipped_config():
-    cfg = load_config()
-    assert not cfg.get("repeat_error_min_share") and not cfg.get("max_window")
-    opps = [Opportunity(f"2026-11-02T08:{i:02d}:00.000Z", i % 3 != 0, ("E_ADD_CARRY",) if i % 3 == 0 else (), (f"e{i}",), f"a{i // 6}")
-            for i in range(30)]
-    as_of = "2026-11-03T00:00:00.000Z"
-    same = judge("k", opps, as_of, {**cfg, "repeat_error_min_share": 0, "max_window": 0})
-    assert same == judge("k", opps, as_of, cfg)
-    assert judge("k", opps, as_of, {**cfg, "repeat_error_min_share": 0.5}).repeated_error is None
-    assert judge("k", opps, as_of, {**cfg, "max_window": 12}).opportunities == 12
-
-
-def test_tracking_eval_scores_production_and_reference(tmp_path, monkeypatch):
-    import eval.tracking as tr
-    from eval.trackers import TRACKERS
-    monkeypatch.setattr(tr, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(tr, "SYNTH_DIR", tmp_path / "s")
-    monkeypatch.setattr(tr, "load_truths", lambda split: v.generate_split(split, synth_dir=tmp_path / "s", truth_dir=tmp_path / "t", n=6))
-    res = tr.run(["base-a"], {k: TRACKERS[k] for k in ("r4 (production)", "bkt (reference, not a rule)")})
-    for by in res.values():
-        r = by["base-a"]
-        assert 0 <= r["detect"] <= 1 and 0 <= r["false_alarm"] <= 1 and r["n_gap"] + r["n_fine"] > 0
-    assert "mean score" in tr.render(res, ["base-a"])

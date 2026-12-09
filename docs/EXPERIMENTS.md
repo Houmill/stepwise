@@ -1,20 +1,18 @@
 # Behaviour and agent experiments
 
-Brief: [STEPWISE_EXPERIMENTS_PROMPT.md](../STEPWISE_EXPERIMENTS_PROMPT.md). Behaviour is **recorded and analysed
+Brief: [STEPWISE_EXPERIMENTS_PROMPT.md](briefs/STEPWISE_EXPERIMENTS_PROMPT.md). Behaviour is **recorded and analysed
 only**: no mastery rule, diagnosis or policy reads it (tested in `tests/test_behaviour.py`). Participants are adults;
 nothing here is data about students or children.
 
 ## Summary (status on 25 November 2026)
 
-**No person has taken part yet.** The capture, the instrumentation check (Experiment 0), the robustness check
-(Experiment 4), the analysis pipeline, the hypothesis loop (5a) and the recorded agent sample (Experiment 6) are
-done. The pilot is planned work, with its hypotheses already fixed:
-- Experiment 1, the author's own session;
-- Experiment 2, 6 to 10 adult volunteers;
-- Experiment 3, think-aloud with 2 or 3 of them;
-- Experiment 5b, the agent with and without behaviour, on their data.
+**No person has taken part yet.** In this repository: the capture, the robustness check (Experiment 4), the
+hypothesis loop (5a) and the recorded agent sample (Experiment 6). An adult pilot with hypotheses fixed in advance
+is future work. Its tooling (a study mode in the browser, an analysis pipeline tested on synthetic participants, and
+a scripted timing check of the capture, all within 10 ms) was built and then removed to keep the repository to the
+hackathon scope; it is in git history at commit `79e735f`.
 
-Every result below therefore comes from an automated browser or from simulated students.
+Every result below therefore comes from simulated students.
 
 ### What is captured, and why
 
@@ -62,23 +60,15 @@ publication list. Only abstracts and catalogue records were read, not the full t
 
 ### The hypotheses, fixed in advance
 
-H0 to H6 and the analysis rules are in [Hypotheses and analysis plan](#hypotheses-and-analysis-plan-fixed-before-any-pilot-data),
-with the operational definitions. They were committed in `7898f54` (2026-11-25, 15:20 CET). No file has existed
-under `data/pilot/`, which is git-ignored, and a test checks that git tracks nothing there.
+H0 to H6 and the analysis rules are in [Hypotheses and analysis plan](#hypotheses-and-analysis-plan-fixed-before-any-pilot-data).
+They were committed in `7898f54` (2026-11-25, 15:20 CET), with operational definitions. No file has existed
+under `data/pilot/`, which is git-ignored.
 
 ### Results
 
-| Hypothesis | Result |
-|---|---|
-| H0 to H5 | Not run: no pilot data. The pipeline recovers planted effects from synthetic participants and reports none when none is planted ([below](#analysis-pipeline-on-synthetic-data-before-any-pilot-data)). That tests the code, not people. |
-| H6 | Not run: needs the pilot data (Experiment 5b). The two agent kinds it compares exist and have never been called. |
-
-The synthetic runs found one thing to carry into the real analysis: at 4 to 8 participants the bootstrap
-intervals are too narrow. In null data an interval excluded the null in up to 4 of 20 replications. A real result
-would therefore be reported as "k of n participants", with the interval as a description only.
-
-**Think-aloud (Experiment 3).** Not run, so nothing can yet be said about what a long pause or an edit meant to
-the person who made it.
+None: H0 to H6 need pilot data. The analysis pipeline, when it existed, recovered planted effects from synthetic
+participants and reported none when none was planted; that tested the code, not people. It also showed that at 4 to
+8 participants the bootstrap intervals are too narrow, so a real result would be reported as "k of n participants".
 
 ### The hypothesis loop: one example from suspicion to outcome
 
@@ -103,8 +93,6 @@ The same six problems also show the rule's weak point. The first hypothesis, `pl
 matching error. The clause "a matching error type seen" confirms on a single slip. On the dev students this
 clause alone gave 8 of the 11 confirmations on the two careless students with no gap ([table](#experiment-5a-the-hypothesis-loop)).
 A confirmation means "the suspected error happened again", not "the skill is a gap".
-
-The brief also asks for one recorded run of the loop on the author's own session. That run waits for Experiment 1.
 
 ### The recorded agent sample
 
@@ -137,8 +125,8 @@ allowed, because it only chooses a problem and never sets a status. It has not b
 - **No people yet.** If the pilot runs, it will have adults, not children, and a handful of them: 6 to 10
   volunteers, using one tool, in one sitting each. With so few, every result will be exploratory, and the
   bootstrap intervals are known to be too narrow at that size.
-- **Instrumentation was checked in an automated browser on one Mac.** Touch was emulated and the hidden tab was
-  emulated. Real phones and on-screen keyboards were not tested.
+- **Capture timing was checked only in an automated browser on one Mac** (emulated touch and hidden tab). Real
+  phones and on-screen keyboards were not tested.
 - **Every student in the agent sample and the hypothesis loop is simulated.** The agent sample is six students,
   an illustration and not a measurement. The full dev split was not run with the language-model agents, to limit
   cost.
@@ -170,68 +158,6 @@ unchanged):
 
 The raw stream stays on the Attempt as `behaviour_log`, compact JSON `[t, code, step, value]`; there are no
 behaviour nodes. The teacher store receives none of it.
-
-## Experiment 0: instrumentation (no participants)
-
-Run on 2026-11-25: `cd web && npm run instrument` (Playwright, headless Chromium 159 on one Mac; two problems of
-each of the seven procedures, one with end feedback and one with step feedback, per input method), then
-`python -m eval.instrumentation`. The driver waits 150, 400 or 800 ms between focusing a box and the first key,
-100 ms between keys, edits every fourth box (digit, delete, digit), and hides the tab for 1,000 ms on one box per
-procedure. Touch is Chromium's mobile emulation (coarse pointer, taps), and the hidden tab is emulated in the page
-(headless Chromium never hides a page): neither is a real phone or a real tab switch.
-
-Timing error = captured interval − driver interval, in ms (driver clock read before each action):
-
-| input | interval | n | median abs | 95th pct abs | max abs | mean (bias) |
-|---|---|---|---|---|---|---|
-| keyboard | focus to first key | 70 | 4 | 5 | 9 | +4 |
-| keyboard | first key to commit | 77 | 1 | 2 | 3 | -1 |
-| keyboard | between keys | 91 | 0 | 2 | 4 | -0 |
-| keyboard | hidden-tab time (`away_ms`) | 7 | 3 | 6 | 6 | -3 |
-| keyboard | focus to first key, with a hidden tab | 7 | 8 | 10 | 10 | +8 |
-| touch | focus to first key | 70 | 4 | 5 | 6 | +4 |
-| touch | first key to commit | 77 | 1 | 2 | 3 | -1 |
-| touch | between keys | 92 | 1 | 1 | 2 | -0 |
-| touch | hidden-tab time (`away_ms`) | 7 | 3 | 4 | 4 | -3 |
-| touch | focus to first key, with a hidden tab | 7 | 7 | 9 | 9 | +7 |
-
-| input | `session_start.input` | edits counted right | changed-before-commit right |
-|---|---|---|---|
-| keyboard | `keyboard` | 77/77 | 77/77 |
-| touch | `touch` | 77/77 | 77/77 |
-
-Events per problem (all events of the attempt, behaviour included; mean over problems):
-
-| procedure | feedback | problems | entries per problem | events per problem |
-|---|---|---|---|---|
-| addition | end | 2 | 4.0 | 24.0 |
-| addition | step | 2 | 5.0 | 34.0 |
-| decimals | end | 2 | 4.5 | 26.5 |
-| decimals | step | 2 | 6.0 | 36.0 |
-| fraction_addsub | end | 2 | 7.0 | 39.0 |
-| fraction_addsub | step | 2 | 7.0 | 42.0 |
-| fraction_multiply | end | 2 | 4.0 | 24.0 |
-| fraction_multiply | step | 2 | 4.0 | 28.0 |
-| long_division | end | 2 | 10.0 | 55.5 |
-| long_division | step | 2 | 8.0 | 51.0 |
-| multiplication | end | 2 | 3.0 | 18.0 |
-| multiplication | step | 2 | 8.0 | 52.5 |
-| subtraction | end | 2 | 3.0 | 18.0 |
-| subtraction | step | 2 | 3.5 | 24.0 |
-
-Store size, the same session imported without (format 1) and with behaviour:
-
-| input | attempts | entries | bytes without | bytes with | extra bytes per entry |
-|---|---|---|---|---|---|
-| keyboard | 14 | 77 | 729,088 | 798,720 | 904 |
-| touch | 14 | 77 | 737,280 | 806,912 | 904 |
-
-**Decision.** Nothing is too noisy to use at this level: every timing error is at most 10 ms, against
-scripted think times of 150 to 800 ms, and hidden-tab time is
-removed from the latency (the errors with a hidden tab stay under 10 ms). The positive bias on focus to first key
-(+4 ms) is the driver's own dispatch time of a key. Two limits stay: this is the timing of an automated browser,
-not of people on their own devices, and real on-screen keyboards (autocorrect, predictive text) were not tested.
-Behaviour adds about 900 bytes per entry to a student store.
 
 ## Experiment 4: robustness on synthetic data
 
@@ -279,137 +205,7 @@ No extra thresholds, subgroups or exclusions beyond those written here. Anything
 With 6 to 10 people everything is exploratory. Say so in every summary.
 Build and test the whole pipeline on synthetic sessions with planted effects and on the author's self-pilot before opening the volunteers' data.
 
-Code: eval/behaviour.py, reading from Relate stores built by the importer, run as python -m eval.behaviour --stores <dir>, writing eval/behaviour_results.md.
-
-### Operational definitions (written with the plan, before any pilot data)
-
-These fill in what section 6 leaves open. Anything added after pilot data exists is labelled *post hoc*.
-
-- **Participants and exclusions.** One participant = one student alias. Warm-up = attempts marked
-  `"block": "warmup"` in `attempt_start` (the study mode writes this; without the mark, a participant's first three
-  attempts by start time). Excluded everywhere: warm-up attempts, entries with `away_ms > 0`, entries with
-  `idle_flag`. "First entry" = the first entry on a step (`is_first`); "wrong" = `correct_given_prior` false.
-- **Effect, interval, direction.** Each hypothesis gives one effect per participant; the reported effect size is
-  the mean over participants, with a 95% percentile bootstrap interval over participants (2,000 resamples, seed
-  20261212) and "k of n" participants whose own effect is in the predicted direction (strictly). A participant
-  without data for both sides of a comparison does not count for that hypothesis; n is reported.
-- **H0.** First entries on steps that exercise `mult_facts_high` (tables 6 to 9) against `mult_facts_low` (2 to
-  5): per participant, median `latency_first_key_ms` high minus low (ms); predicted > 0. H0 *appears* if the mean
-  is positive and its interval excludes 0; if not, no other timing result (H1, H3, H5) is interpreted.
-- **H1.** First entries with a `z_latency`: per participant, mean z of wrong minus mean z of right (predicted
-  > 0), and the AUC of z for telling wrong from right (Mann–Whitney; predicted > 0.5), both reported.
-- **H2.** First entries: per participant, error rate with `edits_before_commit > 0` minus error rate without, in
-  percentage points; predicted > 0.
-- **H3.** Step-feedback attempts, entries (first or not) with a `z_latency` and `after_feedback` right or wrong:
-  per participant, mean z after wrong minus mean z after right; predicted > 0.
-- **H4.** Rapid run = three or more entries on one step of a step-feedback attempt, each committed within
-  5,000 ms (`t`) of the one before. Per participant: number of runs in step mode and in end mode, and the share of
-  runs whose last entry is right (`correct_given_prior`) minus the participant's first-entry correct rate in
-  step mode; predicted > 0.
-- **H5.** Main block split in two halves by attempt order (first 12 and last 12 attempts after warm-up). A
-  sub-skill is *correct* in the first half for a participant when it has at least 3 first entries there, all right;
-  it is *slow* when their median `z_latency` is above 0, else *fast*. Per participant: second-half error rate on
-  first entries of slow-correct sub-skills minus that of fast-correct ones (percentage points); predicted > 0.
-- **H6** is scored in Experiment 5b, not by `eval/behaviour.py`: per participant, the share of the sub-skills the
-  agent names (up to three) that have at least one wrong first entry in the second half, with the behaviour tool
-  minus without; predicted > 0.
-
-## Analysis pipeline on synthetic data (before any pilot data)
-
-**Protocol** (`src/stepwise/study.py`, seed 20261212, written to `web/src/fixtures/study.json` for the browser):
-warm-up 3 problems (one per procedure), then 24: 8 column subtractions (4 digits, all regrouping, 3 across a
-zero), 8 multiplications (3 digits by 2), 8 long divisions (4-digit dividend), in the order subtraction,
-multiplication, division repeated. Both halves of the main block exercise the same 11 sub-skills. Feedback order A
-= end feedback on problems 1–12, step feedback on 13–24; order B the reverse. The importer keeps each attempt's
-`block` (warm-up or main).
-
-**Synthetic participants** (`eval/behaviour_synth.py`) work this protocol in event format 2. With effects
-planted, each hypothesis is true by construction (tables 6–9 1.5 times slower; wrong first entries 1.6 times
-slower; edits 35% of wrong against 6% of right entries; entries after wrong feedback 1.5 times slower; rapid runs
-that end right; three sub-skills per person always right but 1.8 times slower in the first half, then 55% right).
-Without, nothing depends on anything. `python -m eval.behaviour --synthetic both` (seed 0, 8 participants each):
-
-### Synthetic participants, effects planted (seed 0)
-
-8 participants. **Exploratory**: with this few people no result is a finding; every comparison is within a participant, the interval is a 95% bootstrap over participants, and "direction" counts participants whose own effect is in the predicted direction.
-
-| hypothesis | measure | n | effect | 95% CI | direction | interval excludes the null |
-|---|---|---|---|---|---|---|
-| H0 | median latency, tables 6-9 minus 2-5 (first entries) | 8 | +952 ms | +693 to +1216 | 8 of 8 | yes |
-| H1 | mean z_latency, wrong minus right first entries | 8 | +0.73 z | +0.62 to +0.85 | 8 of 8 | yes |
-| H1 AUC | AUC of z_latency for wrong versus right first entries | 8 | +0.71 | +0.68 to +0.75 | 8 of 8 | yes |
-| H2 | error rate, first entries with edits minus without | 8 | +30 pp | +23 to +38 | 8 of 8 | yes |
-| H3 | mean z_latency after wrong minus after right feedback (step mode) | 8 | +0.50 z | +0.34 to +0.67 | 8 of 8 | yes |
-| H4 | rapid runs ending right minus first-entry correct rate (step mode) | 8 | +13 pp | +8.74 to +18 | 8 of 8 | yes |
-| H5 | second-half error rate, slow-correct minus fast-correct sub-skills | 7 | +34 pp | +22 to +44 | 7 of 7 | yes |
-
-Rapid runs (3+ entries on one step, each within 5000 ms): 77 in step-feedback attempts, 0 in end-feedback attempts.
-H0 (positive control) appeared: timing results H1, H3 and H5 may be interpreted.
-H6 is scored in Experiment 5b.
-
-### Synthetic participants, effects not planted (seed 0)
-
-8 participants. **Exploratory**: with this few people no result is a finding; every comparison is within a participant, the interval is a 95% bootstrap over participants, and "direction" counts participants whose own effect is in the predicted direction.
-
-| hypothesis | measure | n | effect | 95% CI | direction | interval excludes the null |
-|---|---|---|---|---|---|---|
-| H0 | median latency, tables 6-9 minus 2-5 (first entries) | 8 | -26 ms | -64 to +8.94 | 2 of 8 | no |
-| H1 | mean z_latency, wrong minus right first entries | 8 | -0.02 z | -0.10 to +0.06 | 3 of 8 | no |
-| H1 AUC | AUC of z_latency for wrong versus right first entries | 8 | +0.49 | +0.46 to +0.51 | 3 of 8 | no |
-| H2 | error rate, first entries with edits minus without | 8 | +0.88 pp | -2.58 to +4.69 | 4 of 8 | no |
-| H3 | mean z_latency after wrong minus after right feedback (step mode) | 8 | +0.03 z | -0.08 to +0.12 | 5 of 8 | no |
-| H4 | rapid runs ending right minus first-entry correct rate (step mode) | 8 | +3.59 pp | -2.71 to +8.10 | 7 of 8 | no |
-| H5 | second-half error rate, slow-correct minus fast-correct sub-skills | 4 | +0.31 pp | -7.77 to +8.09 | 2 of 4 | no |
-
-Rapid runs (3+ entries on one step, each within 5000 ms): 68 in step-feedback attempts, 0 in end-feedback attempts.
-H0 (positive control) did **not** appear: timing results H1, H3 and H5 are not interpreted.
-H6 is scored in Experiment 5b.
-
-How often the interval excludes the null over 20 replications (`--replications 20 --seed 100`):
-
-| hypothesis | planted, 8 people | null, 8 people | planted, 4 people | null, 4 people |
-|---|---|---|---|---|
-| H0 | 20 of 20 | 0 of 20 | 18 of 20 | 2 of 20 |
-| H1 | 20 of 20 | 2 of 20 | 20 of 20 | 2 of 20 |
-| H1 AUC | 20 of 20 | 2 of 20 | 20 of 20 | 3 of 20 |
-| H2 | 20 of 20 | 0 of 20 | 20 of 20 | 1 of 20 |
-| H3 | 20 of 20 | 1 of 20 | 20 of 20 | 1 of 20 |
-| H4 | 20 of 20 | 4 of 20 | 20 of 20 | 7 of 20 |
-| H5 | 19 of 20 | 1 of 20 | 18 of 20 | 2 of 20 |
-
-What this shows about the analysis, before any real data:
-- The planted effects are large, so finding them says the code is wired right, not that real effects of
-  realistic size would be found.
-- **The intervals are too narrow at this sample size.** A one-sided miss should happen in about 1 of 40
-  replications, but in null data the interval excludes the null in up to 4 of 20 (H4) at 8 people and 7 of 20
-  at 4. A percentile bootstrap over 4 to 8 participants understates uncertainty, so an interval that excludes
-  the null is not evidence on its own. Together with "k of n" it is a description of these people only.
-- **H4 is slightly biased in null data:** +2.3 percentage points pooled over 120 synthetic participants. A run
-  counts only if every gap is under 5 s, and wrong values are sometimes a digit longer, so runs that end wrong
-  break a little more often. Real data can carry the same selection.
-- **A generator mistake, found and fixed in the generator; no definition was changed.**
-  - *What happened:* the first generator made retries fast and planted the H3 slowing only on other entries, so
-    H3 came out at −0.85 z on "planted" data.
-  - *Why the definition stays:* H3 is about the entry after wrong feedback, which in practice is usually the retry
-    on the same box. If real people retry quickly, H3 should come out negative. That is a result, not a bug.
-  - *What I tried and undid:* an amendment to first entries only would have left 0 to 2 entries per participant.
-- Pooled over 12 null seeds, H3's "after wrong" entries average −0.08 z: no bias.
-
-Tests (`tests/test_behaviour_analysis.py`): planted effects recovered and none reported without them (seed 0),
-rapid-run detection, warm-up and exclusions, reading one store per participant (a participant in two stores is
-refused), and the protocol against the brief and the browser fixture.
-
-## Study mode (for Experiments 1 and 2)
-
-`cd web && npm run dev`, then open the printed address with `?study=1`. The page shows the consent text of the
-brief (section 8) and records nothing until the participant enters a code name (`p` and two digits; a name is
-refused) and presses "I agree"; the consent is the first event after `session_start`. The live graph and the
-practice settings are hidden, since the graph shows right and wrong as each box is typed. The 27 problems follow
-the protocol, with order A (odd code numbers) or B (even); a reload resumes after the last finished problem. Three
-optional multiple-choice questions close the session. The session is kept in the browser apart from practice
-sessions, and leaves it only through "Download session"; "Delete my session from this browser" removes it.
-`consent` and `closing` events stay in the file and are not imported. `web/e2e/study.spec.ts` walks a whole
-session (with a reload), and CI imports the download and runs `eval.behaviour` on it.
+The pipeline that implemented these rules was removed with the rest of the pilot tooling (see the summary).
 
 ## Experiment 5a: the hypothesis loop
 

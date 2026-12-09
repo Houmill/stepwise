@@ -1,6 +1,6 @@
 {
   "read_on": "2026-11-25",
-  "source": "STEPWISE_EXPERIMENTS_PROMPT.md section 7 and the claude-api reference (models, prompt caching) read on that date. CHECK AGAINST THE CURRENT PRICING PAGE before a live run.",
+  "source": "docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md section 7 and the claude-api reference (models, prompt caching) read on that date. CHECK AGAINST THE CURRENT PRICING PAGE before a live run.",
   "unit": "US dollars per million tokens",
   "cache_write_multiplier": 1.25,
   "models": {

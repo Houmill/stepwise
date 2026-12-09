@@ -49,5 +49,5 @@ stepwise-session-*.jsonl
 # Environment
 .env
 
-# raw pilot sessions: never committed (STEPWISE_EXPERIMENTS_PROMPT.md section 8)
+# raw pilot sessions: never committed (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md section 8)
 /data/pilot/

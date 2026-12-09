@@ -1,4 +1,4 @@
-// Behaviour capture (event format 2; STEPWISE_EXPERIMENTS_PROMPT.md section 3). Only events inside this tool:
+// Behaviour capture (event format 2; docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md section 3). Only events inside this tool:
 // focus and blur of a box, digit and delete keys in a box, feedback shown, tab hidden or visible. No mouse paths,
 // no free text, no network. `t` is monotonic milliseconds since this page's session started (performance.now()).
 

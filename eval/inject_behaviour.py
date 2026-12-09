@@ -1,4 +1,4 @@
-"""Experiment 4: inject random behaviour into synthetic sessions (STEPWISE_EXPERIMENTS_PROMPT.md, section 4).
+"""Experiment 4: inject random behaviour into synthetic sessions (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md, section 4).
 
 Adds format 2 events to a format 1 session without touching any existing field: a session_start, a focus and
 keys before every entry (random think time, 10% long pauses up to 90 s), edits before commit on 15% of entries,

@@ -7,7 +7,7 @@ import pytest
 
 from conftest import solve_events
 
-from eval.behaviour_synth import participant
+from behaviour_synth import participant
 from stepwise.agent.hypotheses import (TRAIT_WORDS, behaviour_summary, outcome_rule, resolve_hypothesis, wording_ok,
                                        write_hypothesis, _words)
 from stepwise.agent.llm import RecordedAgent, Recorder

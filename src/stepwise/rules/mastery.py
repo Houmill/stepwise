@@ -14,7 +14,6 @@ Status, in this order:
   unknown     fewer than ``min_opportunities`` in the window, or the newest is stale
   struggling  accuracy <= ``struggling_max_accuracy``, or one error type (not
               E_UNCLASSIFIED) on >= ``repeat_error_count`` opportunities in the window
-              (and, if set, on at least ``repeat_error_min_share`` of them)
   mastered    accuracy >= ``mastered_min_accuracy``
   developing  everything else
 
@@ -26,9 +25,6 @@ previous one (set ``current: false``), is BASED_ON every entry of the window, an
 ``seq`` (1, 2, 3 ... per student and skill), the order of the versions. So the current
 judgement always states the newest practice, and history is kept as a chain of versions.
 An unchanged judgement creates nothing. Time never decides a status.
-
-Two optional keys exist only for the tracking trials in eval/trackers.py and are off in the
-shipped config: ``repeat_error_min_share`` and ``max_window`` (a cap on the widened window).
 """
 
 from __future__ import annotations
@@ -84,8 +80,6 @@ def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) 
                     break
                 seen.append(key)
             start = min(start, i)
-    if cfg.get("max_window"):
-        start = max(start, len(opps) - cfg["max_window"])
     window = opps[start:]
     n = len(window)
     evidence: List[str] = []
@@ -98,7 +92,7 @@ def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) 
     rep = None
     if counts:
         et, c = max(sorted(counts.items()), key=lambda kv: kv[1])
-        if c >= cfg["repeat_error_count"] and c >= cfg.get("repeat_error_min_share", 0) * n:
+        if c >= cfg["repeat_error_count"]:
             rep = et
     stale = False
     if window:

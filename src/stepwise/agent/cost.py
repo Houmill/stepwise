@@ -1,4 +1,4 @@
-"""Token and cost accounting for language-model runs (STEPWISE_EXPERIMENTS_PROMPT.md section 7).
+"""Token and cost accounting for language-model runs (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md section 7).
 
 Every live response's ``usage`` is stored in the recording (meta.usage of the decision it led to), so totals can
 be recomputed from the recordings alone. Prices are in prices.json, with the date they were read.

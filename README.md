@@ -126,7 +126,7 @@ pip install -e ".[dev]" && pytest -q               # the test suite
 ### Practise in the browser
 
 ```
-cd web && npm ci && npm run dev        # open the printed URL
+cd web && npm ci && npm run dev        # needs Node 20.19+ or 22.12+; open the printed URL
 ```
 
 Pick a procedure, fill the boxes (Enter or Tab commits a box; changing one is recorded as a replacement), and watch
@@ -169,10 +169,10 @@ named query on every store. The CLI sends anonymous usage metrics unless `DO_NOT
 | `stores/class.rl` | teacher store for the 30 dev students: 9,968 nodes, 22,879 relationships; every Mastery version, but entries only for the current ones | copied, read-only |
 | `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
 | `data/synth/{dev,test,test2,final}/*.jsonl` | synthetic sessions, the same event format as the browser; `dev` complete, the held-out splits as five samples each: `make data` regenerates the rest and checks every file against `data/MANIFEST.sha256` | input to `build-stores` and the evaluation |
-| `data/synth/*-{a,b}/` (not committed) | simulator variants for the tracking trials: `make variants` | `eval/tracking.py` only |
+| `data/synth/*-{a,b}/` (not committed) | simulator variants (`learning-a` for the learning-gain check): `make variants` | `eval/agents.py --learning-gain` only |
 | `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
 | `data/recorded/` | recorded language-model agent decisions for no-key replay | read by `--recorded` |
-| `queries/*.cypher` | the twelve named queries | read-only; a test asserts no write clause |
+| `queries/*.cypher` | the fourteen named queries | read-only; a test asserts no write clause |
 
 Rebuild the stores with `python -m stepwise build-stores --split dev` (deterministic from seed 1101). Summaries for the teacher use the schema `stepwise.summary/v1` (see `src/stepwise/report/summary.py`):
 `python -m stepwise export-summary --store work.rl -o s.json` and `import-summary s.json --store class.rl`.
@@ -214,17 +214,16 @@ The choices are not equal: the graph and random policies pick among all seven pr
 (a breakdown made after the run), the graph policy still leads, but by less: stable for 84 against 76, median 6 against 7 problems, ends correct for 83 against 74. On `dev` the final-answers policy was faster (median 5.0 against 7.0),
 so it is not reliably faster; its gain is that practice follows the gap into other procedures. In a simulator that learns from practice (`learning-a`) its learning gain leads only for gaps outside those three.
 
-Numbers that are high or low by construction (misconception fits, final answers only, fourteen tracking rules) are
+Numbers that are high or low by construction (misconception fits, final answers only, tracking rules) are
 in [docs/APPENDIX_EVAL.md](docs/APPENDIX_EVAL.md), each with the reason it is weak evidence.
 Full tables, per archetype, every failure listed: [eval/results.md](eval/results.md); iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 
 ## Behaviour and agent experiments
 
-The browser tool also records *how* each step is typed: the pause before the first key, digits deleted before committing, the feedback seen and time away from the tab. These are **captured, not used**: no mastery rule, diagnosis or
-policy reads them, and random pauses, edits and tab-aways injected into the dev sessions change no result. Seven hypotheses about what they mean (H0 to H6, with a positive control) were fixed before any data was collected, and the
-analysis is tested on synthetic participants; **no person has taken part yet**, so the adult pilot that would test them is planned work. Also built: a hypothesis loop in which every suspicion, the entries it rests on, its probe and its
-outcome (set by a fixed rule, never by a model) are nodes in the graph, and a recorded sample of the language-model agents on six simulated students (about $4; an illustration, not a measurement). Details, verified references and
-limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+The browser also records *how* each step is typed (pause before the first key, digits deleted, time away from the tab).
+These are **captured, not used**: no rule, diagnosis or policy reads them, and random behaviour injected into the dev sessions
+changes no result. No person has taken part yet, so what they mean is untested. Also built: a hypothesis loop whose suspicions,
+probes and rule-set outcomes are graph nodes, and a recorded agent sample on six simulated students. Details: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
 
 ## Limits (read these)
 
@@ -232,8 +231,8 @@ limits: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
   weakens the skills that require it, by a quarter of its shortfall), so these numbers are an upper bound for real children. A per-skill accuracy rule names the gap as often as the graph,
   because a simulated gap lowers that skill's step accuracy directly. The graph's gains are the *path and
   evidence* (why division fails), earlier judgements through shared skills, and practice that follows the gap.
-- **Experimental procedures.** Column addition and decimals are unit-tested and appear in the tracking variants,
-  but no evaluated split plants gaps in them, so they have no diagnosis numbers (marked in the CLI and browser).
+- **Experimental procedures.** Column addition and decimals are unit-tested and the graph policy may
+  choose them, but no evaluated split plants gaps in them, so they have no diagnosis numbers (marked in the CLI and browser).
 - **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
   core standards, Stepwise checks 7 step by step, 25 partly (one written method, or fewer numbers) and 27 not at
   all: models, explanations, other operations (`curriculum/coverage.py`, `LearningComponent.stepwise_coverage`). Illustrative
@@ -290,7 +289,7 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 - **Libraries**: Python standard library and pytest; TypeScript, Vite, Vitest and Playwright for the browser tool;
   the Anthropic Python SDK (optional, live agent mode only).
 - **AI use**: Claude Code (Anthropic) was used to design, write and test this project under the author's direction,
-  from written briefs: [docs/BUILD_BRIEF.md](docs/BUILD_BRIEF.md), then `STEPWISE_REVIEW_PROMPT.md` and `STEPWISE_EXPERIMENTS_PROMPT.md`. At **runtime**, a language model makes exactly one kind of decision:
+  from written briefs: [docs/BUILD_BRIEF.md](docs/BUILD_BRIEF.md), then [review](docs/briefs/STEPWISE_REVIEW_PROMPT.md) and [experiments](docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md) briefs. At **runtime**, a language model makes exactly one kind of decision:
   it *proposes* the next problem (procedure, constraints, target skill, rationale), and a deterministic validator
   accepts or rejects it. A language model **never** judges mastery, classifies errors, writes evidence or writes
   any fact about a student. The default demo uses no model at all.

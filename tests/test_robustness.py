@@ -1,5 +1,5 @@
 """Experiment 4: random behaviour injected into the dev sessions changes no mastery status, no diagnosis and no
-line of the dev evaluation table (STEPWISE_EXPERIMENTS_PROMPT.md, sections 1 and 4). Runs in CI."""
+line of the dev evaluation table (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md, sections 1 and 4). Runs in CI."""
 
 from conftest import ROOT
 

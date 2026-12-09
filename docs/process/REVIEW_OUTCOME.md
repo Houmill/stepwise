@@ -1,7 +1,7 @@
 # Review outcome (STEPWISE_REVIEW_PROMPT.md, 2026-11-25)
 
 This is the final report for the stepwise review. The evidence for each item is in [REVIEW_FINDINGS.md](REVIEW_FINDINGS.md) (Phase A), in
-[IMPROVEMENT_LOG.md](IMPROVEMENT_LOG.md) (from "Review Phase C" onwards) and in the commits named after their item
+[IMPROVEMENT_LOG.md](../IMPROVEMENT_LOG.md) (from "Review Phase C" onwards) and in the commits named after their item
 ids. Every student in every table is synthetic.
 
 ## 1. What each Phase A suspicion turned out to be
@@ -57,7 +57,7 @@ ids. Every student in every table is synthetic.
   - On final, shared evidence judged the gap sooner for 28 of 144 students and later for none. It made the diagnosis stable sooner for 28 and later for 3.
 - **Learning gain (C5, learning-a, n=24):** graph rules +0.415 median against +0.389 for the final-answers rules. The graph policy's lead comes only from gaps in procedures that the final-answers policy never offers.
 
-**Moved, not changed** (D3, to [APPENDIX_EVAL.md](APPENDIX_EVAL.md), each with why it is weak evidence):
+**Moved, not changed** (D3, to [APPENDIX_EVAL.md](../APPENDIX_EVAL.md), each with why it is weak evidence):
 - misconception fits (rerun: recall 100% on every split);
 - Baseline B;
 - the fourteen-rule tracking comparison (held-out r4 +0.517, T1a +0.610, T1c +0.612, BKT +0.130).

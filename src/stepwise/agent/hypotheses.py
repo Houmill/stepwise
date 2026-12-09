@@ -1,4 +1,4 @@
-"""The hypothesis loop (STEPWISE_EXPERIMENTS_PROMPT.md, Experiment 5a): suspect, test, remember.
+"""The hypothesis loop (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md, Experiment 5a): suspect, test, remember.
 
 An agent proposes a *probe*: the sub-skill it suspects, the entries its suspicion rests on, and a problem that
 would test it. The validator checks the probe (validator.py). After the student has worked the probe problem,

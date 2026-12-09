@@ -16,20 +16,6 @@
       pseudonym, never your name.
     </p>
   </header>
-  <section id="studypanel" class="studypanel" hidden aria-label="Study">
-    <div id="consent">
-      <h2>Before you start</h2>
-      <p id="consenttext"></p>
-      <label>Your code name (given to you, for example p03) <input id="code" autocomplete="off" spellcheck="false" /></label>
-      <button id="agree">I agree</button>
-      <p id="consentmsg" class="result bad" role="status"></p>
-    </div>
-    <p id="progress" class="progress" hidden></p>
-    <form id="closing" hidden><h2>Three last questions (optional)</h2><div id="closingqs"></div>
-      <button id="closingsave" type="submit">Save answers</button></form>
-    <p id="studydone" hidden>Thank you. Download the session file and hand it to the person running the study, or
-      delete it from this browser. Nothing has been sent anywhere.</p>
-  </section>
   <section class="controls" aria-label="Problem settings">
     <label>Pseudonym <input id="alias" value="" autocomplete="off" spellcheck="false" /></label>
     <label>Procedure
@@ -58,12 +44,11 @@
       <div id="grid" class="grid" role="group" aria-label="Written method"></div>
       <div class="actions">
         <button id="finish">Finish problem</button>
-        <button id="next" hidden>Next problem</button>
         <button id="download">Download session (.jsonl)</button>
         <button id="clear" class="quiet">Clear stored session</button>
       </div>
       <p id="result" class="result" role="status" aria-live="polite"></p>
-      <p class="hint practice-only">Fill the boxes in order (Enter or Tab moves on). You can go back and change any box; the change is
+      <p class="hint">Fill the boxes in order (Enter or Tab moves on). You can go back and change any box; the change is
         recorded as a replacement. Import the download with
         <code>python -m stepwise import-session &lt;file&gt; --store work.rl</code>.</p>
     </section>

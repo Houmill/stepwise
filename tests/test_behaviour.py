@@ -1,4 +1,4 @@
-"""Behaviour capture, event format 2 (STEPWISE_EXPERIMENTS_PROMPT.md sections 3 and 10).
+"""Behaviour capture, event format 2 (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md sections 3 and 10).
 
 Hand-built event sequences with known answers for every derived measure, the tab-away exclusion, format 1
 compatibility, and that behaviour never reaches a mastery status or the teacher store."""

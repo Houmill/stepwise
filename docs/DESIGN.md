@@ -111,9 +111,9 @@ single gap, two gaps, late gap, careless, clean, slow, thin. Truth (archetype, g
 `base`, `learning` (gaps close with practice, fade after breaks; the truth file records the true proficiency at
 the start of every attempt), `offgraph` (gaps anywhere, no propagation, two hidden links), `noisy` (more slips,
 partial gaps, a third of wrong values random) and `irregular` (short sessions, breaks up to 60 days). Each has a
-tuning split (`-a`) and a held-out split (`-b`). `eval/tracking.py` compares rule statuses with the true state
-every 5th problem; `eval/trackers.py` holds the plain-rule candidates tried and BKT as a reference only. Results:
-`eval/tracking_results.md`; r4 was kept (`docs/IMPROVEMENT_LOG.md`, iterations T1–T3).
+tuning split (`-a`) and a held-out split (`-b`). They were used to compare tracking rules (r4 was kept;
+`docs/APPENDIX_EVAL.md` section 3, `docs/IMPROVEMENT_LOG.md` iterations T1–T3) and now serve the learning-gain
+check (`python -m eval.agents --learning-gain`).
 
 ## Known limits
 

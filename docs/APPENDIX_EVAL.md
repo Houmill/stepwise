@@ -44,27 +44,16 @@ methods (top-1 = the first named cause is a true gap):
 
 Full rows per archetype: [eval/results.md](../eval/results.md).
 
-## 3. Fourteen tracking rules compared (`python -m eval.tracking`)
+## 3. Tracking rules compared (code removed)
 
 *Why it is weak evidence:* the simulator variants, the scoring weights and the rules were all written by the same
-author, the differences between most rules are small (mean score +0.47 to +0.61 on the held-out splits), and every
-variant shares the same simulator core, so the ranking says little about real students.
+author, and every variant shares the same simulator core.
 
-Five simulator variants (all seven procedures; students who learn and forget, gaps off the graph, noisy students,
-irregular practice) each have a tuning split and a held-out split of 40 students. Every 5th problem, each rule's
-status for each skill is compared with the simulator's true state. Fourteen plain-rule changes were tried
-(`eval/trackers.py`). Held-out mean scores, run once after every decision was made:
-
-| tracker | held-out mean score |
-|---|---|
-| r4 (shipped statuses; r5 changes only when judgements are rewritten) | +0.517 |
-| T1a: decide from 4 opportunities instead of 6 | +0.610 |
-| T1c: flag early after 3 wrong | +0.612 |
-| BKT, run as a reference, not a rule | +0.130 |
-
-Only the rules that decide on less evidence scored better, and on `dev` they made the diagnosis abstain less on
-thin data (67% → 33%) and the graph policy slower, so the shipped statuses stayed. BKT calls real gaps mastered too
-often. Students who learn are tracked worst: on the held-out learning split the shipped rule detects 33% of the
-moments a skill is truly a gap, and 20% of its flags there are real. All rows and components:
-[eval/tracking_results.md](../eval/tracking_results.md); decisions: [IMPROVEMENT_LOG.md](IMPROVEMENT_LOG.md)
-(iterations T1 to T3).
+Fourteen plain-rule changes were scored against the true state of five simulator variants (students who learn and
+forget, gaps off the graph, noisy students, irregular practice). Held-out mean scores: shipped r4 +0.517, deciding
+from 4 opportunities +0.610, flagging after 3 wrong +0.612, BKT as a reference +0.130. The two better rules decide on
+less evidence; on `dev` they made the diagnosis abstain less on thin data (67% → 33%) and the graph policy slower, so
+the shipped statuses stayed. Students who learn are tracked worst: on the held-out learning split the shipped rule
+detects 33% of the moments a skill is truly a gap. Decisions: [IMPROVEMENT_LOG.md](IMPROVEMENT_LOG.md) (iterations
+T1 to T3). The trial code (`eval/tracking.py`, `eval/trackers.py`) was removed once the decision was made, to keep the
+repository small; it is in git history at commit `79e735f`.

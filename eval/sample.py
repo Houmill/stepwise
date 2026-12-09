@@ -1,4 +1,4 @@
-"""Experiment 6: a small recorded sample of the language-model agents (STEPWISE_EXPERIMENTS_PROMPT.md section 4).
+"""Experiment 6: a small recorded sample of the language-model agents (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md section 4).
 
     python -m eval.sample --live --students dev-18      # first live run; then STOP for the author's approval
     python -m eval.sample --live                        # the rest of the sample, after approval

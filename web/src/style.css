@@ -58,12 +58,3 @@ main { display: grid; grid-template-columns: minmax(330px, 2fr) minmax(0, 3fr); 
 .graphview .entry.unjudged circle { stroke: var(--muted); }
 .graphview .err rect { fill: var(--err); } .graphview .err text { fill: var(--bg); }
 
-/* study mode (?study=1): no live graph (it would show right and wrong before the feedback is due), no settings */
-body.study .controls, body.study .graph, body.study .practice-only { display: none; }
-body.study:not(.agreed) .work { display: none; }
-.studypanel { max-width: 1100px; margin: 0 auto 1rem; padding: 0 1rem; }
-.studypanel label { display: flex; flex-direction: column; gap: .2rem; margin: .6rem 0; max-width: 22rem; font-size: .9rem; }
-.studypanel input { padding: .35rem .5rem; border: 1px solid var(--line); border-radius: 6px; }
-.studypanel fieldset { border: 1px solid var(--line); border-radius: 6px; margin: .6rem 0; }
-.progress { font-weight: 600; }
-body.study main { grid-template-columns: 1fr; }
