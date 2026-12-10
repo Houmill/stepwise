@@ -32,9 +32,15 @@ def stale_students(conn, stale_days: int) -> Dict[str, str]:
 def gather(conn) -> Dict[str, Any]:
     stale = stale_students(conn, load_config()["stale_days"])
     helpers = run_query(conn, "who_needs_help")
+    diagnoses = {h["alias"]: diagnose(conn, h["alias"]) for h in helpers if h["alias"] not in stale}
+    # rules r6: a skill the diagnosis holds back (struggling recently, not overall) is watched, not counted
+    held = {a: {c.skill for c in d.recent_only} for a, d in diagnoses.items()}
+    for h in helpers:
+        h["prerequisites"] = [k for k in h["prerequisites"] if k not in held.get(h["alias"], ())]
+        h["struggling_prerequisites"] = len(h["prerequisites"])
     blockers = []
     for b in run_query(conn, "class_blockers"):
-        who = [a for a in b["students"] if a not in stale]
+        who = [a for a in b["students"] if a not in stale and b["skill"] not in held.get(a, ())]
         if who:
             blockers.append(dict(b, students=who, struggling=len(who)))
     blockers.sort(key=lambda b: (-b["struggling"], b["skill"]))
@@ -45,7 +51,7 @@ def gather(conn) -> Dict[str, Any]:
             students.append({"help": h, "stale": stale[alias], "diagnosis": Diagnosis(alias, []), "current": [],
                              "timelines": {}, "notes": {}})
             continue
-        d = diagnose(conn, alias)
+        d = diagnoses[alias]
         current = rows(conn, """
             MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill)
             OPTIONAL MATCH (m)-[:BASED_ON]->(e:Entry)
@@ -133,6 +139,9 @@ def _sentence(d: Diagnosis) -> str:
         if c.as_of:
             detail += f" (up to {judged_at(c.as_of)})"
         return f"Practise <b>{_e(c.name)}</b>: {detail}."
+    if d.recent_only:
+        return ("Watch " + ", ".join(_e(c.skill) for c in d.recent_only) + ": recent errors cluster there, "
+                "but not across all practice so far, so no gap is named yet.")
     if d.not_enough_evidence:
         return "Not enough evidence yet on " + ", ".join(_e(c.skill) for c in d.not_enough_evidence) + "."
     if d.struggling:
@@ -229,6 +238,9 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
                 w("<p class='note'>Timeline of " + _e(c.skill) + ": " + " → ".join(
                     f"<span class='st st-{_e(r['status'])}'>{_e(STATUS_LABEL[r['status']])}</span> ({_e(r['text'])})"
                     for r in status_runs(tl)) + "</p>")
+        if d.causes and d.recent_only:
+            w("<p class='note'>Watch (recent errors, not across all practice): "
+              + ", ".join(_e(c.skill) for c in d.recent_only) + "</p>")
         if d.not_enough_evidence:
             w("<p class='note'>Not enough evidence yet: " + ", ".join(_e(c.skill) for c in d.not_enough_evidence) + "</p>")
         w("<table><tr><th>Skill</th><th>Judgement</th><th>First-entry accuracy</th><th>Based on</th></tr>")

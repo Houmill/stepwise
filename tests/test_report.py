@@ -84,3 +84,21 @@ def test_a_student_who_stopped_practising_is_not_enough_evidence(tmp_path):
     assert all("dev-18" not in b["students"] for b in data["blockers"])
     assert "dev-18</a></td>" not in html  # not in "who needs help today"
     assert "no practice since 2025-" in html
+
+
+def test_report_counts_only_what_the_diagnosis_names(store_copy):
+    """Rules r6: a skill the diagnosis holds back (recent errors, not across all practice) is watched, not listed as a
+    struggling prerequisite or a class blocker. dev-17 is careless with no gap; its place_value cluster is held back."""
+    with open_store(store_copy("class.rl"), read_only=True) as c:
+        data = gather(c)
+        html = render(data, "Class report (synthetic students)")
+    students = {s["help"]["alias"]: s for s in data["students"]}
+    held = {a: {k.skill for k in s["diagnosis"].recent_only} for a, s in students.items()}
+    assert "place_value" in held["dev-17"] and students["dev-17"]["help"]["prerequisites"] == []
+    help_table = html.split("<h2>What is blocking")[0]
+    assert "href='#st-dev-17'>dev-17</a>" not in help_table
+    for b in data["blockers"]:
+        assert not [a for a in b["students"] if b["skill"] in held.get(a, ())], b["skill"]
+    for a, s in students.items():
+        assert not set(s["help"]["prerequisites"]) & held.get(a, set()), a
+    assert "Watch place_value: recent errors cluster there" in html
