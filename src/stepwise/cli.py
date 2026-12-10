@@ -22,8 +22,14 @@ def _parse_value(v: str):
 
 def cmd_show_steps(a) -> int:
     from .procedures import get
+    from .procedures.base import ConstraintError
     proc = get(a.procedure)
-    problem = proc.problem([int(x) for x in a.operands])
+    try:
+        ops = [int(x) for x in a.operands]
+    except ValueError:  # e.g. "1/2": fractions are written as whole numbers too
+        example = " ".join(str(x) for x in proc.generate_problem({}, seed=0).operands)
+        raise ConstraintError(f"{a.procedure} takes whole numbers as operands, e.g. {example}") from None
+    problem = proc.problem(ops)
     print(f"{proc.name} {problem.operands}  features: {', '.join(problem.features)}")
     if proc.experimental:
         print("  (experimental procedure: not in the evaluated splits, so no accuracy numbers back it)")
@@ -166,12 +172,12 @@ def cmd_export_summary(a) -> int:
 
 def cmd_import_summary(a) -> int:
     from .graph.store import counts, open_store
-    from .report.summary import SummaryConflict, import_summary, read_summary
+    from .report.summary import import_summary, read_summary
     with open_store(a.store) as conn:
         for f in a.files:
             try:
                 import_summary(conn, read_summary(Path(f)))
-            except SummaryConflict as e:
+            except ValueError as e:  # a conflict, a stale or malformed summary, or a student store
                 raise SystemExit(f"{f}: not imported: {e}") from None
         c = counts(conn)
     keys = ["Student", "Mastery", "Entry", "[:BASED_ON]", "[:SUPERSEDES]"]

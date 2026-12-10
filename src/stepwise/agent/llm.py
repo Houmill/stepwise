@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .cost import usage_of
+from .cost import cost, usage_of
 from .validator import Decision
 
 PROMPTS = Path(__file__).with_name("prompts")
@@ -63,34 +63,7 @@ GRAPH_TOOLS = [
     PROPOSE,
 ]
 
-PROBE = {
-    "name": "propose_probe",
-    "description": "Propose a problem that tests a suspicion: the sub-skill you suspect, the entry ids (from "
-                   "get_recent_evidence) your suspicion rests on, and the problem. The validator checks the skill, the "
-                   "entries and the constraints. After the student works it, a fixed rule (not you) records the "
-                   "suspicion as confirmed, refuted or inconclusive.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "skill": {"type": "string", "description": "the sub-skill you suspect"},
-            "basis": {"type": "array", "items": {"type": "string"}, "description": "entry ids the suspicion rests on"},
-            "procedure": {"type": "string", "description": "procedure id from get_catalog"},
-            "constraints": {"type": "object", "description": "constraint name -> allowed value, from get_catalog"},
-            "rationale": {"type": "string", "description": "one or two sentences citing what you saw"},
-        },
-        "required": ["skill", "basis", "procedure", "constraints", "rationale"],
-    },
-}
-
-BEHAVIOUR = {"name": "get_behaviour_summary", "description": "For one sub-skill: how the student's first entries on it "
-             "were made (pause before the first key, edits before committing, entries after wrong feedback), "
-             "counted over entries without time away from the tab.",
-             "input_schema": {"type": "object", "properties": {"skill": {"type": "string"}}, "required": ["skill"]}}
-
-# The hypothesis loop (Experiment 5a/5b): the graph tools and probes, with or without the behaviour summary.
-HYPOTHESIS_TOOLS = GRAPH_TOOLS[:-1] + [BEHAVIOUR, PROPOSE, PROBE]
-HYPOTHESIS_ACCURACY_TOOLS = GRAPH_TOOLS[:-1] + [PROPOSE, PROBE]
-TOOLS = {"graph": GRAPH_TOOLS, "hypothesis": HYPOTHESIS_TOOLS, "hypothesis-accuracy": HYPOTHESIS_ACCURACY_TOOLS}
+TOOLS = {"graph": GRAPH_TOOLS}
 
 # The final-answers agent never sees skill ids, so its proposal has no target_skill field (with one, a model writes
 # free text there and the validator rejects it as an unknown skill: found on the first live run, 2026-11-25).
@@ -107,10 +80,15 @@ BASELINE_TOOLS = [
 ]
 
 
+class CostLimit(RuntimeError):
+    """The spending limit was reached before a request."""
+
+
 class LLMAgent:
     view_kind = "graph"
 
-    def __init__(self, kind: str = "graph", model: Optional[str] = None, max_turns: int = 8, client: Any = None):
+    def __init__(self, kind: str = "graph", model: Optional[str] = None, max_turns: int = 8, client: Any = None,
+                 stop_at_usd: Optional[float] = None, spent_before_usd: float = 0.0):
         from ..env import load_env
         load_env()  # ANTHROPIC_API_KEY / ANTHROPIC_MODEL from the root .env; the shell wins
         if client is None:
@@ -118,13 +96,14 @@ class LLMAgent:
             client = anthropic.Anthropic()
         self.client = client
         self.kind = kind
-        self.view_kind = "hypothesis" if kind.startswith("hypothesis") else kind
+        self.view_kind = kind
         self.name = f"llm-{kind}"
         self.model = model or os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL
         self.label = f"LLM {kind} agent ({self.model}, live)"
         self.max_turns = max_turns
         self.system = (PROMPTS / "system.md").read_text(encoding="utf-8")
         self.usage_log: List[Dict[str, Any]] = []  # every response's usage, across decisions
+        self.stop_at_usd, self.spent_before_usd = stop_at_usd, spent_before_usd
 
     def _run_tool(self, view, name: str, args: Dict[str, Any]) -> Any:
         if name == "get_catalog":
@@ -136,8 +115,6 @@ class LLMAgent:
             return view.get_root_cause()
         if graph and name == "get_recent_evidence":
             return view.get_recent_evidence(str(args.get("skill", "")))
-        if self.kind == "hypothesis" and name == "get_behaviour_summary":
-            return view.get_behaviour_summary(str(args.get("skill", "")))
         if self.kind == "baseline" and name == "get_recent_attempts":
             return view.get_recent_attempts()
         raise ValueError(f"unknown tool {name}")
@@ -155,6 +132,8 @@ class LLMAgent:
             return {"model": self.model, "tool_calls": calls, "usage": usage, **extra}
 
         for _ in range(self.max_turns):
+            if self.stop_at_usd is not None and self.spent_before_usd + cost(self.usage_log) >= self.stop_at_usd:
+                raise CostLimit(f"${self.spent_before_usd + cost(self.usage_log):.2f} spent, limit ${self.stop_at_usd:.2f}")
             resp = self.client.beta.messages.create(
                 model=self.model,
                 max_tokens=16000,
@@ -175,8 +154,7 @@ class LLMAgent:
             messages.append({"role": "assistant", "content": resp.content})
             uses = [b for b in resp.content if b.type == "tool_use"]
             if not uses:
-                messages.append({"role": "user", "content": "Call propose_problem now." if self.kind in ("graph", "baseline")
-                                 else "Call propose_problem or propose_probe now."})
+                messages.append({"role": "user", "content": "Call propose_problem now."})
                 continue
             results = []
             for b in uses:
@@ -190,17 +168,6 @@ class LLMAgent:
                         rationale=str(args.get("rationale", "")),
                         agent=self.name,
                         meta=meta(),
-                    )
-                if b.name == "propose_probe":
-                    basis = args.get("basis")
-                    return Decision(
-                        procedure=str(args.get("procedure", "")),
-                        constraints=args.get("constraints") or {},
-                        target_skill=args.get("skill"),
-                        rationale=str(args.get("rationale", "")),
-                        agent=self.name,
-                        meta=meta(),
-                        basis=list(basis) if isinstance(basis, list) else [],
                     )
                 try:
                     out = self._run_tool(view, b.name, args)

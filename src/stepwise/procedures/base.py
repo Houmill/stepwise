@@ -160,6 +160,10 @@ class Procedure(ABC):
     def check_constraints(self, constraints: Dict[str, Any]) -> None:
         """Raise ConstraintError unless every constraint is in the closed list."""
         specs = {f.name: f for f in self.features}
+
+        def allowed(x, values) -> bool:  # same type too: True == 1 and 2.0 == 2 in Python
+            return any(type(x) is type(y) and x == y for y in values)
+
         for k, v in (constraints or {}).items():
             if k not in specs:
                 raise ConstraintError(f"{self.id}: unknown constraint '{k}'")
@@ -167,10 +171,10 @@ class Procedure(ABC):
             if spec.multi:
                 if not isinstance(v, (list, tuple)) or not v:
                     raise ConstraintError(f"{self.id}: '{k}' must be a non-empty list")
-                bad = [x for x in v if x not in spec.values]
+                bad = [x for x in v if not allowed(x, spec.values)]
                 if bad:
                     raise ConstraintError(f"{self.id}: '{k}' has values outside {list(spec.values)}: {bad}")
-            elif v not in spec.values:
+            elif not allowed(v, spec.values):
                 raise ConstraintError(f"{self.id}: '{k}'={v!r} not in {list(spec.values)}")
 
     def satisfies(self, feats: Dict[str, Any], constraints: Dict[str, Any]) -> bool:

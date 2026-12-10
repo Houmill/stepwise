@@ -2,12 +2,16 @@
 import { plausibleProducts } from "./arith";
 import { E_UNCLASSIFIED, Layout, Prior, Problem, Procedure, Step, asInt, gcd, lcm, randint, same } from "./base";
 
-function simplifySteps(steps: Step[], num: number | null, den: number | null) {
+function simplifySteps(steps: Step[], num: number | null, den: number | null, prior?: Prior) {
   const ok = num !== null && den !== null && num > 0 && den > 0;
   const g = ok ? gcd(num!, den!) : 1;
   const meta = { num, den, g };
+  // given prior, the denominator is expected divided by the same factor the student's numerator was
+  let expDen = ok ? den! / g : null;
+  const wrote = prior !== undefined ? asInt(prior[steps.length]) : null;
+  if (ok && wrote && num! % wrote === 0 && den! % (num! / wrote) === 0) expDen = den! / (num! / wrote);
   steps.push({ index: steps.length, kind: "simplify_num", skill: "frac_simplify", expected: ok ? String(num! / g) : null, meta: { ...meta } });
-  steps.push({ index: steps.length, kind: "simplify_den", skill: "frac_simplify", expected: ok ? String(den! / g) : null, meta: { ...meta } });
+  steps.push({ index: steps.length, kind: "simplify_den", skill: "frac_simplify", expected: expDen === null ? null : String(expDen), meta: { ...meta } });
 }
 
 function classifySimplify(step: Step, v: number | null): string {
@@ -100,7 +104,7 @@ export const fractionAddSub: Procedure = {
       num = optional(asInt(prior[3]), N);
       den = optional(asInt(prior[4]), D);
     }
-    simplifySteps(steps, num, den);
+    simplifySteps(steps, num, den, prior);
     return steps;
   },
 
@@ -195,7 +199,7 @@ export const fractionMultiply: Procedure = {
       num = optional(asInt(prior[0]), num)!;
       den = optional(asInt(prior[1]), den)!;
     }
-    simplifySteps(steps, num, den);
+    simplifySteps(steps, num, den, prior);
     return steps;
   },
 

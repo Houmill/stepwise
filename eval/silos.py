@@ -21,11 +21,14 @@ from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from stepwise.agent.session import first_stable
 from stepwise.diagnosis import diagnose
 from stepwise.graph.importer import import_events, read_events
 from stepwise.graph.schema import load_vocabulary
 from stepwise.graph.store import open_store, rows
 from stepwise.synth.generator import GAP_ARCHETYPES, NO_GAP_ARCHETYPES, SYNTH_DIR, load_truths
+
+from .run import rate
 
 N_STABLE = 3
 RANK = lambda c: (c.accuracy if c.accuracy is not None else 1.0, -len(c.explains), -c.depth, c.skill)  # noqa: E731
@@ -63,13 +66,6 @@ def siloed_top(silos: Dict[str, Any], alias: str) -> List[str]:
     return [c.skill for c in sorted(causes.values(), key=RANK)]
 
 
-def first_stable(flags: List[Optional[bool]], n: int = N_STABLE) -> Optional[int]:
-    for i in range(len(flags) - n + 1):
-        if all(flags[i:i + n]):
-            return i + 1
-    return None
-
-
 def run_student(truth, synth_dir: Path) -> Dict[str, Any]:
     alias, gaps = truth.alias, set(truth.gaps)
     attempts = attempts_in_order(read_events(Path(synth_dir) / truth.split / f"{alias}.jsonl"))
@@ -98,7 +94,7 @@ def run_student(truth, synth_dir: Path) -> Dict[str, Any]:
                             status_of(c, alias, g) not in (None, "unknown") for c in stores[mode] for g in gaps):
                         known[mode] = k
         for mode in ("shared", "siloed"):
-            out[mode] = {"top": tops[mode], "stable_at": first_stable(flags[mode]) if gaps else None,
+            out[mode] = {"top": tops[mode], "stable_at": first_stable(flags[mode], N_STABLE) if gaps else None,
                          "known_at": known[mode], "final_correct": flags[mode][-1] if gaps else None}
     return out
 
@@ -109,10 +105,6 @@ def judge(top: List[str], r: Dict[str, Any]) -> Dict[str, bool]:
     if r["archetype"] in NO_GAP_ARCHETYPES:
         return {"fp": bool(top)}
     return {"abstain": not top}
-
-
-def rate(xs: List[bool]) -> str:
-    return "–" if not xs else f"{sum(xs) / len(xs):.0%} ({sum(xs)}/{len(xs)})"
 
 
 def summarise(results: List[Dict[str, Any]], budget_note: str) -> str:
@@ -160,10 +152,10 @@ def main(argv=None) -> int:
     results = [run_student(t, SYNTH_DIR) for t in truths]
     note = (f"Split `{a.split}`, {len(results)} students ({sum(r['archetype'] in GAP_ARCHETYPES for r in results)} "
             f"with a gap), each student's committed session in its own order ({min(r['n'] for r in results)}–"
-            f"{max(r['n'] for r in results)} problems). Medians are over the students where the event happened. "
-            f"({time.time() - t0:.0f}s)")
+            f"{max(r['n'] for r in results)} problems). Medians are over the students where the event happened.")
     md = summarise(results, note)
     print(md)
+    print(f"({time.time() - t0:.0f}s)")
     diff = differences(results)
     print(f"\nStudents where shared and siloed differ: {len(diff)}")
     print("\n".join(diff))

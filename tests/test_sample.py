@@ -112,6 +112,15 @@ def test_rails(tmp_path, capsys):
     assert "STOP" in capsys.readouterr().out
 
 
+def test_limit_is_checked_before_every_request(tmp_path, capsys):
+    # the limit is reached in the middle of a student: no further request is sent
+    client = FakeClient()
+    assert sample.main(["--live", "--students", "dev-18", "--model", MODEL, "--limit", "0.0001", "--budget", "3"],
+                       client=client, root=tmp_path) == 3
+    assert "STOP during dev-18" in capsys.readouterr().out
+    assert client.calls == 1
+
+
 def test_final_answers_agent_cannot_name_a_skill():
     from stepwise.agent.llm import BASELINE_TOOLS, GRAPH_TOOLS
     prop = {t["name"]: t for t in BASELINE_TOOLS}["propose_problem"]

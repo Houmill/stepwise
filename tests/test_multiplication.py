@@ -52,22 +52,33 @@ def test_follow_through_after_wrong_carry():
     assert entries[2].correct_given_prior and not entries[2].correct_abs
 
 
+def test_no_carry_box_means_nothing_carried():
+    # 13 x 3: "2" for 3 x 3 is one fact error; with no carry box nothing is carried, so 1 x 3 = 3 is right
+    entries, _ = judged("multiplication", (13, 3), {0: "2"})
+    assert entries[0].error_type == "E_MULT_FACT"
+    assert entries[1].correct_given_prior and entries[1].error_type is None
+
+
+def test_last_add_column_takes_a_longer_student_row():
+    # 25 x 34 with the carry 4 instead of 1: the student's second row is 1050, so 100 + 1050 ends in "11"
+    entries, ja = judged("multiplication", (25, 34), {5: "4", 6: "10", 9: "11"})
+    assert entries[5].error_type == "E_MULT_CARRY"
+    assert entries[6].correct_given_prior and entries[9].correct_given_prior and not ja.final_correct
+
+
 CASES = [
     ("E_MULT_FACT", (234, 7), 0, "4"),
     ("E_MULT_FACT", (77, 8), 0, "3"),
-    ("E_MULT_CARRY", (234, 7), 2, "1"),
     ("E_MULT_CARRY", (234, 7), 1, "3"),
     ("E_SHIFT", (47, 36), 3, "1"),
     ("E_SHIFT", (56, 23), 3, "2"),
     ("E_ADD_CARRY", (19, 11), 7, "1"),
-    ("E_ADD_CARRY", (47, 36), 9, "7"),
     ("E_UNCLASSIFIED", (234, 7), 0, "999"),
     ("E_ADD_BASIC", (47, 36), 9, "5"),    # 2 + 4 with no carry in or out, written one too few: a slip
     ("E_ADD_BASIC", (47, 36), 9, "8"),
     ("E_ADD_CARRY", (47, 36), 9, "7"),    # one too many where nothing is carried: a carry that was not there
     ("E_MULT_CARRY", (234, 7), 2, "1"),   # 3 x 7 = 21 plus a carry of 0 instead of 2
     ("E_UNCLASSIFIED", (234, 7), 0, "3"), # 4 x 7 = 28, no carry in: fits no fact, and no carry is invented
-
 ]
 
 

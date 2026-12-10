@@ -76,6 +76,8 @@ def test_bad_input_gives_one_line_not_a_traceback(tmp_path, capsys):
     assert cli.main(["import-session", str(bad), "--store", str(tmp_path / "s.rl")]) == 2
     assert cli.main(["diagnose", "--store", str(tmp_path / "missing.rl")]) == 2
     assert cli.main(["show-steps", "subtraction", "5", "900000000"]) == 2
+    assert cli.main(["show-steps", "fraction_addsub", "1/2", "1/3"]) == 2
     err = capsys.readouterr().err.splitlines()
-    assert len(err) == 3 and all(line.startswith("error: ") for line in err)
+    assert len(err) == 4 and all(line.startswith("error: ") for line in err)
+    assert "whole numbers" in err[3]
     assert "missing 'at'" in err[0] and "store not found" in err[1]

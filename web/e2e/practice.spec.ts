@@ -174,3 +174,17 @@ test("finishing with empty boxes says so instead of pointing at red boxes", asyn
   await expect(page.locator("#grid .box.empty")).toHaveCount(10);
   await expect(page.locator("#result")).toHaveText("The answer is not right yet. 10 boxes were left empty (dashed outline).");
 });
+
+test("a pseudonym typed after the page loads names the problem already on screen", async ({ page }) => {
+  await page.goto("/?procedure=nonsense&operands=756,4");
+  await expect(page.locator("#grid input[data-step='0']")).toBeVisible(); // a bad link still shows a problem
+  await page.fill("#alias", "late-01");
+  const first = page.locator("#grid input[data-step='0']");
+  await first.fill("1");
+  await first.press("Enter");
+  const [download] = await Promise.all([page.waitForEvent("download"), page.click("#download")]);
+  const lines = readFileSync(await download.path(), "utf-8").trim().split("\n").map((l) => JSON.parse(l));
+  const starts = lines.filter((e) => e.type === "attempt_start");
+  expect(starts.length).toBe(1);
+  expect(starts[0].student).toBe("late-01");
+});

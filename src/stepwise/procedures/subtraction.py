@@ -158,7 +158,7 @@ class Subtraction(Procedure):
                     borrowed[k] = True
                     chain_zero[k] = True
                 for k in range(j, c, -1):
-                    boxes[k] = {"value": eff[k], "orig_top": da[k], "zero": da[k] == 0}
+                    boxes[k] = {"value": eff[k], "orig_top": da[k]}
                     order.append(("regroup", k))
                 eff[c] += 10
                 borrowed[c] = True

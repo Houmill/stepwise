@@ -13,12 +13,19 @@ import tempfile
 import relate
 
 
-def run(c, q, p=None):
+UNEXPECTED = []
+
+
+def run(c, q, p=None, must_fail=False):
     try:
         r = c.execute(q, p or {}).fetchall()
         print("OK  ", " ".join(q.split())[:88], "->", [r_.data() for r_ in r][:3])
+        if must_fail:
+            UNEXPECTED.append(q)
     except Exception as e:  # report, keep going
         print("FAIL", " ".join(q.split())[:88], "->", type(e).__name__, str(e)[:160])
+        if not must_fail:
+            UNEXPECTED.append(q)
 
 
 def main():
@@ -43,7 +50,7 @@ def main():
     print("\n[2] Cypher dialect")
     c = relate.connect(path)
     run(c, "CREATE CONSTRAINT skill_id IF NOT EXISTS FOR (s:Skill) REQUIRE s.id IS UNIQUE")
-    run(c, "CREATE (:Skill {id: 'a'})")  # must fail: uniqueness
+    run(c, "CREATE (:Skill {id: 'a'})", must_fail=True)  # uniqueness
     run(c, "UNWIND $rows AS r MERGE (s:Skill {id: r}) RETURN count(s) AS n", {"rows": ["a", "b", "c", "d"]})
     run(c, "UNWIND [['a','b'],['b','c'],['a','d']] AS e MATCH (x:Skill {id: e[0]}), (y:Skill {id: e[1]}) "
            "MERGE (x)-[:REQUIRES]->(y)")
@@ -68,7 +75,7 @@ def main():
             print(f"second open (read_only={ro}) refused:", type(e).__name__, str(e)[:100])
     w.close()
     r = relate.connect(path, read_only=True)
-    run(r, "CREATE (:X)")  # must fail: read-only
+    run(r, "CREATE (:X)", must_fail=True)  # read-only
     r.close()
 
     print("\n[4] copy: a closed .rl file copied byte for byte opens as the same store")
@@ -79,7 +86,12 @@ def main():
     c2.close()
     print("files:", sorted(os.listdir(d)))
     shutil.rmtree(d)
+    if UNEXPECTED:
+        print(f"\n{len(UNEXPECTED)} unexpected result(s): {UNEXPECTED}")
+        return 1
+    print("\nALL AS EXPECTED")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

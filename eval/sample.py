@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from stepwise.agent.cost import fmt, load_prices, recorded_usages, totals
-from stepwise.agent.llm import RECORDED, LLMAgent, Recorder, RecordedAgent
+from stepwise.agent.llm import RECORDED, CostLimit, LLMAgent, Recorder, RecordedAgent
 from stepwise.agent.policies import GraphRulesPolicy
 from stepwise.agent.session import RunResult, problems_to_stable, run_session
 from stepwise.graph.store import open_store
@@ -71,14 +71,15 @@ def describe(r: RunResult, gaps: List[str]) -> str:
 
 
 def run_student(alias: str, mode: str, model: str, budget: int = BUDGET, root: Path = OUT,
-                client: Any = None) -> Dict[str, Any]:
+                client: Any = None, limit: Optional[float] = None) -> Dict[str, Any]:
     truth = next(t for t in load_truths("dev") if t.alias == alias)
     out: Dict[str, Any] = {"alias": alias, "gaps": truth.gaps, "agents": {}}
     for kind in KINDS:
         path = rec_path(model, alias, kind, root)
         recorder = None
         if mode == "live":
-            agent = LLMAgent(kind, model=model, client=client)
+            agent = LLMAgent(kind, model=model, client=client, stop_at_usd=limit,
+                             spent_before_usd=spent(model, root)["cost_usd"])
             recorder = Recorder(path, agent.label)
         else:
             agent = RecordedAgent(path, kind, f"llm-{kind}")
@@ -179,7 +180,12 @@ def main(argv=None, client: Any = None, root: Path = OUT) -> int:
             if before["cost_usd"] >= a.limit:
                 print(f"STOP: ${before['cost_usd']:.2f} spent, limit ${a.limit:.2f}; continue only with approval")
                 return 3
-        o = run_student(alias, "live" if a.live else "recorded", model, a.budget, root, client)
+        try:
+            o = run_student(alias, "live" if a.live else "recorded", model, a.budget, root, client,
+                            a.limit if a.live else None)
+        except CostLimit as e:  # checked before every request, not only between students
+            print(f"STOP during {alias}: {e}; its recording is partial; continue only with approval")
+            return 3
         print(report(o))
         print(f"  student total: {fmt(_sum(o))}")
         print(f"  cumulative (all recordings for {model}): {fmt(spent(model, root))}")

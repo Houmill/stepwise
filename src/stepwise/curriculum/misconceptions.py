@@ -16,8 +16,6 @@ from __future__ import annotations
 
 from typing import Dict, List, Tuple
 
-SOURCE = "Eedi Misconceptions Graph v1.0"
-
 MATCHES: List[Tuple[str, Tuple[str, ...], str, str, str]] = [
     # subtraction (also inside long division and decimals)
     ("E_SUB_REGROUP", ("subtraction", "long_division", "decimals"), "smaller_from_larger", "cd60d6c7", "same"),

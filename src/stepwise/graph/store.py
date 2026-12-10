@@ -49,14 +49,6 @@ def transaction(conn: "relate.Connection") -> Iterator["relate.Connection"]:
         conn.autocommit = prev
 
 
-def copy_store(src: str, dst: str) -> None:
-    """Copy a closed single-file store. (A store must not be open while copied.)"""
-    if os.path.isdir(src):
-        shutil.copytree(src, dst, dirs_exist_ok=False)
-    else:
-        shutil.copyfile(src, dst)
-
-
 def remove_store(path: str) -> None:
     if os.path.isdir(path):
         shutil.rmtree(path)

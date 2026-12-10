@@ -61,3 +61,26 @@ def test_judgement_wording_and_timeline(store_copy):
     assert status_runs(tl) == [
         {"status": "unknown", "text": "2026-11-01, latest on 1 entry"},
         {"status": "struggling", "text": "2026-11-02 to 2026-11-04, renewed 2 times, latest on 12 entries"}]
+
+
+def test_a_student_who_stopped_practising_is_not_enough_evidence(tmp_path):
+    """Rule 4 in the class: judgements far older than the class's newest practice are not shown as today's."""
+    import json
+    from stepwise.graph.importer import import_events, read_events
+    from stepwise.report.summary import export_summary, import_summary
+    from stepwise.synth.generator import SYNTH_DIR
+    sums = []
+    for alias in ("dev-11", "dev-18"):
+        with open_store(":memory:") as c:
+            import_events(c, read_events(SYNTH_DIR / "dev" / f"{alias}.jsonl"))
+            sums.append(export_summary(c, alias))
+    # dev-18 practised a year earlier
+    sums[1] = json.loads(json.dumps(sums[1]).replace('"2026-', '"2025-'))
+    with open_store(str(tmp_path / "class.rl")) as t:
+        for s in sums:
+            import_summary(t, s)
+        data = gather(t)
+        html = render(data, "t")
+    assert all("dev-18" not in b["students"] for b in data["blockers"])
+    assert "dev-18</a></td>" not in html  # not in "who needs help today"
+    assert "no practice since 2025-" in html

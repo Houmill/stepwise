@@ -146,7 +146,7 @@
 {"at": "2026-11-03T08:45:12.162Z", "attempt_id": "dev-06-a013", "type": "attempt_end"}
 {"at": "2026-11-03T08:45:46.663Z", "attempt_id": "dev-06-a014", "feedback": "end", "mode": "synthetic", "problem": {"operands": [61, 8], "procedure": "multiplication"}, "student": "dev-06", "type": "attempt_start"}
 {"at": "2026-11-03T08:45:51.817Z", "attempt_id": "dev-06-a014", "entry_id": "dev-06-a014:e0", "ms_since_prev": 5154, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "0"}
-{"at": "2026-11-03T08:45:56.220Z", "attempt_id": "dev-06-a014", "entry_id": "dev-06-a014:e1", "ms_since_prev": 4403, "replaces": null, "step_index": 1, "step_kind": "multiply_digit", "type": "entry", "value": "49"}
+{"at": "2026-11-03T08:45:56.220Z", "attempt_id": "dev-06-a014", "entry_id": "dev-06-a014:e1", "ms_since_prev": 4403, "replaces": null, "step_index": 1, "step_kind": "multiply_digit", "type": "entry", "value": "48"}
 {"at": "2026-11-03T08:45:58.812Z", "attempt_id": "dev-06-a014", "type": "attempt_end"}
 {"at": "2026-11-03T08:46:22.047Z", "attempt_id": "dev-06-a015", "feedback": "end", "mode": "synthetic", "problem": {"operands": [346, 9], "procedure": "long_division"}, "student": "dev-06", "type": "attempt_start"}
 {"at": "2026-11-03T08:46:26.880Z", "attempt_id": "dev-06-a015", "entry_id": "dev-06-a015:e0", "ms_since_prev": 4833, "replaces": null, "step_index": 0, "step_kind": "estimate", "type": "entry", "value": "3"}

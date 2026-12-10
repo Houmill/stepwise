@@ -41,7 +41,6 @@ from .base import (
     Problem,
     Procedure,
     Step,
-    norm,
 )
 from .subtraction import Subtraction
 

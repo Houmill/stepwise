@@ -66,13 +66,19 @@ E_FACT = ErrorTypeDef("E_MULT_FACT", "Multiplication fact", "A product is not th
 E_UNCL = ErrorTypeDef(E_UNCLASSIFIED, "Unclassified", "Wrong, but no rule matches.", ())
 
 
-def _simplify_steps(steps: List[Step], num: Optional[int], den: Optional[int]) -> None:
-    """Append simplify_num / simplify_den for num/den (None when there is nothing sensible to simplify)."""
+def _simplify_steps(steps: List[Step], num: Optional[int], den: Optional[int],
+                    prior: Optional[Dict[int, str]] = None) -> None:
+    """Append simplify_num / simplify_den for num/den (None when there is nothing sensible to simplify).
+    Given prior, the denominator is expected divided by the same factor the student's numerator was."""
     ok = num is not None and den is not None and num > 0 and den > 0
     g = gcd(num, den) if ok else 1
     meta = {"num": num, "den": den, "g": g}
+    exp_den = den // g if ok else None
+    wrote = as_int(prior.get(len(steps))) if prior is not None else None
+    if ok and wrote and num % wrote == 0 and den % (num // wrote) == 0:
+        exp_den = den // (num // wrote)
     steps.append(Step(len(steps), "simplify_num", "frac_simplify", str(num // g) if ok else None, dict(meta)))
-    steps.append(Step(len(steps), "simplify_den", "frac_simplify", str(den // g) if ok else None, dict(meta)))
+    steps.append(Step(len(steps), "simplify_den", "frac_simplify", None if exp_den is None else str(exp_den), dict(meta)))
 
 
 def _classify_simplify(step: Step, v: Optional[int], context: Context) -> str:
@@ -217,7 +223,7 @@ class FractionAddSub(Procedure):
         if prior is not None:
             num = as_int(prior.get(3)) if as_int(prior.get(3)) is not None else N
             den = as_int(prior.get(4)) if as_int(prior.get(4)) is not None else D
-        _simplify_steps(steps, num, den)
+        _simplify_steps(steps, num, den, prior_entries)
         return steps
 
     def classify(self, step: Step, value: str, context: Context) -> str:
@@ -342,7 +348,7 @@ class FractionMultiply(Procedure):
         if prior_entries is not None:
             num = as_int(prior_entries.get(0)) if as_int(prior_entries.get(0)) is not None else num
             den = as_int(prior_entries.get(1)) if as_int(prior_entries.get(1)) is not None else den
-        _simplify_steps(steps, num, den)
+        _simplify_steps(steps, num, den, prior_entries)
         return steps
 
     def classify(self, step: Step, value: str, context: Context) -> str:

@@ -10,14 +10,7 @@ from .base import digits_of
 def needs_regroup(a: int, b: int) -> bool:
     """Whether column subtraction a - b (a >= b) needs any borrow."""
     da, db = digits_of(a), digits_of(b)
-    borrow = 0
-    for i in range(len(da)):
-        top = da[i] - borrow
-        bot = db[i] if i < len(db) else 0
-        if top < bot:
-            return True
-        borrow = 0
-    return False
+    return any(da[i] < (db[i] if i < len(db) else 0) for i in range(len(da)))
 
 
 def borrow_columns(a: int, b: int) -> Set[int]:

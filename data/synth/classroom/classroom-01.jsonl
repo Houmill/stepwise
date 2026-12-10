@@ -345,7 +345,7 @@
 {"at": "2026-11-10T11:17:55.482Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e0", "ms_since_prev": 4016, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "2"}
 {"at": "2026-11-10T11:17:59.713Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e1", "ms_since_prev": 4231, "replaces": null, "step_index": 1, "step_kind": "carry", "type": "entry", "value": "559"}
 {"at": "2026-11-10T11:18:08.577Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e2", "ms_since_prev": 8864, "replaces": null, "step_index": 2, "step_kind": "multiply_digit", "type": "entry", "value": "9"}
-{"at": "2026-11-10T11:18:19.841Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e3", "ms_since_prev": 11264, "replaces": null, "step_index": 3, "step_kind": "multiply_digit", "type": "entry", "value": "111"}
+{"at": "2026-11-10T11:18:19.841Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e3", "ms_since_prev": 11264, "replaces": null, "step_index": 3, "step_kind": "multiply_digit", "type": "entry", "value": "56"}
 {"at": "2026-11-10T11:18:22.369Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e4", "ms_since_prev": 2528, "replaces": null, "step_index": 4, "step_kind": "shift", "type": "entry", "value": "0"}
 {"at": "2026-11-10T11:18:25.713Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e5", "ms_since_prev": 3344, "replaces": null, "step_index": 5, "step_kind": "multiply_digit", "type": "entry", "value": "6"}
 {"at": "2026-11-10T11:18:28.283Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e6", "ms_since_prev": 2570, "replaces": null, "step_index": 6, "step_kind": "carry", "type": "entry", "value": "0"}
@@ -353,8 +353,8 @@
 {"at": "2026-11-10T11:18:36.385Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e8", "ms_since_prev": 1945, "replaces": null, "step_index": 8, "step_kind": "multiply_digit", "type": "entry", "value": "45"}
 {"at": "2026-11-10T11:18:40.236Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e9", "ms_since_prev": 3851, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "2"}
 {"at": "2026-11-10T11:18:43.282Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e10", "ms_since_prev": 3046, "replaces": null, "step_index": 10, "step_kind": "add_column", "type": "entry", "value": "5"}
-{"at": "2026-11-10T11:18:48.527Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e11", "ms_since_prev": 5245, "replaces": null, "step_index": 11, "step_kind": "add_column", "type": "entry", "value": "0"}
-{"at": "2026-11-10T11:18:50.928Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e12", "ms_since_prev": 2401, "replaces": null, "step_index": 12, "step_kind": "add_column", "type": "entry", "value": "9"}
+{"at": "2026-11-10T11:18:48.527Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e11", "ms_since_prev": 5245, "replaces": null, "step_index": 11, "step_kind": "add_column", "type": "entry", "value": "5"}
+{"at": "2026-11-10T11:18:50.928Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e12", "ms_since_prev": 2401, "replaces": null, "step_index": 12, "step_kind": "add_column", "type": "entry", "value": "3"}
 {"at": "2026-11-10T11:18:53.409Z", "attempt_id": "classroom-01-a048", "entry_id": "classroom-01-a048:e13", "ms_since_prev": 2481, "replaces": null, "step_index": 13, "step_kind": "add_column", "type": "entry", "value": "6"}
 {"at": "2026-11-10T11:18:55.080Z", "attempt_id": "classroom-01-a048", "type": "attempt_end"}
 {"at": "2026-11-10T11:19:02.361Z", "attempt_id": "classroom-01-a049", "feedback": "end", "mode": "synthetic", "problem": {"operands": [977, 9], "procedure": "long_division"}, "student": "classroom-01", "type": "attempt_start"}

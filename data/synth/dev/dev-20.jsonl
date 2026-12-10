@@ -127,7 +127,7 @@
 {"at": "2026-11-03T09:13:06.875Z", "attempt_id": "dev-20-a013", "entry_id": "dev-20-a013:e4", "ms_since_prev": 11567, "replaces": null, "step_index": 4, "step_kind": "multiply_digit", "type": "entry", "value": "16"}
 {"at": "2026-11-03T09:13:11.218Z", "attempt_id": "dev-20-a013", "entry_id": "dev-20-a013:e5", "ms_since_prev": 4343, "replaces": null, "step_index": 5, "step_kind": "add_column", "type": "entry", "value": "5"}
 {"at": "2026-11-03T09:13:13.044Z", "attempt_id": "dev-20-a013", "entry_id": "dev-20-a013:e6", "ms_since_prev": 1826, "replaces": null, "step_index": 6, "step_kind": "add_column", "type": "entry", "value": "0"}
-{"at": "2026-11-03T09:13:16.703Z", "attempt_id": "dev-20-a013", "entry_id": "dev-20-a013:e7", "ms_since_prev": 3659, "replaces": null, "step_index": 7, "step_kind": "add_column", "type": "entry", "value": "7"}
+{"at": "2026-11-03T09:13:16.703Z", "attempt_id": "dev-20-a013", "entry_id": "dev-20-a013:e7", "ms_since_prev": 3659, "replaces": null, "step_index": 7, "step_kind": "add_column", "type": "entry", "value": "17"}
 {"at": "2026-11-03T09:13:18.318Z", "attempt_id": "dev-20-a013", "type": "attempt_end"}
 {"at": "2026-11-03T09:13:29.756Z", "attempt_id": "dev-20-a014", "feedback": "end", "mode": "synthetic", "problem": {"operands": [76, 54], "procedure": "multiplication"}, "student": "dev-20", "type": "attempt_start"}
 {"at": "2026-11-03T09:13:35.496Z", "attempt_id": "dev-20-a014", "entry_id": "dev-20-a014:e0", "ms_since_prev": 5740, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "5"}
@@ -438,11 +438,11 @@
 {"at": "2026-11-07T09:57:03.439Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e4", "ms_since_prev": 6837, "replaces": null, "step_index": 4, "step_kind": "multiply_digit", "type": "entry", "value": "9"}
 {"at": "2026-11-07T09:57:05.403Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e5", "ms_since_prev": 1964, "replaces": null, "step_index": 5, "step_kind": "shift", "type": "entry", "value": "0"}
 {"at": "2026-11-07T09:57:14.005Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e6", "ms_since_prev": 8602, "replaces": null, "step_index": 6, "step_kind": "multiply_digit", "type": "entry", "value": "0"}
-{"at": "2026-11-07T09:57:22.000Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e7", "ms_since_prev": 7995, "replaces": null, "step_index": 7, "step_kind": "multiply_digit", "type": "entry", "value": "8"}
+{"at": "2026-11-07T09:57:22.000Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e7", "ms_since_prev": 7995, "replaces": null, "step_index": 7, "step_kind": "multiply_digit", "type": "entry", "value": "7"}
 {"at": "2026-11-07T09:57:27.872Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e8", "ms_since_prev": 5872, "replaces": null, "step_index": 8, "step_kind": "multiply_digit", "type": "entry", "value": "4"}
 {"at": "2026-11-07T09:57:30.171Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e9", "ms_since_prev": 2299, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "0"}
 {"at": "2026-11-07T09:57:34.539Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e10", "ms_since_prev": 4368, "replaces": null, "step_index": 10, "step_kind": "add_column", "type": "entry", "value": "6"}
-{"at": "2026-11-07T09:57:37.200Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e11", "ms_since_prev": 2661, "replaces": null, "step_index": 11, "step_kind": "add_column", "type": "entry", "value": "7"}
+{"at": "2026-11-07T09:57:37.200Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e11", "ms_since_prev": 2661, "replaces": null, "step_index": 11, "step_kind": "add_column", "type": "entry", "value": "6"}
 {"at": "2026-11-07T09:57:40.420Z", "attempt_id": "dev-20-a044", "entry_id": "dev-20-a044:e12", "ms_since_prev": 3220, "replaces": null, "step_index": 12, "step_kind": "add_column", "type": "entry", "value": "5"}
 {"at": "2026-11-07T09:57:42.615Z", "attempt_id": "dev-20-a044", "type": "attempt_end"}
 {"at": "2026-11-07T09:58:08.688Z", "attempt_id": "dev-20-a045", "feedback": "end", "mode": "synthetic", "problem": {"operands": [52, 16], "procedure": "subtraction"}, "student": "dev-20", "type": "attempt_start"}

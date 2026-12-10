@@ -1,5 +1,8 @@
 """Importer: judging entries, replacements, idempotence, timeline."""
 
+import pytest
+
+
 from stepwise.graph.importer import import_events, read_events, import_session_file
 from stepwise.graph.store import counts, open_store, run_query
 from stepwise.procedures import get
@@ -195,3 +198,25 @@ def test_malformed_events_are_refused_with_a_message(tmp_path):
         with open_store(":memory:") as c:
             with pytest.raises(ImportError_, match=message):
                 import_events(c, broken(change))
+
+
+def test_a_repeated_entry_line_is_one_entry(mem):
+    # two downloads joined: every line of the attempt twice; the wrong first entry must stay the first
+    proc = get("long_division")
+    evs = solve_events(proc, proc.problem((756, 4)), "dup-a1", "dup", wrong={2: "2"})
+    (ja,) = import_events(mem, evs + [e for e in evs if e["type"] == "entry"])
+    assert len(ja.entries) == len(proc.expected_steps(proc.problem((756, 4))))
+    first = mem.execute("MATCH (e:Entry {id: 'dup-a1:e2'}) RETURN e.is_first AS f").fetchall()
+    assert [r["f"] for r in first] == [True]
+
+
+def test_bad_entries_are_refused_not_crashed(mem):
+    from stepwise.graph.importer import ImportError_
+    proc = get("long_division")
+    evs = solve_events(proc, proc.problem((756, 4)), "bad-a1", "bad")
+    clash = dict(evs[1], value="9")
+    with pytest.raises(ImportError_, match="used twice"):
+        import_events(mem, evs + [clash])
+    evs[1]["ms_since_prev"] = "abc"
+    with pytest.raises(ImportError_, match="ms_since_prev"):
+        import_events(mem, evs)

@@ -285,7 +285,6 @@ def main(argv=None) -> int:
     ap.add_argument("--policies", "--agents", dest="agents", action="store_true",
                     help="also compare the next-problem policies (--agents is the old name)")
     ap.add_argument("--recorded", action="store_true", help="also replay the recorded language-model agent decisions (no API key)")
-    ap.add_argument("--live", action="store_true", help="also run the language-model agent live (needs ANTHROPIC_API_KEY)")
     ap.add_argument("--no-diagnosis", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--inject-behaviour", type=int, metavar="SEED",
@@ -321,7 +320,7 @@ def main(argv=None) -> int:
     agents = None
     if args.agents:
         from .agents import run_agents
-        agents = run_agents(args.split, recorded=args.recorded, live=args.live)
+        agents = run_agents(args.split, recorded=args.recorded)
         print()
         print(agents["markdown"])
     write_results(args.split, diag, agents)

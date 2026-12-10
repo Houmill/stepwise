@@ -145,7 +145,7 @@
 {"at": "2026-11-09T10:22:47.057Z", "attempt_id": "classroom-04-a019", "entry_id": "classroom-04-a019:e0", "ms_since_prev": 3410, "replaces": null, "step_index": 0, "step_kind": "mul_num", "type": "entry", "value": "4"}
 {"at": "2026-11-09T10:22:50.545Z", "attempt_id": "classroom-04-a019", "entry_id": "classroom-04-a019:e1", "ms_since_prev": 3488, "replaces": null, "step_index": 1, "step_kind": "mul_den", "type": "entry", "value": "12"}
 {"at": "2026-11-09T10:22:52.426Z", "attempt_id": "classroom-04-a019", "entry_id": "classroom-04-a019:e2", "ms_since_prev": 1881, "replaces": null, "step_index": 2, "step_kind": "simplify_num", "type": "entry", "value": "4"}
-{"at": "2026-11-09T10:22:54.295Z", "attempt_id": "classroom-04-a019", "entry_id": "classroom-04-a019:e3", "ms_since_prev": 1869, "replaces": null, "step_index": 3, "step_kind": "simplify_den", "type": "entry", "value": "3"}
+{"at": "2026-11-09T10:22:54.295Z", "attempt_id": "classroom-04-a019", "entry_id": "classroom-04-a019:e3", "ms_since_prev": 1869, "replaces": null, "step_index": 3, "step_kind": "simplify_den", "type": "entry", "value": "12"}
 {"at": "2026-11-09T10:22:56.259Z", "attempt_id": "classroom-04-a019", "type": "attempt_end"}
 {"at": "2026-11-09T10:23:14.889Z", "attempt_id": "classroom-04-a020", "feedback": "end", "mode": "synthetic", "problem": {"operands": [826, 9], "procedure": "multiplication"}, "student": "classroom-04", "type": "attempt_start"}
 {"at": "2026-11-09T10:23:24.050Z", "attempt_id": "classroom-04-a020", "entry_id": "classroom-04-a020:e0", "ms_since_prev": 9161, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "811"}
@@ -169,7 +169,7 @@
 {"at": "2026-11-09T10:25:13.096Z", "attempt_id": "classroom-04-a022", "entry_id": "classroom-04-a022:e6", "ms_since_prev": 1729, "replaces": null, "step_index": 6, "step_kind": "add_column", "type": "entry", "value": "9"}
 {"at": "2026-11-09T10:25:15.948Z", "attempt_id": "classroom-04-a022", "entry_id": "classroom-04-a022:e7", "ms_since_prev": 2852, "replaces": null, "step_index": 7, "step_kind": "add_column", "type": "entry", "value": "7"}
 {"at": "2026-11-09T10:25:18.142Z", "attempt_id": "classroom-04-a022", "entry_id": "classroom-04-a022:e8", "ms_since_prev": 2194, "replaces": null, "step_index": 8, "step_kind": "add_column", "type": "entry", "value": "9"}
-{"at": "2026-11-09T10:25:19.936Z", "attempt_id": "classroom-04-a022", "entry_id": "classroom-04-a022:e9", "ms_since_prev": 1794, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "12"}
+{"at": "2026-11-09T10:25:19.936Z", "attempt_id": "classroom-04-a022", "entry_id": "classroom-04-a022:e9", "ms_since_prev": 1794, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "22"}
 {"at": "2026-11-09T10:25:21.186Z", "attempt_id": "classroom-04-a022", "type": "attempt_end"}
 {"at": "2026-11-09T10:25:47.500Z", "attempt_id": "classroom-04-a023", "feedback": "end", "mode": "synthetic", "problem": {"operands": [108, 8], "procedure": "multiplication"}, "student": "classroom-04", "type": "attempt_start"}
 {"at": "2026-11-09T10:25:56.419Z", "attempt_id": "classroom-04-a023", "entry_id": "classroom-04-a023:e0", "ms_since_prev": 8919, "replaces": null, "step_index": 0, "step_kind": "multiply_digit", "type": "entry", "value": "9"}
@@ -336,7 +336,7 @@
 {"at": "2026-11-11T10:22:48.987Z", "attempt_id": "classroom-04-a043", "entry_id": "classroom-04-a043:e7", "ms_since_prev": 4929, "replaces": null, "step_index": 7, "step_kind": "add_column", "type": "entry", "value": "2"}
 {"at": "2026-11-11T10:22:51.636Z", "attempt_id": "classroom-04-a043", "entry_id": "classroom-04-a043:e8", "ms_since_prev": 2649, "replaces": null, "step_index": 8, "step_kind": "add_column", "type": "entry", "value": "2"}
 {"at": "2026-11-11T10:22:53.707Z", "attempt_id": "classroom-04-a043", "entry_id": "classroom-04-a043:e9", "ms_since_prev": 2071, "replaces": null, "step_index": 9, "step_kind": "add_column", "type": "entry", "value": "2"}
-{"at": "2026-11-11T10:22:56.341Z", "attempt_id": "classroom-04-a043", "entry_id": "classroom-04-a043:e10", "ms_since_prev": 2634, "replaces": null, "step_index": 10, "step_kind": "add_column", "type": "entry", "value": "6"}
+{"at": "2026-11-11T10:22:56.341Z", "attempt_id": "classroom-04-a043", "entry_id": "classroom-04-a043:e10", "ms_since_prev": 2634, "replaces": null, "step_index": 10, "step_kind": "add_column", "type": "entry", "value": "46"}
 {"at": "2026-11-11T10:22:57.499Z", "attempt_id": "classroom-04-a043", "type": "attempt_end"}
 {"at": "2026-11-11T10:23:30.130Z", "attempt_id": "classroom-04-a044", "feedback": "end", "mode": "synthetic", "problem": {"operands": [6, 7, 1, 4, 1], "procedure": "fraction_addsub"}, "student": "classroom-04", "type": "attempt_start"}
 {"at": "2026-11-11T10:23:32.834Z", "attempt_id": "classroom-04-a044", "entry_id": "classroom-04-a044:e0", "ms_since_prev": 2704, "replaces": null, "step_index": 0, "step_kind": "common_den", "type": "entry", "value": "28"}
@@ -380,8 +380,8 @@
 {"at": "2026-11-11T10:27:00.063Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e1", "ms_since_prev": 2653, "replaces": "classroom-04-a049:e0", "step_index": 0, "step_kind": "mul_num", "type": "entry", "value": "6"}
 {"at": "2026-11-11T10:27:08.071Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e2", "ms_since_prev": 8008, "replaces": null, "step_index": 1, "step_kind": "mul_den", "type": "entry", "value": "30"}
 {"at": "2026-11-11T10:27:11.208Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e3", "ms_since_prev": 3137, "replaces": null, "step_index": 2, "step_kind": "simplify_num", "type": "entry", "value": "6"}
-{"at": "2026-11-11T10:27:16.326Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e4", "ms_since_prev": 5118, "replaces": null, "step_index": 3, "step_kind": "simplify_den", "type": "entry", "value": "30"}
-{"at": "2026-11-11T10:27:21.400Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e5", "ms_since_prev": 5074, "replaces": "classroom-04-a049:e4", "step_index": 3, "step_kind": "simplify_den", "type": "entry", "value": "5"}
+{"at": "2026-11-11T10:27:16.326Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e4", "ms_since_prev": 5118, "replaces": null, "step_index": 3, "step_kind": "simplify_den", "type": "entry", "value": "15"}
+{"at": "2026-11-11T10:27:21.400Z", "attempt_id": "classroom-04-a049", "entry_id": "classroom-04-a049:e5", "ms_since_prev": 5074, "replaces": "classroom-04-a049:e4", "step_index": 3, "step_kind": "simplify_den", "type": "entry", "value": "30"}
 {"at": "2026-11-11T10:27:23.042Z", "attempt_id": "classroom-04-a049", "type": "attempt_end"}
 {"at": "2026-11-11T10:27:28.426Z", "attempt_id": "classroom-04-a050", "feedback": "end", "mode": "synthetic", "problem": {"operands": [3, 6, 2, 3], "procedure": "fraction_multiply"}, "student": "classroom-04", "type": "attempt_start"}
 {"at": "2026-11-11T10:27:31.467Z", "attempt_id": "classroom-04-a050", "entry_id": "classroom-04-a050:e0", "ms_since_prev": 3041, "replaces": null, "step_index": 0, "step_kind": "mul_num", "type": "entry", "value": "6"}

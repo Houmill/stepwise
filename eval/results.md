@@ -11,22 +11,22 @@ graph = `root_cause` on the Relate store (prerequisite paths + evidence). A = lo
 
 | archetype | n | graph top-1 | graph top-2 | graph FP | graph abstain | A top-1 | A top-2 | A FP | A abstain | B top-1 | B FP | B abstain | unclassified |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| single_gap | 96 | 84% (81/96) | 86% (83/96) | – | – | 99% (95/96) | 100% (96/96) | – | – | 0% (0/96) | – | – | 12.4% (766/6157) |
-| two_gaps | 36 | 100% (36/36) | 100% (36/36) | – | – | 97% (35/36) | 100% (36/36) | – | – | 0% (0/36) | – | – | 12.5% (393/3135) |
+| single_gap | 96 | 84% (81/96) | 86% (83/96) | – | – | 99% (95/96) | 100% (96/96) | – | – | 0% (0/96) | – | – | 13.1% (809/6162) |
+| two_gaps | 36 | 100% (36/36) | 100% (36/36) | – | – | 97% (35/36) | 100% (36/36) | – | – | 0% (0/36) | – | – | 12.8% (406/3174) |
 | late_gap | 12 | 100% (12/12) | 100% (12/12) | – | – | 100% (12/12) | 100% (12/12) | – | – | 0% (0/12) | – | – | 12.0% (71/594) |
-| careless | 36 | – | – | 64% (23/36) | – | – | – | 100% (36/36) | – | – | 100% (36/36) | – | 12.6% (312/2477) |
+| careless | 36 | – | – | 69% (25/36) | – | – | – | 100% (36/36) | – | – | 100% (36/36) | – | 12.9% (324/2514) |
 | clean | 24 | – | – | 8% (2/24) | – | – | – | 83% (20/24) | – | – | 100% (24/24) | – | 10.5% (81/774) |
-| slow | 12 | – | – | 8% (1/12) | – | – | – | 83% (10/12) | – | – | 100% (12/12) | – | 12.3% (45/367) |
+| slow | 12 | – | – | 8% (1/12) | – | – | – | 83% (10/12) | – | – | 100% (12/12) | – | 13.6% (50/369) |
 | thin | 24 | – | – | – | 83% (20/24) | – | – | – | 0% (0/24) | – | – | 12% (3/24) | 13.5% (17/126) |
-| overall | 240 | 90% (129/144) | 91% (131/144) | 36% (26/72) | 83% (20/24) | 99% (142/144) | 100% (144/144) | 92% (66/72) | 0% (0/24) | 0% (0/144) | 100% (72/72) | 12% (3/24) | 12.4% (1685/13630) |
+| overall | 240 | 90% (129/144) | 91% (131/144) | 39% (28/72) | 83% (20/24) | 99% (142/144) | 100% (144/144) | 92% (66/72) | 0% (0/24) | 0% (0/144) | 100% (72/72) | 12% (3/24) | 12.8% (1758/13713) |
 
 What the prerequisite path adds (review item C1; definitions in docs/IMPROVEMENT_LOG.md):
 
 | method | top-1 (gap students) | top-2 | FP (no-gap students) | abstain (thin data) |
 |---|---|---|---|---|
-| graph: `root_cause` (statuses + REQUIRES paths) | 90% (129/144) | 91% (131/144) | 36% (26/72) | 83% (20/24) |
-| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 90% (130/144) | 90% (130/144) | 36% (26/72) | 83% (20/24) |
-| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 91% (131/144) | 91% (131/144) | 15% (11/72) | 83% (20/24) |
+| graph: `root_cause` (statuses + REQUIRES paths) | 90% (129/144) | 91% (131/144) | 39% (28/72) | 83% (20/24) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 89% (128/144) | 90% (130/144) | 39% (28/72) | 83% (20/24) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 91% (131/144) | 91% (131/144) | 17% (12/72) | 83% (20/24) |
 | Baseline A: names any skill below mastered (85%), no evidence minimum | 99% (142/144) | 100% (144/144) | 92% (66/72) | 0% (0/24) |
 | Baseline B: final answers only | 0% (0/144) | 0% (0/144) | 100% (72/72) | 12% (3/24) |
 
@@ -34,9 +34,9 @@ The same rates with 95% Wilson score intervals:
 
 | method | top-1 (gap students) | FP (no-gap students) | abstain (thin data) |
 |---|---|---|---|
-| graph: `root_cause` (statuses + REQUIRES paths) | 90% (129/144; 95% CI 84%–94%) | 36% (26/72; 95% CI 26%–48%) | 83% (20/24; 95% CI 64%–93%) |
-| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 90% (130/144; 95% CI 84%–94%) | 36% (26/72; 95% CI 26%–48%) | 83% (20/24; 95% CI 64%–93%) |
-| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 91% (131/144; 95% CI 85%–95%) | 15% (11/72; 95% CI 9%–25%) | 83% (20/24; 95% CI 64%–93%) |
+| graph: `root_cause` (statuses + REQUIRES paths) | 90% (129/144; 95% CI 84%–94%) | 39% (28/72; 95% CI 28%–50%) | 83% (20/24; 95% CI 64%–93%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 89% (128/144; 95% CI 83%–93%) | 39% (28/72; 95% CI 28%–50%) | 83% (20/24; 95% CI 64%–93%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 91% (131/144; 95% CI 85%–95%) | 17% (12/72; 95% CI 10%–27%) | 83% (20/24; 95% CI 64%–93%) |
 | Baseline A: names any skill below mastered (85%), no evidence minimum | 99% (142/144; 95% CI 95%–100%) | 92% (66/72; 95% CI 83%–96%) | 0% (0/24; 95% CI 0%–14%) |
 | Baseline B: final answers only | 0% (0/144; 95% CI 0%–3%) | 100% (72/72; 95% CI 95%–100%) | 12% (3/24; 95% CI 4%–31%) |
 
@@ -45,7 +45,7 @@ Top-1 by where the planted gap sits (gap students):
 | method | original sub-skills | fraction sub-skills | both kinds |
 |---|---|---|---|
 | graph: `root_cause` (statuses + REQUIRES paths) | 84% (81/96; 95% CI 76%–90%) | 100% (37/37; 95% CI 91%–100%) | 100% (11/11; 95% CI 74%–100%) |
-| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 85% (82/96; 95% CI 77%–91%) | 100% (37/37; 95% CI 91%–100%) | 100% (11/11; 95% CI 74%–100%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 83% (80/96; 95% CI 75%–89%) | 100% (37/37; 95% CI 91%–100%) | 100% (11/11; 95% CI 74%–100%) |
 | Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 86% (83/96; 95% CI 78%–92%) | 100% (37/37; 95% CI 91%–100%) | 100% (11/11; 95% CI 74%–100%) |
 | Baseline A: names any skill below mastered (85%), no evidence minimum | 99% (95/96; 95% CI 94%–100%) | 97% (36/37; 95% CI 86%–100%) | 100% (11/11; 95% CI 74%–100%) |
 | Baseline B: final answers only | 0% (0/96; 95% CI 0%–4%) | 0% (0/37; 95% CI 0%–9%) | 0% (0/11; 95% CI 0%–26%) |
@@ -54,15 +54,14 @@ Students where the graph and the no-paths ablation name different skills (first 
 
 - `final-04` (single_gap, truth ['add_carry']): graph ['add_carry'], NP ['add_carry', 'partial_products']
 - `final-115` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_low', 'frac_equiv']
-- `final-120` (two_gaps, truth ['frac_simplify', 'frac_mul']): graph ['frac_simplify', 'frac_mul'], NP ['frac_mul', 'frac_simplify']
 - `final-121` (careless, truth none): graph ['mult_facts_high', 'partial_products'], NP ['mult_facts_high', 'frac_common_den']
 - `final-141` (two_gaps, truth ['sub_no_regroup', 'sub_regroup']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
 - `final-160` (single_gap, truth ['mult_facts_high']): graph ['frac_simplify', 'mult_facts_high'], NP ['frac_simplify', 'frac_mul']
 - `final-162` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_equiv']
-- `final-165` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_simplify']
+- `final-165` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high'], NP ['frac_simplify', 'mult_facts_high']
 - `final-18` (careless, truth none): graph ['frac_simplify', 'frac_common_den'], NP ['frac_common_den', 'frac_simplify']
-- `final-210` (single_gap, truth ['add_carry']): graph ['frac_simplify', 'add_carry'], NP ['add_carry', 'frac_simplify']
 - `final-22` (two_gaps, truth ['sub_regroup', 'sub_no_regroup']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
+- `final-28` (two_gaps, truth ['frac_simplify', 'frac_common_den']): graph ['frac_simplify', 'frac_common_den'], NP ['frac_common_den', 'frac_simplify']
 - `final-38` (careless, truth none): graph ['mult_facts_low', 'sub_regroup'], NP ['frac_common_den', 'mult_carry']
 - `final-81` (single_gap, truth ['sub_regroup']): graph ['sub_regroup', 'place_value'], NP ['sub_regroup', 'mult_facts_low']
 - `final-84` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_mul']
@@ -78,9 +77,10 @@ Failures of the graph diagnosis:
 - `final-121` (careless): truth gaps none; graph named ['mult_facts_high', 'partial_products']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-122` (careless): truth gaps none; graph named ['mult_carry']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-132` (single_gap): truth gaps ['add_carry']; graph named nothing; not enough evidence on nothing
+- `final-133` (careless): truth gaps none; graph named ['frac_simplify']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-143` (careless): truth gaps none; graph named ['place_value']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-146` (careless): truth gaps none; graph named ['frac_equiv']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
-- `final-147` (careless): truth gaps none; graph named ['frac_mul', 'mult_facts_low', 'remainder']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `final-147` (careless): truth gaps none; graph named ['frac_mul', 'mult_facts_low']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-151` (slow): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-160` (single_gap): truth gaps ['mult_facts_high']; graph named ['frac_simplify', 'mult_facts_high']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-170` (careless): truth gaps none; graph named ['partial_products', 'place_value']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
@@ -95,8 +95,9 @@ Failures of the graph diagnosis:
 - `final-202` (careless): truth gaps none; graph named ['zero_in_quotient']; not enough evidence on ['add_no_carry']
 - `final-203` (careless): truth gaps none; graph named ['mult_carry']; not enough evidence on ['add_no_carry']
 - `final-21` (single_gap): truth gaps ['add_carry']; graph named nothing; not enough evidence on nothing
-- `final-210` (single_gap): truth gaps ['add_carry']; graph named ['frac_simplify', 'add_carry', 'sub_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `final-210` (single_gap): truth gaps ['add_carry']; graph named ['frac_simplify', 'add_carry']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-213` (careless): truth gaps none; graph named ['frac_simplify']; not enough evidence on ['add_no_carry']
+- `final-228` (careless): truth gaps none; graph named ['frac_equiv']; not enough evidence on ['zero_in_quotient']
 - `final-232` (careless): truth gaps none; graph named ['sub_regroup', 'frac_mul', 'sub_no_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `final-235` (thin): truth gaps ['frac_mul']; graph named ['frac_mul']; not enough evidence on ['mult_facts_high']
 - `final-237` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
@@ -123,22 +124,20 @@ Command: `python -m eval.silos --split final`. Definitions in docs/IMPROVEMENT_L
 
 | evidence | gap skill leaves unknown: found / median problems | correct and stable (3 in a row): found / median problems | final top-1 correct | top-1 (all gap students, end) | FP (no-gap, end) | abstain (thin, end) |
 |---|---|---|---|---|---|---|
-| shared (product): one Skill node per sub-skill | 131/144 / 12 | 131/144 / 14 | 129/144 | 90% (129/144) | 36% (26/72) | 83% (20/24) |
-| siloed: evidence kept per procedure | 131/144 / 14 | 131/144 / 16 | 131/144 | 91% (131/144) | 39% (28/72) | 88% (21/24) |
+| shared (product): one Skill node per sub-skill | 131/144 / 12 | 131/144 / 14 | 129/144 | 90% (129/144) | 39% (28/72) | 83% (20/24) |
+| siloed: evidence kept per procedure | 131/144 / 14 | 131/144 / 16 | 131/144 | 91% (131/144) | 42% (30/72) | 88% (21/24) |
 
-Split `final`, 240 students (144 with a gap), each student's committed session in its own order (4–75 problems). Medians are over the students where the event happened. (565s)
+Split `final`, 240 students (144 with a gap), each student's committed session in its own order (4–75 problems). Medians are over the students where the event happened.
 
-Students where shared and siloed differ (54):
+Students where shared and siloed differ (53):
 
 - `final-03` (single_gap, truth ['sub_no_regroup'], 75 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at 5, stable at 5; siloed names ['sub_no_regroup'], known at 8, stable at 10
 - `final-09` (single_gap, truth ['frac_simplify'], 62 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify'], known at 5, stable at 5; siloed names ['frac_simplify'], known at 7, stable at 7
 - `final-110` (two_gaps, truth ['sub_regroup', 'mult_facts_low'], 74 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_regroup', 'mult_facts_low'], known at 14, stable at 14; siloed names ['mult_facts_low', 'sub_regroup'], known at 17, stable at 17
-- `final-120` (two_gaps, truth ['frac_simplify', 'frac_mul'], 71 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'frac_mul'], known at 17, stable at 17; siloed names ['frac_mul', 'frac_simplify'], known at 17, stable at 17
 - `final-125` (single_gap, truth ['frac_simplify'], 69 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'sub_regroup'], known at 11, stable at 11; siloed names ['frac_simplify', 'sub_regroup'], known at 20, stable at 20
 - `final-127` (single_gap, truth ['place_value'], 66 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['place_value'], known at 17, stable at 17; siloed names ['place_value', 'mult_facts_high'], known at 21, stable at 21
 - `final-131` (single_gap, truth ['frac_simplify'], 65 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify'], known at 10, stable at 10; siloed names ['frac_simplify'], known at 12, stable at 12
 - `final-132` (single_gap, truth ['add_carry'], 74 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names nothing, known at None, stable at None; siloed names ['mult_facts_high'], known at None, stable at None
-- `final-133` (careless, truth none, 61 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names nothing, known at None, stable at None; siloed names ['mult_facts_high'], known at None, stable at None
 - `final-139` (two_gaps, truth ['mult_facts_high', 'zero_in_quotient'], 62 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['mult_facts_high'], known at 8, stable at 8; siloed names ['mult_facts_high', 'frac_simplify'], known at 12, stable at 12
 - `final-143` (careless, truth none, 69 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['place_value'], known at None, stable at None; siloed names ['mult_facts_high', 'place_value'], known at None, stable at None
 - `final-147` (careless, truth none, 65 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_mul', 'mult_facts_low'], known at None, stable at None; siloed names ['mult_facts_low', 'frac_mul'], known at None, stable at None
@@ -151,27 +150,28 @@ Students where shared and siloed differ (54):
 - `final-178` (single_gap, truth ['sub_regroup'], 74 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_regroup'], known at 21, stable at 21; siloed names ['sub_regroup', 'mult_facts_high'], known at 25, stable at 25
 - `final-179` (two_gaps, truth ['frac_simplify', 'frac_mul'], 62 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'frac_mul'], known at 9, stable at 19; siloed names ['frac_simplify', 'frac_mul'], known at 9, stable at 32
 - `final-18` (careless, truth none, 74 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'frac_common_den'], known at None, stable at None; siloed names ['frac_common_den', 'partial_products'], known at None, stable at None
-- `final-186` (two_gaps, truth ['frac_common_den', 'mult_facts_high'], 60 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_common_den', 'mult_facts_high'], known at 9, stable at 9; siloed names ['mult_facts_high', 'frac_common_den'], known at 24, stable at 24
+- `final-186` (two_gaps, truth ['frac_common_den', 'mult_facts_high'], 60 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_common_den', 'mult_facts_high'], known at 9, stable at 9; siloed names ['mult_facts_high', 'frac_common_den'], known at 20, stable at 20
 - `final-188` (careless, truth none, 68 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at None, stable at None; siloed names nothing, known at None, stable at None
 - `final-191` (single_gap, truth ['frac_mul'], 71 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_mul', 'mult_carry'], known at 8, stable at 31; siloed names ['frac_mul', 'mult_facts_low'], known at 8, stable at 33
 - `final-192` (clean, truth none, 68 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at None, stable at None; siloed names nothing, known at None, stable at None
 - `final-193` (clean, truth none, 63 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names nothing, known at None, stable at None; siloed names ['sub_regroup'], known at None, stable at None
 - `final-197` (careless, truth none, 62 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_equiv'], known at None, stable at None; siloed names ['mult_facts_high', 'frac_equiv'], known at None, stable at None
-- `final-198` (single_gap, truth ['frac_equiv'], 61 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_equiv', 'place_value'], known at 10, stable at 10; siloed names ['frac_equiv', 'sub_no_regroup'], known at 10, stable at 12
+- `final-198` (single_gap, truth ['frac_equiv'], 61 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_equiv'], known at 10, stable at 10; siloed names ['frac_equiv', 'frac_simplify'], known at 10, stable at 12
 - `final-20` (two_gaps, truth ['sub_regroup', 'place_value'], 66 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['place_value', 'sub_regroup'], known at 5, stable at 5; siloed names ['place_value', 'sub_regroup'], known at 7, stable at 7
-- `final-208` (single_gap, truth ['frac_simplify'], 71 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify'], known at 5, stable at 5; siloed names ['frac_simplify'], known at 6, stable at 6
+- `final-200` (careless, truth none, 69 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names nothing, known at None, stable at None; siloed names ['mult_facts_low'], known at None, stable at None
+- `final-208` (single_gap, truth ['frac_simplify'], 71 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'mult_facts_high'], known at 5, stable at 5; siloed names ['frac_simplify', 'mult_facts_high'], known at 6, stable at 6
 - `final-210` (single_gap, truth ['add_carry'], 64 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'add_carry'], known at 50, stable at 50; siloed names ['add_carry', 'frac_simplify'], known at 50, stable at 50
-- `final-215` (single_gap, truth ['sub_regroup'], 70 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_regroup', 'frac_common_den'], known at 11, stable at 20; siloed names ['sub_regroup', 'frac_common_den'], known at 14, stable at 14
+- `final-215` (single_gap, truth ['sub_regroup'], 70 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_regroup', 'frac_simplify'], known at 11, stable at 20; siloed names ['sub_regroup', 'frac_simplify'], known at 14, stable at 14
 - `final-216` (single_gap, truth ['place_value'], 75 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['place_value', 'partial_products'], known at 4, stable at 4; siloed names ['place_value', 'partial_products'], known at 5, stable at 5
 - `final-217` (single_gap, truth ['mult_facts_low'], 63 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['mult_facts_low'], known at 6, stable at 6; siloed names ['mult_facts_low', 'frac_simplify'], known at 18, stable at 18
 - `final-218` (two_gaps, truth ['frac_addsub_like', 'add_carry'], 73 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_addsub_like', 'frac_equiv'], known at 20, stable at 27; siloed names ['frac_addsub_like', 'frac_equiv'], known at 20, stable at 25
 - `final-223` (two_gaps, truth ['frac_simplify', 'sub_regroup'], 62 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_regroup', 'frac_simplify'], known at 6, stable at 6; siloed names ['frac_simplify', 'sub_regroup'], known at 6, stable at 6
 - `final-230` (single_gap, truth ['sub_no_regroup'], 72 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['sub_no_regroup'], known at 10, stable at 10; siloed names ['sub_no_regroup'], known at 13, stable at 13
 - `final-234` (two_gaps, truth ['sub_regroup', 'mult_facts_low'], 62 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['mult_facts_low', 'sub_regroup'], known at 1, stable at 1; siloed names ['sub_regroup', 'mult_facts_low'], known at 1, stable at 1
-- `final-28` (two_gaps, truth ['frac_simplify', 'frac_common_den'], 68 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_common_den', 'frac_simplify'], known at 9, stable at 9; siloed names ['frac_common_den', 'frac_simplify'], known at 19, stable at 25
+- `final-28` (two_gaps, truth ['frac_simplify', 'frac_common_den'], 68 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'frac_common_den'], known at 9, stable at 9; siloed names ['frac_common_den', 'frac_simplify'], known at 19, stable at 25
 - `final-34` (clean, truth none, 61 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names nothing, known at None, stable at None; siloed names ['sub_regroup'], known at None, stable at None
 - `final-38` (careless, truth none, 64 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['mult_facts_low', 'sub_regroup'], known at None, stable at None; siloed names ['frac_common_den', 'mult_carry'], known at None, stable at None
-- `final-48` (two_gaps, truth ['add_carry', 'frac_simplify'], 72 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify'], known at 5, stable at 14; siloed names ['frac_simplify'], known at 8, stable at 13
+- `final-48` (two_gaps, truth ['add_carry', 'frac_simplify'], 72 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['frac_simplify', 'add_carry'], known at 5, stable at 14; siloed names ['frac_simplify', 'add_carry'], known at 8, stable at 13
 - `final-59` (two_gaps, truth ['quotient_estimate', 'mult_facts_high'], 73 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['quotient_estimate', 'mult_facts_high'], known at 8, stable at 8; siloed names ['mult_facts_high', 'frac_mul'], known at 8, stable at 8
 - `final-68` (two_gaps, truth ['mult_facts_high', 'zero_in_quotient'], 73 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['zero_in_quotient', 'mult_facts_high'], known at 8, stable at 8; siloed names ['zero_in_quotient', 'mult_facts_high'], known at 15, stable at 26
 - `final-70` (two_gaps, truth ['mult_facts_high', 'place_value'], 64 problems, fraction_addsub, fraction_multiply, long_division, multiplication, subtraction): shared names ['place_value', 'mult_facts_high'], known at 19, stable at 19; siloed names ['mult_facts_high', 'place_value'], known at 19, stable at 19
@@ -188,7 +188,7 @@ Students where shared and siloed differ (54):
 <!-- section: agents-final -->
 ## Next-problem policies, split `final` (144 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split final --policies` (173.6s).
+Command: `python -m eval.run --split final --policies`.
 Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
 
 | policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
@@ -198,7 +198,7 @@ Median counts a run that never stabilises as budget + 1. Every policy is scored 
 | random | random problem selection | 89/144 | 18.0 | 13.0 | 91/144 | 1305/18798 (7%) | 6% | 0 / 0 | 86% |
 | fixed-sequence | fixed easy-to-hard sequence | 83/144 | 17.0 | 9.5 | 83/144 | 1868/21735 (9%) | 6% | 0 / 0 | 65% |
 
-Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them.
+Language-model agent: no recorded runs for this split yet; the recorded illustration is `python -m eval.sample --recorded`.
 
 <!-- section: diagnosis-dev -->
 ## Diagnosis, split `dev` (seed 1101, rules r5)
@@ -270,7 +270,7 @@ Command: `python -m eval.silos --split dev`. Definitions in docs/IMPROVEMENT_LOG
 | shared (product): one Skill node per sub-skill | 17/18 / 8 | 17/18 / 8 | 17/18 | 94% (17/18) | 22% (2/9) | 67% (2/3) |
 | siloed: evidence kept per procedure | 17/18 / 8 | 17/18 / 10 | 17/18 | 94% (17/18) | 33% (3/9) | 100% (3/3) |
 
-Split `dev`, 30 students (18 with a gap), each student's committed session in its own order (3–50 problems). Medians are over the students where the event happened. (37s)
+Split `dev`, 30 students (18 with a gap), each student's committed session in its own order (3–50 problems). Medians are over the students where the event happened.
 
 Students where shared and siloed differ (7):
 
@@ -285,7 +285,7 @@ Students where shared and siloed differ (7):
 <!-- section: agents-dev -->
 ## Next-problem policies, split `dev` (18 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split dev --policies` (22.7s).
+Command: `python -m eval.run --split dev --policies`.
 Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
 
 | policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
@@ -295,7 +295,7 @@ Median counts a run that never stabilises as budget + 1. Every policy is scored 
 | random | random problem selection | 9/18 | 21.5 | 10.8 | 9/18 | 175/2462 (7%) | 5% | 0 / 0 | 85% |
 | fixed-sequence | fixed easy-to-hard sequence | 17/18 | 8.0 | 9.2 | 15/18 | 367/2706 (14%) | 12% | 0 / 0 | 65% |
 
-Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them.
+Language-model agent: no recorded runs for this split yet; the recorded illustration is `python -m eval.sample --recorded`.
 
 <!-- section: diagnosis-test -->
 ## Diagnosis, split `test` (seed 2202, rules r3)
@@ -351,51 +351,52 @@ graph = `root_cause` on the Relate store (prerequisite paths + evidence). A = lo
 
 | archetype | n | graph top-1 | graph top-2 | graph FP | graph abstain | A top-1 | A top-2 | A FP | A abstain | B top-1 | B FP | B abstain | unclassified |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| single_gap | 96 | 75% (72/96) | 82% (79/96) | – | – | 81% (78/96) | 94% (90/96) | – | – | 0% (0/96) | – | – | 12.9% (784/6096) |
-| two_gaps | 36 | 97% (35/36) | 97% (35/36) | – | – | 89% (32/36) | 100% (36/36) | – | – | 0% (0/36) | – | – | 11.5% (336/2918) |
+| single_gap | 96 | 76% (73/96) | 83% (80/96) | – | – | 78% (75/96) | 93% (89/96) | – | – | 0% (0/96) | – | – | 13.0% (790/6099) |
+| two_gaps | 36 | 97% (35/36) | 97% (35/36) | – | – | 86% (31/36) | 100% (36/36) | – | – | 0% (0/36) | – | – | 11.5% (337/2922) |
 | late_gap | 12 | 83% (10/12) | 83% (10/12) | – | – | 92% (11/12) | 92% (11/12) | – | – | 0% (0/12) | – | – | 11.0% (79/720) |
-| careless | 36 | – | – | 53% (19/36) | – | – | – | 100% (36/36) | – | – | 100% (36/36) | – | 13.7% (311/2272) |
+| careless | 36 | – | – | 53% (19/36) | – | – | – | 100% (36/36) | – | – | 100% (36/36) | – | 13.5% (310/2293) |
 | clean | 24 | – | – | 0% (0/24) | – | – | – | 83% (20/24) | – | – | 100% (24/24) | – | 13.2% (94/711) |
 | slow | 12 | – | – | 8% (1/12) | – | – | – | 92% (11/12) | – | – | 100% (12/12) | – | 17.0% (69/405) |
 | thin | 24 | – | – | – | 83% (20/24) | – | – | – | 21% (5/24) | – | – | 25% (6/24) | 8.0% (10/125) |
-| overall | 240 | 81% (117/144) | 86% (124/144) | 28% (20/72) | 83% (20/24) | 84% (121/144) | 95% (137/144) | 93% (67/72) | 21% (5/24) | 0% (0/144) | 100% (72/72) | 25% (6/24) | 12.7% (1683/13247) |
+| overall | 240 | 82% (118/144) | 87% (125/144) | 28% (20/72) | 83% (20/24) | 81% (117/144) | 94% (136/144) | 93% (67/72) | 21% (5/24) | 0% (0/144) | 100% (72/72) | 25% (6/24) | 12.7% (1689/13275) |
 
 What the prerequisite path adds (review item C1; definitions in docs/IMPROVEMENT_LOG.md):
 
 | method | top-1 (gap students) | top-2 | FP (no-gap students) | abstain (thin data) |
 |---|---|---|---|---|
-| graph: `root_cause` (statuses + REQUIRES paths) | 81% (117/144) | 86% (124/144) | 28% (20/72) | 83% (20/24) |
-| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 78% (113/144) | 86% (124/144) | 28% (20/72) | 83% (20/24) |
-| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 80% (115/144) | 84% (121/144) | 11% (8/72) | 88% (21/24) |
-| Baseline A: names any skill below mastered (85%), no evidence minimum | 84% (121/144) | 95% (137/144) | 93% (67/72) | 21% (5/24) |
+| graph: `root_cause` (statuses + REQUIRES paths) | 82% (118/144) | 87% (125/144) | 28% (20/72) | 83% (20/24) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 79% (114/144) | 87% (125/144) | 28% (20/72) | 83% (20/24) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 81% (116/144) | 85% (122/144) | 10% (7/72) | 88% (21/24) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 81% (117/144) | 94% (136/144) | 93% (67/72) | 21% (5/24) |
 | Baseline B: final answers only | 0% (0/144) | 0% (0/144) | 100% (72/72) | 25% (6/24) |
 
 The same rates with 95% Wilson score intervals:
 
 | method | top-1 (gap students) | FP (no-gap students) | abstain (thin data) |
 |---|---|---|---|
-| graph: `root_cause` (statuses + REQUIRES paths) | 81% (117/144; 95% CI 74%–87%) | 28% (20/72; 95% CI 19%–39%) | 83% (20/24; 95% CI 64%–93%) |
-| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 78% (113/144; 95% CI 71%–84%) | 28% (20/72; 95% CI 19%–39%) | 83% (20/24; 95% CI 64%–93%) |
-| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 80% (115/144; 95% CI 73%–86%) | 11% (8/72; 95% CI 6%–20%) | 88% (21/24; 95% CI 69%–96%) |
-| Baseline A: names any skill below mastered (85%), no evidence minimum | 84% (121/144; 95% CI 77%–89%) | 93% (67/72; 95% CI 85%–97%) | 21% (5/24; 95% CI 9%–40%) |
+| graph: `root_cause` (statuses + REQUIRES paths) | 82% (118/144; 95% CI 75%–87%) | 28% (20/72; 95% CI 19%–39%) | 83% (20/24; 95% CI 64%–93%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 79% (114/144; 95% CI 72%–85%) | 28% (20/72; 95% CI 19%–39%) | 83% (20/24; 95% CI 64%–93%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 81% (116/144; 95% CI 73%–86%) | 10% (7/72; 95% CI 5%–19%) | 88% (21/24; 95% CI 69%–96%) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 81% (117/144; 95% CI 74%–87%) | 93% (67/72; 95% CI 85%–97%) | 21% (5/24; 95% CI 9%–40%) |
 | Baseline B: final answers only | 0% (0/144; 95% CI 0%–3%) | 100% (72/72; 95% CI 95%–100%) | 25% (6/24; 95% CI 12%–45%) |
 
 Top-1 by where the planted gap sits (gap students):
 
 | method | original sub-skills | fraction sub-skills | both kinds |
 |---|---|---|---|
-| graph: `root_cause` (statuses + REQUIRES paths) | 82% (75/92; 95% CI 72%–88%) | 69% (22/32; 95% CI 51%–82%) | 100% (20/20; 95% CI 84%–100%) |
-| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 77% (71/92; 95% CI 68%–85%) | 72% (23/32; 95% CI 55%–84%) | 95% (19/20; 95% CI 76%–99%) |
-| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 79% (73/92; 95% CI 70%–86%) | 72% (23/32; 95% CI 55%–84%) | 95% (19/20; 95% CI 76%–99%) |
-| Baseline A: names any skill below mastered (85%), no evidence minimum | 83% (76/92; 95% CI 74%–89%) | 81% (26/32; 95% CI 65%–91%) | 95% (19/20; 95% CI 76%–99%) |
+| graph: `root_cause` (statuses + REQUIRES paths) | 83% (76/92; 95% CI 74%–89%) | 69% (22/32; 95% CI 51%–82%) | 100% (20/20; 95% CI 84%–100%) |
+| no-paths ablation: same statuses, weakest struggling sub-skill, no REQUIRES | 78% (72/92; 95% CI 69%–85%) | 72% (23/32; 95% CI 55%–84%) | 95% (19/20; 95% CI 76%–99%) |
+| Baseline A thresholded: all-time step accuracy, >= 6 first entries and <= 60% | 80% (74/92; 95% CI 71%–87%) | 72% (23/32; 95% CI 55%–84%) | 95% (19/20; 95% CI 76%–99%) |
+| Baseline A: names any skill below mastered (85%), no evidence minimum | 79% (73/92; 95% CI 70%–86%) | 78% (25/32; 95% CI 61%–89%) | 95% (19/20; 95% CI 76%–99%) |
 | Baseline B: final answers only | 0% (0/92; 95% CI 0%–4%) | 0% (0/32; 95% CI 0%–11%) | 0% (0/20; 95% CI 0%–16%) |
 
 Students where the graph and the no-paths ablation name different skills (first two):
 
 - `classroom-12` (two_gaps, truth ['sub_no_regroup', 'frac_simplify']): graph ['sub_no_regroup', 'frac_simplify'], NP ['frac_simplify', 'sub_no_regroup']
+- `classroom-128` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_low', 'mult_facts_high']
 - `classroom-134` (late_gap, truth ['remainder']): graph ['sub_no_regroup', 'frac_addsub_like'], NP ['frac_addsub_like', 'sub_no_regroup']
+- `classroom-145` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high', 'sub_regroup'], NP ['mult_facts_high', 'frac_simplify']
 - `classroom-152` (single_gap, truth ['sub_no_regroup']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
-- `classroom-154` (careless, truth none): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_equiv']
 - `classroom-155` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low'], NP ['frac_simplify', 'mult_facts_low']
 - `classroom-16` (two_gaps, truth ['sub_no_regroup', 'frac_common_den']): graph ['sub_no_regroup'], NP ['sub_no_regroup', 'sub_regroup']
 - `classroom-163` (single_gap, truth ['frac_simplify']): graph ['place_value', 'frac_simplify'], NP ['frac_simplify', 'place_value']
@@ -406,7 +407,6 @@ Students where the graph and the no-paths ablation name different skills (first 
 - `classroom-207` (careless, truth none): graph ['sub_no_regroup', 'frac_simplify'], NP ['frac_simplify', 'sub_no_regroup']
 - `classroom-230` (two_gaps, truth ['frac_equiv', 'mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_high', 'mult_facts_low']
 - `classroom-49` (single_gap, truth ['mult_facts_high']): graph ['mult_facts_high'], NP ['mult_facts_high', 'frac_equiv']
-- `classroom-54` (single_gap, truth ['add_carry']): graph ['add_carry', 'frac_simplify'], NP ['add_carry', 'partial_products']
 - `classroom-58` (careless, truth none): graph ['place_value', 'frac_equiv'], NP ['frac_equiv', 'place_value']
 - `classroom-65` (single_gap, truth ['mult_facts_low']): graph ['mult_facts_low'], NP ['mult_facts_high', 'mult_facts_low']
 - `classroom-97` (single_gap, truth ['place_value']): graph ['place_value', 'mult_carry'], NP ['mult_carry', 'place_value']
@@ -419,17 +419,16 @@ Failures of the graph diagnosis:
 - `classroom-111` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
 - `classroom-114` (single_gap): truth gaps ['zero_in_quotient']; graph named ['frac_equiv', 'partial_products']; not enough evidence on ['add_no_carry']
 - `classroom-119` (single_gap): truth gaps ['quotient_estimate']; graph named ['frac_equiv']; not enough evidence on ['add_no_carry', 'place_value']
-- `classroom-120` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['add_no_carry']
+- `classroom-120` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['add_no_carry', 'place_value']
 - `classroom-121` (careless): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `classroom-123` (careless): truth gaps none; graph named ['place_value', 'sub_regroup']; not enough evidence on ['add_no_carry']
 - `classroom-124` (careless): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['zero_in_quotient']
-- `classroom-128` (single_gap): truth gaps ['mult_facts_low']; graph named ['frac_simplify']; not enough evidence on ['mult_facts_low']
 - `classroom-133` (single_gap): truth gaps ['add_carry']; graph named nothing; not enough evidence on ['add_no_carry']
 - `classroom-134` (late_gap): truth gaps ['remainder']; graph named ['sub_no_regroup', 'frac_addsub_like']; not enough evidence on ['add_no_carry', 'place_value']
 - `classroom-138` (careless): truth gaps none; graph named ['mult_facts_low', 'sub_regroup']; not enough evidence on nothing
 - `classroom-14` (single_gap): truth gaps ['frac_equiv']; graph named nothing; not enough evidence on nothing
 - `classroom-144` (careless): truth gaps none; graph named ['mult_carry', 'partial_products']; not enough evidence on ['add_no_carry']
-- `classroom-154` (careless): truth gaps none; graph named ['mult_facts_high']; not enough evidence on ['add_no_carry']
+- `classroom-154` (careless): truth gaps none; graph named ['sub_regroup']; not enough evidence on ['add_no_carry']
 - `classroom-157` (careless): truth gaps none; graph named ['frac_simplify', 'sub_no_regroup', 'partial_products']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `classroom-158` (single_gap): truth gaps ['mult_facts_low']; graph named ['mult_carry', 'mult_facts_low']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `classroom-163` (single_gap): truth gaps ['frac_simplify']; graph named ['place_value', 'frac_simplify']; not enough evidence on ['add_no_carry']
@@ -437,7 +436,7 @@ Failures of the graph diagnosis:
 - `classroom-173` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['zero_in_quotient']
 - `classroom-174` (careless): truth gaps none; graph named ['mult_carry']; not enough evidence on ['add_no_carry']
 - `classroom-175` (late_gap): truth gaps ['remainder']; graph named nothing; not enough evidence on nothing
-- `classroom-178` (single_gap): truth gaps ['zero_in_quotient']; graph named ['frac_simplify', 'sub_regroup', 'mult_carry']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
+- `classroom-178` (single_gap): truth gaps ['zero_in_quotient']; graph named ['sub_regroup', 'mult_carry']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `classroom-183` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `classroom-187` (single_gap): truth gaps ['mult_facts_low']; graph named ['place_value', 'add_carry', 'sub_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
 - `classroom-194` (single_gap): truth gaps ['frac_equiv']; graph named ['sub_regroup', 'frac_equiv']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
@@ -446,7 +445,7 @@ Failures of the graph diagnosis:
 - `classroom-214` (careless): truth gaps none; graph named ['frac_common_den']; not enough evidence on ['zero_in_quotient']
 - `classroom-23` (thin): truth gaps ['sub_regroup']; graph named ['sub_regroup']; not enough evidence on ['place_value']
 - `classroom-234` (thin): truth gaps ['mult_facts_low']; graph named ['mult_facts_low']; not enough evidence on ['zero_in_quotient']
-- `classroom-238` (careless): truth gaps none; graph named ['frac_common_den', 'remainder']; not enough evidence on ['zero_in_quotient']
+- `classroom-238` (careless): truth gaps none; graph named ['frac_addsub_like']; not enough evidence on ['zero_in_quotient']
 - `classroom-240` (thin): truth gaps ['mult_facts_high']; graph named ['mult_facts_high']; not enough evidence on ['mult_facts_low']
 - `classroom-25` (single_gap): truth gaps ['zero_in_quotient']; graph named nothing; not enough evidence on nothing
 - `classroom-33` (careless): truth gaps none; graph named ['partial_products', 'place_value', 'sub_regroup']; not enough evidence on ['add_no_carry', 'zero_in_quotient']
@@ -468,7 +467,7 @@ Failures of the graph diagnosis:
 <!-- section: agents-classroom -->
 ## Next-problem policies, split `classroom` (144 gap students, budget 24 problems, stable = top-1 correct on 3 in a row)
 
-Command: `python -m eval.run --split classroom --policies` (176.7s).
+Command: `python -m eval.run --split classroom --policies`.
 Median counts a run that never stabilises as budget + 1. Every policy is scored by the same graph diagnosis; policies differ only in which problems they choose. Practice on true gap = first-entry opportunities on a true gap skill among all first-entry opportunities on problems 2 onwards (review item C5).
 
 | policy | what it is | stable within budget | median problems to stable | mean when found | final top-1 correct | practice on true gap (pooled) | practice on true gap (median student) | validator rejections / fallbacks | share of problems not long division |
@@ -478,7 +477,7 @@ Median counts a run that never stabilises as budget + 1. Every policy is scored 
 | random | random problem selection | 88/144 | 18.0 | 12.1 | 88/144 | 1374/18798 (7%) | 6% | 0 / 0 | 86% |
 | fixed-sequence | fixed easy-to-hard sequence | 89/144 | 16.0 | 9.9 | 86/144 | 1757/21520 (8%) | 7% | 0 / 0 | 65% |
 
-Language-model agent: no recorded runs for this split yet; run with `--live` and an API key to record them.
+Language-model agent: no recorded runs for this split yet; the recorded illustration is `python -m eval.sample --recorded`.
 
 <!-- section: learning-learning-a -->
 ## Learning gain, split `learning-a` (24 gap students of the `learning` simulator, budget 24)

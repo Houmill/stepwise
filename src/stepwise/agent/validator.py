@@ -56,6 +56,8 @@ def validate(conn, alias: str, d: Decision, seed: Any = 0,
         proc.check_constraints(d.constraints)
     except ConstraintError as e:
         return Verdict(False, str(e))
+    if d.target_skill is not None and not isinstance(d.target_skill, str):
+        return Verdict(False, "target_skill must be a skill id (a string)")
     if d.target_skill is not None:
         found = rows(conn, "MATCH (k:Skill {id: $id}) RETURN k.id AS id", {"id": d.target_skill})
         if not found:
@@ -70,7 +72,7 @@ def validate(conn, alias: str, d: Decision, seed: Any = 0,
     for k in range(tries):
         try:
             p = proc.generate_problem(d.constraints, seed=f"{seed}:{k}", exclude=seen)
-        except ConstraintError as e:
+        except (ConstraintError, TypeError, ValueError) as e:
             return Verdict(False, f"no new problem satisfies the constraints ({e})")
         if proc.difficulty(p) <= cap:
             return Verdict(True, None, p)
@@ -84,7 +86,7 @@ def validate_probe(conn, alias: str, d: Decision, seed: Any = 0,
     """A probe (propose_probe): the suspected skill exists, every cited entry exists and is this student's, then
     every check of an ordinary proposal (closed constraint list, a skill the procedure exercises, a new problem,
     the difficulty step)."""
-    if not d.target_skill:
+    if not d.target_skill or not isinstance(d.target_skill, str):
         return Verdict(False, "a probe names the skill it suspects")
     if not rows(conn, "MATCH (k:Skill {id: $id}) RETURN k.id AS id", {"id": d.target_skill}):
         return Verdict(False, f"unknown skill '{d.target_skill}'")

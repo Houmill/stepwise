@@ -175,7 +175,7 @@ export const decimals: Procedure = {
   },
 
   parseOperands(text) {
-    const m = /^\s*([0-9.]+)\s*([+\-−])\s*([0-9.]+)\s*$/.exec(text);
+    const m = /^\s*([0-9.]+)\s*([+\-−])\s*([0-9.]+)\s*$/.exec(text.replace(/,/g, ".")); // decimal comma too
     if (!m) return null;
     const x = parseDec(m[1]), y = parseDec(m[3]);
     if (!x || !y) return null;

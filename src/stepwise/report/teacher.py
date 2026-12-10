@@ -13,16 +13,38 @@ from typing import Any, Dict, List, Optional
 
 from ..diagnosis import Diagnosis, curriculum_notes, data_modes, diagnose, judged_at, lesson_label, source_sentence
 from ..graph.store import rows, run_query
+from ..rules.mastery import load_config, parse_time
 
 STATUS_LABEL = {"mastered": "mastered", "developing": "developing", "struggling": "struggling", "unknown": "not enough evidence"}
 
 
+def stale_students(conn, stale_days: int) -> Dict[str, str]:
+    """Students whose newest practice is more than ``stale_days`` older than the class's newest (rule 4:
+    their judgements count as not enough evidence). Measured against the store, never the wall clock."""
+    last = {r["alias"]: r["t"] for r in rows(conn, "MATCH (st:Student)-[:HAS]->(m:Mastery {current: true}) "
+                                                  "RETURN st.alias AS alias, max(m.as_of) AS t") if r["t"]}
+    if not last:
+        return {}
+    newest = parse_time(max(last.values()))
+    return {a: t for a, t in last.items() if (newest - parse_time(t)).total_seconds() / 86400 > stale_days}
+
+
 def gather(conn) -> Dict[str, Any]:
+    stale = stale_students(conn, load_config()["stale_days"])
     helpers = run_query(conn, "who_needs_help")
-    blockers = run_query(conn, "class_blockers")
+    blockers = []
+    for b in run_query(conn, "class_blockers"):
+        who = [a for a in b["students"] if a not in stale]
+        if who:
+            blockers.append(dict(b, students=who, struggling=len(who)))
+    blockers.sort(key=lambda b: (-b["struggling"], b["skill"]))
     students: List[Dict[str, Any]] = []
     for h in helpers:
         alias = h["alias"]
+        if alias in stale:
+            students.append({"help": h, "stale": stale[alias], "diagnosis": Diagnosis(alias, []), "current": [],
+                             "timelines": {}, "notes": {}})
+            continue
         d = diagnose(conn, alias)
         current = rows(conn, """
             MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill)
@@ -162,7 +184,7 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
     w("<h2>Who needs help today, and why</h2><table><tr><th>Student</th><th>Struggling prerequisites</th><th>Next step</th><th>Evidence</th></tr>")
     for s in data["students"]:
         h, d = s["help"], s["diagnosis"]
-        if not h["struggling_prerequisites"] and not d.causes:
+        if s.get("stale") or (not h["struggling_prerequisites"] and not d.causes):
             continue
         ev = d.causes[0].evidence[:3] if d.causes else []
         links = " ".join(f"<a href='#{_ev_id(e['entry'])}'>{_e(e['entry'])}</a>" for e in ev)
@@ -182,6 +204,10 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
     w("<h2>Per student</h2>")
     for s in data["students"]:
         h, d = s["help"], s["diagnosis"]
+        if s.get("stale"):
+            w(f"<h3 id='st-{_e(h['alias'])}'>{_e(h['alias'])}</h3><p>Not enough evidence: no practice since "
+              f"{_e(judged_at(s['stale']))}, too long before the newest practice in this class to judge today.</p>")
+            continue
         w(f"<h3 id='st-{_e(h['alias'])}'>{_e(h['alias'])}</h3><p>{_sentence(d)}</p>")
         for c in d.causes[:2]:
             w(f"<p>Root-cause path: <span class='path'>{' → '.join(_e(p) for p in c.path)}</span> "
@@ -212,7 +238,7 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
             links = " ".join(f"<a href='#{_ev_id(e['entry'])}'>✗</a>" for e in wrong[:6])
             w(f"<tr><td>{_e(m['name'])}</td><td><span class='st st-{_e(m['status'])}'>{_e(STATUS_LABEL[m['status']])}</span>"
               f"{' · repeated ' + _e(m['repeated_error']) if m['repeated_error'] else ''}</td>"
-              f"<td>{_pct(m['accuracy'])} of {m['opportunities']}</td>"
+              f"<td>{_pct(m['accuracy'])} of {_e(m['opportunities'])}</td>"
               f"<td><a href='#evlist-{_e(h['alias'])}'>{len(ev)} entries</a> {links}</td></tr>")
         w("</table>")
         w(f"<details id='evlist-{_e(h['alias'])}'><summary>Evidence entries for {_e(h['alias'])}</summary><table>"

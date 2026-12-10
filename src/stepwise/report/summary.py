@@ -26,6 +26,9 @@ also ``seq`` and ``evidence_count``). ``rules_version`` is the rules version of 
 judgements; if they were made under different versions, all of them, comma-separated ("r4,r5").
 Mastery versions are listed per skill in version order (``seq``).
 
+A summary older than what the class store holds for that student is refused (it would bring back
+judgements that were superseded), and so is a store holding attempts (a student store).
+
 Importing a newer summary of a student removes the BASED_ON links of versions that are no
 longer current, and the entries no judgement is based on any more.
 
@@ -85,15 +88,49 @@ def export_summary(conn, alias: str, source: str = "") -> Dict[str, Any]:
             "mastery": mastery, "entries": entries}
 
 
+STATUSES = ("mastered", "developing", "struggling", "unknown")
+
+
+def _check(summary: Dict[str, Any]) -> None:
+    """A summary comes from a student's device: refuse anything outside the schema before it is stored."""
+    def num(v, kinds):
+        return isinstance(v, kinds) and not isinstance(v, bool)
+    if not isinstance(summary.get("student"), str) or not summary["student"]:
+        raise ValueError("summary has no student alias")
+    for m in summary.get("mastery", []):
+        ok = (isinstance(m.get("id"), str) and isinstance(m.get("skill"), str) and m.get("status") in STATUSES
+              and num(m.get("opportunities"), int) and isinstance(m.get("current"), bool)
+              and (m.get("first_entry_accuracy") is None or num(m["first_entry_accuracy"], (int, float)))
+              and (m.get("seq") is None or num(m["seq"], int)))
+        if not ok:
+            raise ValueError(f"summary mastery entry {m.get('id')!r} does not match {SCHEMA}")
+
+
 def import_summary(conn, summary: Dict[str, Any]) -> None:
     """MERGE a summary into a teacher (class) store under the student's alias. Idempotent."""
     if summary.get("schema") != SCHEMA:
         raise ValueError(f"not a {SCHEMA} file")
+    _check(summary)
+    if rows(conn, "MATCH (a:Attempt) RETURN a.id AS id LIMIT 1"):
+        # importing would prune every entry no judgement cites: a student store would lose its raw data
+        raise ValueError("this store holds attempts, so it is a student store; import summaries into a class store")
     load_vocabulary(conn)
     alias = summary["student"]
     held = {r["id"]: (r["skill"], r["status"], r["as_of"]) for r in rows(
         conn, "MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery)-[:OF]->(k:Skill) "
               "RETURN m.id AS id, k.id AS skill, m.status AS status, m.as_of AS as_of", {"alias": alias})}
+    newest = {r["skill"]: r["seq"] for r in rows(
+        conn, "MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery)-[:OF]->(k:Skill) "
+              "RETURN k.id AS skill, max(coalesce(m.seq, toInteger(last(split(m.id, ':'))))) AS seq", {"alias": alias})}
+    theirs: Dict[str, int] = {}
+    for m in summary["mastery"]:
+        seq = m["seq"] if m.get("seq") is not None else int(m["id"].rsplit(":", 1)[-1])
+        theirs[m["skill"]] = max(theirs.get(m["skill"], seq), seq)
+    older = sorted(k for k, seq in theirs.items() if newest.get(k) is not None and newest[k] > seq)
+    if older:
+        raise SummaryConflict(
+            f"this summary of '{alias}' is older than what the class store holds (e.g. {older[0]}); "
+            "import the student's newest summary instead.")
     clash = [m["id"] for m in summary["mastery"]
              if m["id"] in held and held[m["id"]] != (m["skill"], m["status"], m["as_of"])]
     if clash:

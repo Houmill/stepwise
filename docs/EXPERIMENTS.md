@@ -99,7 +99,9 @@ A confirmation means "the suspected error happened again", not "the skill is a g
 The graph agent and the final-answers agent each worked 24 problems for six simulated dev students, on Sonnet 5.5
 and on Haiku 5.5. Each agent was recorded per student, with the rule-based graph policy alongside for comparison.
 It cost about $4.10 in all: Sonnet $3.79, Haiku $0.23, and a discarded first Haiku run $0.06. The recordings replay
-with no key and no network, matching the live runs line for line.
+with no key and no network, matching the live runs line for line until 10 December 2026. That day's engine fixes
+(multiplication carries, fraction simplifying) change what Haiku's graph agent sees for dev-28 on 4 of its decisions,
+and `eval.sample` reports those 4 as replay divergences. The choices and every outcome above are unchanged.
 
 What happened, on Sonnet:
 - The graph agent found the gap on dev-28, which the rules never found.
@@ -225,8 +227,8 @@ Nothing in the loop reads or writes Mastery. A test (`tests/test_hypotheses.py`)
 before and after a hypothesis is written and resolved. A second test runs the same student with the graph policy
 and with the loop, and checks that the statuses are identical. `get_behaviour_summary(skill)` reports the section 3
 measures in a closed behavioural vocabulary, leaving out entries with time away from the tab or the idle flag. A
-test scans its output for trait words. The language-model agent has two kinds: `hypothesis` (with the behaviour
-summary) and `hypothesis-accuracy` (without), for 5b. Neither has been run live.
+test scans its output for trait words. Language-model variants of the loop were planned for 5b and dropped with the
+pilot (10 December 2026); their unused tool definitions were removed.
 
 **Shown on a store copy** (deterministic `HypothesisRulesPolicy`: the graph policy's choices, made into a probe
 whenever the recent first entries on its target include wrong ones; no model):
@@ -290,7 +292,7 @@ medians. The full dev split was not run with the language-model agents, to limit
 problems per student. The first is fixed, so 23 are chosen. "Stable from problem n" means the diagnosis's top
 skill was a true gap for three problems in a row from problem n. Replay:
 `python -m eval.sample --recorded --model claude-sonnet-5-5 --compare claude-haiku-5-5`. It needs no key and no
-network, and its output matches the live runs line for line.
+network, and its output matches the live runs, apart from the 4 divergences noted above.
 
 **Cost.**
 - Sonnet 5.5, all six students: 701 requests, 139,040 output tokens, 921,904 cache-write and 940,202 cache-read

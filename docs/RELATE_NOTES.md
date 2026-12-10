@@ -90,6 +90,7 @@ Result: `ALL OK`, 85 checks.
 | MCP `read_cypher` result | one text block holding the JSON envelope (`columns`, `rows`, `plan`, timings, `error`) | Parse the text as JSON. |
 | MCP `read_cypher` with a write | `Only MATCH queries are allowed for read-query` (`isError: true`) | Expected on `--read-only`; all named queries pass (ten at the time; twelve since the curriculum links, still identical rows). |
 | `relate info --database X.rl` | prints counts at the last checkpoint without opening the store | Quick look at a store. |
+| `MATCH (e:Entry) WHERE NOT EXISTS { MATCH (:Mastery)-[:BASED_ON]->(e) } DETACH DELETE e` after a hand-made summary marked a version with no `BASED_ON` as current (2026-12-10, test only) | `PanicException: update counters are non-negative: TryFromIntError(())` (a Rust panic, not a Cypher error) | Not reached by real summaries; the test uses real half/full sessions instead. Not minimised further. |
 | WASM `RelateDb.open('opfs://x')` outside a worker | `storage error: OPFS needs a dedicated worker` | The web tool uses `new RelateDb()` (`:memory:`) on the main thread. |
 
 ## Not used, on purpose

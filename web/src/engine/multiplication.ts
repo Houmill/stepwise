@@ -85,7 +85,7 @@ export const multiplication: Procedure = {
               meta: { row: j, i, col: i + j + 1 } });
             const cw = gp ? asInt(prior[idx]) : null;
             cGp = cw !== null ? cw : carryGpExp;
-          } else cGp = carryGpExp;
+          } else cGp = 0; // no carry box: nothing written, nothing carried (as in addition)
           cAbs = carryAbs;
         }
       });
@@ -97,8 +97,10 @@ export const multiplication: Procedure = {
       let carryAbs = 0, carryGp = 0;
       for (let c = 0; c < ncols; c++) {
         const sAbs = rowsAbs.reduce((t, r) => t + (r[c] ?? 0), 0) + carryAbs;
-        const sGp = rowsGp.reduce((t, r) => t + (r[c] ?? 0), 0) + carryGp;
         const last = c === ncols - 1;
+        // the last column takes everything left, also digits of a student's row longer than the answer
+        const sGp = rowsGp.reduce((t, r) => t + Object.entries(r).reduce((u, [k, d]) =>
+          u + (+k === c || (last && +k > c) ? d * 10 ** (+k - c) : 0), 0), 0) + carryGp;
         const skill = carryAbs > 0 || sAbs >= 10 ? "add_carry" : "partial_products";
         const idx = steps.length;
         steps.push({ index: idx, kind: "add_column", skill,

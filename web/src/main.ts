@@ -43,7 +43,13 @@ function currentAlias(): string {
   return a;
 }
 
+// Another tab may have saved since this one loaded: keep its events, add ours that are not there yet.
+// shortcut: two tabs' events interleave, so an attempt may sit under the other tab's session_start (its
+// behaviour metadata, not its judging); upgrade to one session per tab if two-tab use becomes normal.
 function save() {
+  const stored: Event[] = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+  const have = new Set(stored.map((e) => JSON.stringify(e)));
+  events = stored.concat(events.filter((e) => !have.has(JSON.stringify(e))));
   localStorage.setItem(STORE_KEY, JSON.stringify(events));
 }
 
@@ -90,9 +96,10 @@ function startProblem() {
   const alias = currentAlias();
   const pid = ($("procedure") as HTMLSelectElement).value;
   const proc = PROCEDURES[pid];
-  let ops = parseOperands(pid, ($("operands") as HTMLInputElement).value);
+  const text = ($("operands") as HTMLInputElement).value;
+  let ops = parseOperands(pid, text);
   if (!ops || !proc.validOperands(ops)) {
-    if (ops) setResult(`Those numbers are outside what this procedure supports; using a random problem.`, "");
+    if (ops || text.trim()) setResult(`Those numbers could not be read or are outside what this procedure supports; using a random problem.`, "");
     do ops = proc.randomOperands(Math.random); while (!proc.validOperands(ops));
   } else setResult("", "");
   const problem = { procedure: pid, operands: ops };
@@ -201,6 +208,7 @@ function commit(index: number, raw: string) {
   const t = Date.now();
   const entry: RawEntry = { entry_id: `${cur.id}:e${cur.entries.length}`, step_index: index, value, at: now() };
   if (!cur.started) {
+    cur.start.student = currentAlias(); // the pseudonym may have been typed after this problem was shown
     emit(cur.start);
     cur.started = true;
     capture.started(cur.id);
@@ -377,7 +385,7 @@ $("download").addEventListener("click", download);
 $("clear").addEventListener("click", () => {
   if (confirm("Delete the stored session from this browser?")) {
     events = [];
-    save();
+    localStorage.removeItem(STORE_KEY);
     capture.reset();
     // The problem on screen began in the deleted events; its later entries would have no attempt_start
     // and the importer would refuse the whole file. Start a fresh problem instead.
@@ -388,7 +396,7 @@ $("clear").addEventListener("click", () => {
 });
 document.addEventListener("visibilitychange", () => capture.visibility(document.hidden ? "hidden" : "visible"));
 const params = new URLSearchParams(location.search);
-if (params.get("procedure")) ($("procedure") as HTMLSelectElement).value = params.get("procedure")!;
+if (params.get("procedure") && params.get("procedure")! in PROCEDURES) ($("procedure") as HTMLSelectElement).value = params.get("procedure")!;
 if (params.get("operands")) ($("operands") as HTMLInputElement).value = params.get("operands")!;
 if (params.get("feedback")) ($("feedback") as HTMLSelectElement).value = params.get("feedback")!;
 

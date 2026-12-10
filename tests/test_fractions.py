@@ -115,6 +115,18 @@ def test_simplifying_follows_the_written_product():
     assert entries[2].correct_given_prior and entries[3].correct_given_prior and not ja.final_correct
 
 
+@pytest.mark.parametrize("pid,ops,wrong", [
+    ("fraction_addsub", (1, 6, 1, 3, 0), {5: "3", 6: "6"}),   # 3/6 left as it is
+    ("fraction_multiply", (2, 3, 3, 4), {2: "6", 3: "12"}),   # 6/12 left as it is
+    ("fraction_multiply", (2, 3, 3, 4), {2: "3", 3: "6"}),    # divided by 2 only
+])
+def test_unsimplified_is_one_error(pid, ops, wrong):
+    entries, _ = judged(pid, ops, wrong)
+    num, den = sorted(wrong)
+    assert entries[num].error_type == "E_FRAC_SIMPLIFY"
+    assert entries[den].correct_given_prior and entries[den].error_type is None
+
+
 ADDSUB_CASES = [
     ("E_FRAC_ADD_DEN", (1, 3, 1, 4, 0), 0, "7"),
     ("E_FRAC_COMMON_DEN", (1, 3, 1, 4, 0), 0, "4"),

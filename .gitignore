@@ -20,7 +20,6 @@ web/playwright-report/
 /explore.rl
 /mine.rl
 /browser.rl
-/study/
 /s.json
 stepwise-session-*.jsonl
 
@@ -52,6 +51,3 @@ stepwise-session-*.jsonl
 
 # Environment
 .env
-
-# raw pilot sessions: never committed (docs/briefs/STEPWISE_EXPERIMENTS_PROMPT.md section 8)
-/data/pilot/

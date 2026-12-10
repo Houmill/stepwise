@@ -133,10 +133,14 @@ def run_session(conn, truth: Truth, policy, budget: int = 24, recorder: Optional
     return result
 
 
-def problems_to_stable(result: RunResult, n_stable: int = 3) -> Optional[int]:
-    """First problem count after which top-1 is correct for n_stable consecutive problems."""
-    flags = [s.correct for s in result.steps]
+def first_stable(flags: List[Optional[bool]], n_stable: int = 3) -> Optional[int]:
+    """First problem count from which ``flags`` is true for n_stable consecutive problems."""
     for i in range(len(flags) - n_stable + 1):
         if all(flags[i:i + n_stable]):
             return i + 1
     return None
+
+
+def problems_to_stable(result: RunResult, n_stable: int = 3) -> Optional[int]:
+    """First problem count after which top-1 is correct for n_stable consecutive problems."""
+    return first_stable([s.correct for s in result.steps], n_stable)

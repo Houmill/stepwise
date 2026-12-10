@@ -201,7 +201,7 @@
    "step_kind": "multiply_digit"
   },
   {
-   "bug": "carry_dropped",
+   "bug": "adjacent_fact",
    "entry_id": "test2-02-a036:e9",
    "skill": "mult_facts_high",
    "step_kind": "multiply_digit"

@@ -201,7 +201,7 @@ class Multiplication(Procedure):
                         cw = as_int(prior.get(idx)) if gp else None
                         c_gp = cw if cw is not None else carry_gp_exp
                     else:
-                        c_gp = carry_gp_exp
+                        c_gp = 0  # no carry box: nothing written, nothing carried (as in addition)
                     c_abs = carry_abs
             rows_gp.append(row_gp)
             rows_abs.append(row_abs)
@@ -212,8 +212,10 @@ class Multiplication(Procedure):
             carry_gp = 0
             for c in range(ncols):
                 s_abs = sum(r.get(c, 0) for r in rows_abs) + carry_abs
-                s_gp = sum(r.get(c, 0) for r in rows_gp) + carry_gp
                 last = c == ncols - 1
+                # the last column takes everything left, also digits of a student's row longer than the answer
+                s_gp = sum(d * 10 ** (k - c) for r in rows_gp for k, d in r.items()
+                           if k == c or (last and k > c)) + carry_gp
                 skill = "add_carry" if (carry_abs > 0 or s_abs >= 10) else "partial_products"
                 idx = len(steps)
                 e_abs = str(s_abs) if last else str(s_abs % 10)

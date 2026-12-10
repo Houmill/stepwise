@@ -97,7 +97,7 @@ def participant(k: int, planted: bool, seed: int = 0) -> List[Dict[str, Any]]:
         fb = feedback_for(order, block, idx)
         aid = f"{alias}-{block[0]}{idx:02d}"
         out.append({"type": "attempt_start", "attempt_id": aid, "student": alias, "problem": dict(prob), "at": _wall(t),
-                    "mode": "captured", "feedback": fb, "block": block, "study_index": idx})
+                    "mode": "captured", "feedback": fb})
         proc = get(prob["procedure"])
         problem = proc.problem(prob["operands"])
         prior: Dict[int, str] = {}

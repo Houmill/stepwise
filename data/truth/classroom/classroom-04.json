@@ -353,7 +353,7 @@
    "step_kind": "simplify_num"
   },
   {
-   "bug": "not_simplified",
+   "bug": "partly_simplified",
    "cause": "skill",
    "entry_id": "classroom-04-a049:e4",
    "skill": "frac_simplify",

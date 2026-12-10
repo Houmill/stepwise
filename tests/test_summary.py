@@ -132,3 +132,40 @@ def test_summary_rules_version_is_that_of_the_current_judgements():
         c.execute("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'long_division'}) "
                   "SET m.rules_version = 'r1'")  # one judgement not renewed since an older rules version
         assert export_summary(c, "w")["rules_version"] == ",".join(sorted({"r1", rv}))
+
+
+def test_an_older_summary_after_a_newer_one_is_refused(tmp_path):
+    import pytest
+    from stepwise.graph.importer import import_events, read_events
+    from stepwise.report.summary import SummaryConflict
+    from stepwise.synth.generator import SYNTH_DIR
+    evs = read_events(SYNTH_DIR / "dev" / "dev-11.jsonl")
+    cut = [i for i, e in enumerate(evs) if e["type"] == "attempt_start"][20]
+    older, newer = [], []
+    for part, out in ((evs[:cut], older), (evs, newer)):
+        with open_store(":memory:") as c:
+            import_events(c, [dict(e) for e in part])
+            out.append(export_summary(c, "dev-11"))
+    with open_store(str(tmp_path / "class.rl")) as t:
+        import_summary(t, older[0])  # older first, then newer: the normal order
+        import_summary(t, newer[0])
+        with pytest.raises(SummaryConflict, match="older"):
+            import_summary(t, older[0])
+        current = t.execute("MATCH (m:Mastery {current: true})-[:OF]->(k:Skill) "
+                            "RETURN k.id AS k, count(m) AS n").fetchall()
+    assert current and all(r["n"] == 1 for r in current)
+
+def test_a_student_store_or_a_malformed_summary_is_refused(store_copy):
+    import pytest
+    path = store_copy("student_single_gap.rl")
+    with open_store(path) as c:
+        s = export_summary(c, alias_of(c))
+        before = counts(c)
+        with pytest.raises(ValueError, match="student store"):
+            import_summary(c, s)
+        assert counts(c) == before
+        bad = dict(s, mastery=[dict(s["mastery"][0], opportunities="<img src=x onerror=alert(1)>")])
+        with pytest.raises(ValueError, match="does not match"):
+            import_summary(c, bad)
+        with pytest.raises(ValueError, match="does not match"):
+            import_summary(c, dict(s, mastery=[dict(s["mastery"][0], status="brilliant")]))

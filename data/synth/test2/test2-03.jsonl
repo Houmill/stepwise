@@ -72,7 +72,7 @@
 {"at": "2026-11-02T08:45:37.611Z", "attempt_id": "test2-03-a007", "entry_id": "test2-03-a007:e12", "ms_since_prev": 1847, "replaces": null, "step_index": 12, "step_kind": "add_column", "type": "entry", "value": "7"}
 {"at": "2026-11-02T08:45:40.952Z", "attempt_id": "test2-03-a007", "entry_id": "test2-03-a007:e13", "ms_since_prev": 3341, "replaces": null, "step_index": 13, "step_kind": "add_column", "type": "entry", "value": "3"}
 {"at": "2026-11-02T08:45:45.605Z", "attempt_id": "test2-03-a007", "entry_id": "test2-03-a007:e14", "ms_since_prev": 4653, "replaces": null, "step_index": 14, "step_kind": "add_column", "type": "entry", "value": "9"}
-{"at": "2026-11-02T08:45:51.613Z", "attempt_id": "test2-03-a007", "entry_id": "test2-03-a007:e15", "ms_since_prev": 6008, "replaces": null, "step_index": 15, "step_kind": "add_column", "type": "entry", "value": "1"}
+{"at": "2026-11-02T08:45:51.613Z", "attempt_id": "test2-03-a007", "entry_id": "test2-03-a007:e15", "ms_since_prev": 6008, "replaces": null, "step_index": 15, "step_kind": "add_column", "type": "entry", "value": "81"}
 {"at": "2026-11-02T08:45:53.119Z", "attempt_id": "test2-03-a007", "type": "attempt_end"}
 {"at": "2026-11-02T08:46:27.014Z", "attempt_id": "test2-03-a008", "feedback": "end", "mode": "synthetic", "problem": {"operands": [341, 112], "procedure": "subtraction"}, "student": "test2-03", "type": "attempt_start"}
 {"at": "2026-11-02T08:46:30.833Z", "attempt_id": "test2-03-a008", "entry_id": "test2-03-a008:e0", "ms_since_prev": 3819, "replaces": null, "step_index": 0, "step_kind": "regroup", "type": "entry", "value": "3"}

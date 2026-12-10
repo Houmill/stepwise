@@ -31,6 +31,11 @@ def single_gap(store_copy):
     (Decision("subtraction", {}, "sub_regroupp", ""), "unknown skill"),
     (Decision("subtraction", {}, "mult_facts_high", ""), "does not exercise"),
     (Decision("subtraction", ["digits"], None, ""), "must be an object"),
+    # Python's True == 1 and 2.0 == 2 must not let a wrong type through, nor crash the session
+    (Decision("long_division", {"quotient_digits": True}, None, ""), "not in"),
+    (Decision("multiplication", {"multiplicand_digits": 2.0}, None, ""), "not in"),
+    (Decision("long_division", {"tables": [7.0]}, None, ""), "outside"),
+    (Decision("subtraction", {}, {"a": 1}, ""), "must be a skill id"),
 ])
 def test_validator_rejects(single_gap, decision, reason):
     v = validate(single_gap, alias_of(single_gap), decision)
@@ -86,6 +91,19 @@ def test_session_writes_proposals_and_replays(tmp_path):
         r2 = run_session(c, truth, replay, budget=6)
     assert [s.problem for s in r1.steps] == [s.problem for s in r2.steps]
     assert replay.diverged == 0
+
+
+def test_a_stale_recording_stops_the_policy_comparison(tmp_path, monkeypatch):
+    # dev-11's recorded decisions replayed for dev-18 see a different graph: the comparison must refuse it
+    from eval import agents
+    truth = [t for t in load_truths("dev") if t.alias == "dev-11"][0]
+    rec = tmp_path / "eval-dev-sub" / "llm-graph" / "dev-18.jsonl"
+    with open_store(":memory:") as c:
+        run_session(c, truth, GraphRulesPolicy(), budget=24, recorder=Recorder(rec, "graph-rules"))
+    monkeypatch.setattr(agents, "RECORDED", tmp_path)
+    monkeypatch.setattr(agents, "load_truths", lambda split: [t for t in load_truths("dev") if t.alias == "dev-18"])
+    with pytest.raises(SystemExit, match="stale"):
+        agents.run_agents("dev-sub", recorded=True)
 
 
 def test_rejected_proposal_is_recorded(tmp_path):

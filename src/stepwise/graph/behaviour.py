@@ -25,9 +25,6 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 FORMAT = 2
 ATTEMPT_EVENTS = ("focus", "blur", "key", "feedback_shown")
 SESSION_EVENTS = ("session_start", "visibility")
-STUDY_EVENTS = ("consent", "closing")  # study mode; kept in the file only, never imported
-ENTRY_MEASURES = ("t", "latency_first_key_ms", "typing_ms", "edits_before_commit", "changed_before_commit",
-                  "away_ms", "after_feedback")
 Z_MIN_ENTRIES = 3  # z_latency needs at least this many usable latencies for the person and step kind
 
 

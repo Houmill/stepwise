@@ -130,8 +130,6 @@ def group_attempts(events: Iterable[dict], skipped: Optional[List[dict]] = None)
             if not isinstance(fmt, int) or fmt > bh.FORMAT:
                 raise ImportError_(f"event format {fmt!r} is newer than this importer reads ({bh.FORMAT})")
             sessions.append({"start": ev, "visibility": []})
-        elif t in bh.STUDY_EVENTS:
-            continue
         elif t == "visibility":
             if ev.get("t") is not None:
                 sessions[-1]["visibility"].append(ev)
@@ -187,7 +185,15 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
     seen_steps: set = set()
     judged: List[JudgedEntry] = []
     first_gp: Dict[int, Optional[str]] = {}
+    seen_ids: Dict[str, tuple] = {}
     for n, ev in enumerate(entries):
+        eid = ev.get("entry_id") or f"{aid}:e{n}"
+        same = (ev.get("step_index"), ev.get("value"), ev.get("replaces"))
+        if eid in seen_ids:  # the same line twice (e.g. two downloads joined) is one entry
+            if seen_ids[eid] != same:
+                raise ImportError_(f"{aid}: entry id {eid} is used twice with different content")
+            continue
+        seen_ids[eid] = same
         try:
             i = int(ev["step_index"])
         except (TypeError, ValueError):
@@ -213,7 +219,11 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             first_gp[i] = gp
         seen_steps.add(i)
         ms = ev.get("ms_since_prev")
-        eid = ev.get("entry_id") or f"{aid}:e{n}"
+        if ms is not None:
+            try:
+                ms = int(ms)
+            except (TypeError, ValueError):
+                raise ImportError_(f"{aid}: entry {eid}: ms_since_prev {ms!r} is not a number") from None
         # a replacement can only replace an earlier entry on the same step of this attempt
         if ev.get("replaces") and ev["replaces"] not in ids_on_step.get(i, []):
             raise ImportError_(f"{aid}: entry {eid} replaces {ev['replaces']!r}, which is not an earlier entry on step {i}")
@@ -225,14 +235,14 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             step_index=i,
             value=value,
             at=ev["at"],
-            ms_since_prev=None if ms is None else int(ms),
+            ms_since_prev=ms,
             replaces=ev.get("replaces"),
             is_first=is_first,
             correct_abs=correct_abs,
             correct_given_prior=correct_gp,
             expected_given_prior=gp,
             error_type=err,
-            idle_flag=ms is not None and int(ms) > idle_cap_ms,
+            idle_flag=ms is not None and ms > idle_cap_ms,
             fits=fits,
         ))
         latest[i] = value
@@ -250,8 +260,7 @@ def judge_attempt(raw: Dict[str, Any], registry: Optional[Dict[str, Procedure]] 
             ts.append(end["t"])
         start_ev = sess.get("start") or {}
         session = {"session_id": start_ev.get("session_id"), "input": start_ev.get("input"),
-                   "viewport": start_ev.get("viewport"), "block": start.get("block"),
-                   "study_index": start.get("study_index"),
+                   "viewport": start_ev.get("viewport"),
                    "behaviour_log": bh.compact_log(raw.get("behaviour", []), vis, (min(ts), max(ts)) if ts else None)}
     return JudgedAttempt(
         id=aid,
@@ -331,7 +340,7 @@ def write_attempt(conn, ja: JudgedAttempt) -> None:
         )
     if ja.session is not None:  # format 2 only, so a format 1 file writes exactly the graph it always did
         conn.execute("MATCH (a:Attempt {id: $aid}) SET a.session_id = $s.session_id, a.input = $s.input, "
-                     "a.viewport = $s.viewport, a.block = $s.block, a.study_index = $s.study_index, a.behaviour_log = $s.behaviour_log", {"aid": ja.id, "s": ja.session})
+                     "a.viewport = $s.viewport, a.behaviour_log = $s.behaviour_log", {"aid": ja.id, "s": ja.session})
         mrows = [{"id": e.id, **e.measures} for e in ja.entries if e.measures]
         if mrows:
             conn.execute(
