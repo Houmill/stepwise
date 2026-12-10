@@ -240,7 +240,7 @@ probes and rule-set outcomes are graph nodes, and a recorded agent sample on six
   Mathematics teaches grade 4–5 division with partial quotients; Stepwise checks the standard long-division
   layout, which that curriculum reaches in grade 6.
 - **Misconception fits are checked against our own patterns** (appendix). Real children make errors no pattern
-  reproduces; those stay "possible" matches by error type. 8 of 23 error types have no published match.
+  reproduces; those stay "possible" matches by error type. 9 of 24 error types have no published match.
 - **Error labels are a best guess from one written value.** A single digit often fits several explanations,
   and the first matching rule wins: any wrong digit in a column that regroups is "regrouping missed", even
   after a correct borrow; a slip of one that equals a neighbouring column's result is called place value

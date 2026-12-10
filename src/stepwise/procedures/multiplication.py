@@ -21,8 +21,8 @@ Classifier rule order
     carry:          E_MULT_CARRY > E_UNCLASSIFIED
     shift:          E_SHIFT (anything but 0)
     add_column:     E_ADD_CARRY (carry ignored; off by 1 or 2 in a column that takes or gives a carry;
-                    one too many in a column without a carry) > E_ADD_BASIC (otherwise off by 1 or 2
-                    in a column without a carry) > E_UNCLASSIFIED
+                    one too many in a column without a carry) > E_ADD_ROWS (otherwise off by 1 or 2
+                    in a column without a carry; that column counts for partial_products) > E_UNCLASSIFIED
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ class Multiplication(Procedure):
         ErrorTypeDef("E_MULT_CARRY", "Carry dropped or wrong", "A carry was not added, or the wrong carry was added or written.", ("mult_carry",)),
         ErrorTypeDef("E_SHIFT", "Partial product not shifted", "The placeholder zero of the second row is missing or wrong.", ("partial_products",)),
         ErrorTypeDef("E_ADD_CARRY", "Carrying error", "A column addition that takes or gives a carry is wrong (including adding the rows of a multiplication).", ("add_carry",)),
-        ErrorTypeDef("E_ADD_BASIC", "Addition slip", "A column addition without carrying is wrong.", ("add_no_carry",)),
+        ErrorTypeDef("E_ADD_ROWS", "Rows added wrongly", "A column of the partial-product sum, with no carry, is wrong.", ("partial_products",)),
         ErrorTypeDef(E_UNCLASSIFIED, "Unclassified", "Wrong, but no rule matches.", ()),
     )
     features = (
@@ -260,7 +260,7 @@ class Multiplication(Procedure):
                 # no carry comes in or goes out: one too many may be a carry that was not there,
                 # anything else off by 1 or 2 is a plain addition slip
                 carries = m["carry_in"] > 0 or (not m["last"] and m["col_sum"] + m["carry_in"] >= 10)
-                return "E_ADD_CARRY" if carries or v - exp == 1 else "E_ADD_BASIC"
+                return "E_ADD_CARRY" if carries or v - exp == 1 else "E_ADD_ROWS"
             return E_UNCLASSIFIED
         return E_UNCLASSIFIED
 

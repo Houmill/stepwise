@@ -135,7 +135,7 @@ export const multiplication: Procedure = {
       if (m.carry_in > 0 && v === shape(m.col_sum)) return "E_ADD_CARRY";
       if (exp !== null && Math.abs(v - exp) <= 2) {
         const carries = m.carry_in > 0 || (!m.last && m.col_sum + m.carry_in >= 10);
-        return carries || v - exp === 1 ? "E_ADD_CARRY" : "E_ADD_BASIC";
+        return carries || v - exp === 1 ? "E_ADD_CARRY" : "E_ADD_ROWS";
       }
       return E_UNCLASSIFIED;
     }

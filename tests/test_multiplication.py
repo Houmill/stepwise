@@ -74,8 +74,8 @@ CASES = [
     ("E_SHIFT", (56, 23), 3, "2"),
     ("E_ADD_CARRY", (19, 11), 7, "1"),
     ("E_UNCLASSIFIED", (234, 7), 0, "999"),
-    ("E_ADD_BASIC", (47, 36), 9, "5"),    # 2 + 4 with no carry in or out, written one too few: a slip
-    ("E_ADD_BASIC", (47, 36), 9, "8"),
+    ("E_ADD_ROWS", (47, 36), 9, "5"),     # 2 + 4 with no carry in or out, written one too few: a slip
+    ("E_ADD_ROWS", (47, 36), 9, "8"),
     ("E_ADD_CARRY", (47, 36), 9, "7"),    # one too many where nothing is carried: a carry that was not there
     ("E_MULT_CARRY", (234, 7), 2, "1"),   # 3 x 7 = 21 plus a carry of 0 instead of 2
     ("E_UNCLASSIFIED", (234, 7), 0, "3"), # 4 x 7 = 28, no carry in: fits no fact, and no carry is invented

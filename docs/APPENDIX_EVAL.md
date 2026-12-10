@@ -25,7 +25,7 @@ value that some pattern happens to reproduce; misconception precision = a named 
 | irregular-a | 727 | 100% | 85% | 1.15 | 2% of 122 | 96% of 335 | 100% |
 
 Real children make errors that no pattern reproduces; those entries keep only "possible" matches by error type.
-8 of 23 error types have no published misconception to match.
+9 of 24 error types have no published misconception to match.
 
 ## 2. Baseline B: final answers only
 
