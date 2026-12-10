@@ -5,10 +5,10 @@ graph on the student's own device, traces repeated errors to the earliest missin
 the teacher a short, evidence-backed list of who needs help with what.**
 
 > **Result.** On 240 held-out synthetic students, Stepwise names the true gap as often as a careful per-skill rule
-> (90% against 91%) but raises more false alarms on students without a gap (39% against 17%); what the graph adds is the
-> prerequisite path with its evidence, earlier judgements because every procedure feeds the same skills (sooner for
-> 28 of 144 students, later for none), and practice that follows the gap into other procedures (a stable diagnosis
-> for 122 of 144 students against 84).
+> (92% against 92%) with no more false alarms (4% against 6%); what the graph adds is the prerequisite path with its
+> evidence, earlier judgements because every procedure feeds the same skills (sooner for 42 of 144 students, later
+> for none), and practice that follows the gap into other procedures (a stable diagnosis for 131 of 144 students
+> against 87).
 
 ![Diagnosis of a synthetic student: long division traced to subtraction with regrouping, with evidence entries](docs/media/diagnose.png)
 
@@ -179,43 +179,41 @@ Rebuild the stores with `python -m stepwise build-stores --split dev` (determini
 
 ## Results
 
-The headline split `final` (240 synthetic students, seed 5501, the five evaluated procedures) was generated after
-rules r5, classifier and queries were frozen, and run once ([log](docs/IMPROVEMENT_LOG.md), C4). Tuning used `dev` only; the earlier held-out
-`test` and `test2` ran under rules r3 and r4 and are superseded. Reproduce: `make data`, then `python -m eval.run --split final --policies`
-(≈6 min), `python -m eval.silos --split final` (≈10 min). Intervals are 95% Wilson intervals.
+Rules r6 name a cause only when its all-time accuracy agrees with the recent window. They were made after the r5 headline split `final` (seed 5501) showed more false alarms than a per-skill rule, and tuned on `dev` and the `-a` tuning splits only ([log](docs/IMPROVEMENT_LOG.md)).
+The headline split `final2` (240 synthetic students, seed 7701, the same mix as `final`) was generated after r6, classifier and queries were frozen, and run once. Reproduce: `make data`, then `python -m eval.run --split final2 --policies`
+(≈6 min), `python -m eval.silos --split final2` (≈10 min). Intervals are 95% Wilson intervals.
 
 **Diagnosis**: top-1 means the first named cause is a true gap (144 gap students):
 
 | method | top-1 | false alarms (72 no-gap) | abstains on thin data (24) |
 |---|---|---|---|
-| graph root cause (`root_cause`) | 90% (129/144; 84–94%) | 39% (28/72; 28–50%) | 83% (20/24; 64–93%) |
-| same judgements, no prerequisite paths | 89% (128/144) | 39% (28/72) | 83% (20/24) |
-| per-skill rule: all-time step accuracy, ≥ 6 entries, ≤ 60% | 91% (131/144; 85–95%) | **17% (12/72; 10–27%)** | 83% (20/24) |
-| lowest step accuracy, any skill below 85% | 99% (142/144) | 92% (66/72) | 0% (0/24) |
+| graph root cause (`root_cause`, r6) | 92% (133/144; 87–96%) | **4% (3/72; 1–12%)** | 83% (20/24; 64–93%) |
+| same statuses, no paths, no all-time check | 92% (132/144) | 31% (22/72) | 83% (20/24) |
+| per-skill rule: all-time step accuracy, ≥ 6 entries, ≤ 60% | 92% (133/144; 87–96%) | 6% (4/72; 2–13%) | 83% (20/24) |
+| lowest step accuracy, any skill below 85% | 97% (139/144) | 89% (64/72) | 0% (0/24) |
 
-The prerequisite path does not find gaps more often: the same judgements without paths score about the same, and a careful per-skill rule names the gap as often with fewer false alarms. The graph's false alarms are mostly careless students
-(25 of 36): over 60–75 problems their slips sometimes cluster on one skill inside the 12-opportunity window, which an all-time average smooths out (seen on a tuning split before the freeze; not tuned). Fraction gaps were found for 37
-of 37 students. Misses are mostly gaps with little evidence: `zero_in_quotient` 10 of 18 missed, `add_carry` 4 of 13. On `dev` the graph scored 94% (17/18), 22% (2/9) and 67% (2/3).
+The prerequisite path does not find gaps more often (132 without it). False alarms fall because of the all-time check: careless students' slips sometimes cluster on one skill inside the 12-opportunity window, which an all-time average smooths out (without the check: 31%). Fraction gaps were found for 31
+of 31. All 11 misses name nothing: gaps with too little evidence in the log (`zero_in_quotient` 6 of 12, `add_carry` 5 of 12). `final2` came out easier than `final`. On `final` (seen before r6, so not an independent check) r6 scores 91% (131/144), 14% (10/72, all careless) and 83%, against r5's 90%, 39% and 83% and the per-skill rule's 91%, 17% and 83%. On `dev`: 94% (17/18), 11% (1/9), 67% (2/3).
 
-**Shared evidence**: the same sessions, with evidence kept per procedure instead of one `Skill` node per sub-skill that every procedure exercises. Shared evidence judged the true gap sooner for 28 of the 144 gap students and later for
-none (median 12 against 14 problems); the diagnosis became correct and stable sooner for 28 and later for 3. By the end of the session the two are about equal (top-1 129 against 131, false alarms 28 against 30).
+**Shared evidence**: the same sessions, with evidence kept per procedure instead of one `Skill` node per sub-skill that every procedure exercises. Shared evidence judged the true gap sooner for 42 of the 144 gap students and later for
+none (median 11 against 14 problems); the diagnosis became correct and stable sooner for 44 and later for none (median 11 against 15). By the end of the session the two are about equal (top-1 133 against 133, false alarms 3 against 6).
 
 **Next-problem policies**: problems until the diagnosis is correct and stays correct for 3 problems (budget 24), the same
 students, first problem and simulated behaviour for every policy:
 
 | policy | stable within budget | median problems | ends correct | practice on the true gap |
 |---|---|---|---|---|
-| graph rules (reads mastery, root cause, evidence) | **122/144** | **7.0** | **117/144** | **21%** (6,625/31,291) |
-| final-answers rules (sees only right/wrong) | 84/144 | 13.0 | 82/144 | 11% (2,873/26,351) |
-| random | 89/144 | 18.0 | 91/144 | 7% |
-| fixed easy-to-hard sequence | 83/144 | 17.0 | 83/144 | 9% |
+| graph rules (reads mastery, root cause, evidence) | **131/144** | **8.0** | **130/144** | **23%** (7,193/31,248) |
+| final-answers rules (sees only right/wrong) | 87/144 | 11.0 | 90/144 | 12% (3,145/25,508) |
+| random | 102/144 | 14.5 | 105/144 | 8% |
+| fixed easy-to-hard sequence | 93/144 | 13.0 | 94/144 | 9% |
 
-The choices are not equal: the graph and random policies pick among all seven procedures, including addition and decimals that these students never practise (so some of their problems are spent outside the evaluated set), the other two among the original three, so a gap in a fraction sub-skill is out of their reach (0 of 37). On the 96 gaps all policies can reach
-(a breakdown made after the run), the graph policy still leads, but by less: stable for 84 against 76, median 6 against 7 problems, ends correct for 83 against 74. On `dev` the final-answers policy was faster (median 5.0 against 7.0),
+The choices are not equal: the graph and random policies pick among all seven procedures, including addition and decimals that these students never practise (so some of their problems are spent outside the evaluated set), the other two among the original three, so a gap in a fraction sub-skill is out of their reach. On `final` under r5, over the 96 gaps all policies can reach
+(a breakdown made after the run), the graph policy still led, but by less: stable for 84 against 76. On `dev` the final-answers policy was faster (median 5.5 against 7.0),
 so it is not reliably faster; its gain is that practice follows the gap into other procedures. In a simulator that learns from practice (`learning-a`) its learning gain leads only for gaps outside those three.
 
 **Closer-to-classroom students** (split `classroom`, 240 students, seed 6601, generated once and run once with `python -m eval.run --split classroom --policies`): each student repeats a bug of their own, which can change between sessions; hard instances (7 × 8, borrowing across a zero) fail more; slips are fast and skill errors slow; classes practise in 8–15 minute lessons on school days with a weekly topic ([`synth/classroom.py`](src/stepwise/synth/classroom.py)). These are assumptions, not fitted to real children.
-Top-1 falls to 82% (118/144; 75–87%), false alarms to 28% (20/72), abstention stays 83%; the per-skill rule gets 81% and 10%. Of the 26 misses, 16 are gaps practised fewer than 6 times (the class's topics did not reach them), 3 were seen mostly on easy instances and 6 ranked second. The graph policy, which probes, became stable for 131 of 144 (median 8 problems) against 88 for final-answers rules.
+Re-run under r6 (this split was seen before r6, so not independent): top-1 falls to 81% (117/144; 74–87%), false alarms are 10% (7/72; r5: 28%), abstention 88%; the per-skill rule gets 81%, 10% and 88%. Of the 27 misses, 21 name nothing (mostly gaps the class's topics did not reach often enough to judge), 4 rank the gap second, 2 name another skill. The graph policy, which probes, became stable for 132 of 144 (median 8.5 problems) against 87 for final-answers rules.
 Numbers that are high or low by construction (misconception fits, final answers only, tracking rules) are in [docs/APPENDIX_EVAL.md](docs/APPENDIX_EVAL.md), each with the reason it is weak evidence.
 Full tables, per archetype, every failure listed: [eval/results.md](eval/results.md); iterations: [docs/IMPROVEMENT_LOG.md](docs/IMPROVEMENT_LOG.md).
 
@@ -247,9 +245,9 @@ probes and rule-set outcomes are graph nodes, and a recorded agent sample on six
   (about 1 in 8); a wrong digit in a multiplication column fits some neighbouring fact about 7 times in 10.
   A step also counts for one skill only (a multiplication step with a carry counts for carrying, whatever
   went wrong), and trivial steps (0 × the divisor, subtracting 0) count. 12% of wrong entries on `final` are `E_UNCLASSIFIED` (8% on `dev`).
-- **Remaining failures** (final, all listed in [eval/results.md](eval/results.md)): false alarms on 28 of 72 no-gap
-  students, mostly careless ones whose slips cluster on one skill; gaps with too little evidence to name from the log
-  (`zero_in_quotient`, `add_carry`; the graph policy finds them by probing); 2 true gaps ranked second.
+- **Remaining failures** (final2, all listed in [eval/results.md](eval/results.md)): false alarms on 3 of 72 no-gap
+  students (careless); gaps with too little evidence to name from the log (`zero_in_quotient`, `add_carry`; the graph
+  policy finds them by probing). r6 was made after seeing r5 fail on `final`; `final2` is the one independent check.
 - The policies compared above are **deterministic rules**. The language-model agents (`agent/llm.py`, `--live`) were
   recorded on six dev students only, as an illustration; the recordings replay with no key ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
 - **Most judgement versions repeat the status.** Every version keeps the exact window it was judged on, so in

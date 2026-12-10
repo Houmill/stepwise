@@ -55,7 +55,7 @@ in a long division is one error, not five. A step whose given-prior value does n
 `None` and is not an opportunity. Mastery and classification use `correct_given_prior` on **first** entries;
 replacements are kept (`REPLACED_BY`) but do not count.
 
-## Mastery (rules_version r5, `rules/config.json`)
+## Mastery (rules_version r6, `rules/config.json`)
 
 Per skill, window of the last 12 opportunities, widened to all opportunities of the last 4 attempts when
 those are more (one problem can hold five opportunities of a skill): `unknown` below 6 or older than 30 days; `struggling` at
@@ -71,7 +71,8 @@ and `seq` (1, 2, 3 … per student and skill) gives the version order: versions 
 as text. The current node therefore always cites the newest practice ("last N … up to <time>"). An unchanged
 judgement writes nothing,
 so recomputation is idempotent, and history is a `SUPERSEDES` chain; the report collapses renewals of one
-status into a single run. Statuses are computed exactly as in r4.
+status into a single run. Statuses are computed exactly as in r4. Since r6 each version also states the skill's
+all-time first-entry accuracy and count (`alltime_accuracy`, `alltime_opportunities`), for the cause check below.
 
 ## Root cause (`queries/root_cause.cypher`)
 
@@ -80,7 +81,9 @@ non-mastered beneath). On each such path the cause is the struggling sub-skill w
 accuracy (deeper on a tie); whole-procedure skills are never causes. If the deepest node is `unknown` it is
 reported as "not enough evidence"; if `developing`, as "possible". Causes are ranked by accuracy, then by how
 many struggling skills they explain, then depth. A student whose sub-skills are all `unknown` gets "not
-enough evidence", not "no problem".
+enough evidence", not "no problem". Since r6 a cause is named only when its all-time accuracy agrees (≥ 6
+opportunities, ≤ `cause_max_alltime_accuracy` 0.60); otherwise it is listed as "struggling recently, not overall"
+(a short cluster of slips, which cost r5 its false alarms on careless students).
 
 ## Next-problem policies and the language-model agent
 

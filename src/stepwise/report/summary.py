@@ -11,7 +11,7 @@ stay in the student store.
 
 Schema (``stepwise.summary/v1``)::
 
-  {"schema": "stepwise.summary/v1", "student": alias, "rules_version": "r5",
+  {"schema": "stepwise.summary/v1", "student": alias, "rules_version": "r6",
    "exported_from": "<store path>",
    "mastery": [{"id", "seq", "skill", "status", "as_of", "opportunities",
                 "first_entry_accuracy", "current", "rules_version",
@@ -24,7 +24,7 @@ Schema (``stepwise.summary/v1``)::
 
 ``mode`` is the attempt's ``synthetic`` or ``captured`` (optional: older summaries lack it, and
 also ``seq`` and ``evidence_count``). ``rules_version`` is the rules version of the current
-judgements; if they were made under different versions, all of them, comma-separated ("r4,r5").
+judgements; if they were made under different versions, all of them, comma-separated ("r5,r6").
 Mastery versions are listed per skill in version order (``seq``).
 
 A summary older than what the class store holds for that student is refused (it would bring back

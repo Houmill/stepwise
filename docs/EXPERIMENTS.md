@@ -91,7 +91,7 @@ deterministic loop policy, with no language model. Reproduce it with
 The same six problems also show the rule's weak point. The first hypothesis, `place_value` (`h:dev-18:1`), was
 **confirmed** although place value is not dev-18's gap: the probe had 2 of 3 place-value steps right and one
 matching error. The clause "a matching error type seen" confirms on a single slip. On the dev students this
-clause alone gave 8 of the 11 confirmations on the two careless students with no gap ([table](#experiment-5a-the-hypothesis-loop)).
+clause alone gave 4 of the 5 confirmations on the two careless students with no gap under rules r6 (8 of 11 under r5; [table](#experiment-5a-the-hypothesis-loop)).
 A confirmation means "the suspected error happened again", not "the skill is a gap".
 
 ### The recorded agent sample
@@ -101,14 +101,19 @@ and on Haiku 5.5. Each agent was recorded per student, with the rule-based graph
 It cost about $4.10 in all: Sonnet $3.79, Haiku $0.23, and a discarded first Haiku run $0.06. The recordings replay
 with no key and no network, matching the live runs line for line until 10 December 2026. That day's engine fixes
 (multiplication carries, fraction simplifying) change what Haiku's graph agent sees for dev-28 on 4 of its decisions,
-and `eval.sample` reports those 4 as replay divergences. The choices and every outcome above are unchanged.
+and rules r6 (a cause is named only when its all-time accuracy agrees) change what the agents see on a few more:
+replayed under r6, `eval.sample` reports divergences for Sonnet on dev-08 (1), dev-06 (1) and dev-05 (2), and for
+Haiku on dev-28 (4), dev-06 (6) and dev-09 (5). The choices are the recorded ones. Everything below was recorded
+under r5; replayed under r6 two endings change: Haiku's graph agent on dev-06 ends with no diagnosis, and the
+rule-based policy on dev-28 ends naming nothing instead of quotient_estimate.
 
 What happened, on Sonnet:
 - The graph agent found the gap on dev-28, which the rules never found.
 - It did worse than the rules on dev-08 and dev-09.
 - All agents and the rules correctly named nothing for the careless student and the clean student.
 
-On Haiku, the graph agent ended on a false diagnosis for the careless student. Six students are an illustration,
+On Haiku, the graph agent ended on a false diagnosis for the careless student (under r5; under r6 the all-time
+check holds it back). Six students are an illustration,
 not a measurement. Details per student are in [The recorded sample](#the-recorded-sample-2026-11-25).
 
 ### Which signals are used
@@ -119,8 +124,8 @@ status, diagnosis or table line. The adoption rule (section 9 of the brief) need
 appear and a signal's effect to hold for a clear majority of participants. With no participants, no signal can
 meet it, so all are "captured, not used".
 
-The language-model agent of kind `hypothesis` may read a behaviour summary to choose what to probe. That is
-allowed, because it only chooses a problem and never sets a status. It has not been run.
+A language-model agent of kind `hypothesis`, which would have read a behaviour summary to choose what to probe,
+was planned and dropped with the pilot.
 
 ### Limits
 
@@ -242,17 +247,18 @@ whenever the recent first entries on its target include wrong ones; no model):
      "probe_attempt": "dev-18-hypothesis-rules-a004", "outcome": "confirmed",
      "probe_opportunities": 4, "probe_right": 0, "probe_matching_errors": 4, ...}
 
-**What the fixed rule does on dev students** (24 problems, this policy):
+**What the fixed rule does on dev students** (24 problems, this policy, rules r6; under r5 dev-28 had 11 probes and
+6 confirmations, dev-06 14 and 7, dev-17 13 and 4):
 
 | Student | Gaps | Probes | Confirmed | On a true gap | Confirmed by the error clause alone |
 |---|---|---|---|---|---|
 | dev-18 | sub_regroup | 23 | 21 | 20 | 4 |
-| dev-28 | mult_facts_high | 11 | 6 | 1 | 5 |
-| dev-06 | none (careless) | 14 | 7 | 0 | 5 |
-| dev-17 | none (careless) | 13 | 4 | 0 | 3 |
+| dev-28 | mult_facts_high | 10 | 3 | 1 | 3 |
+| dev-06 | none (careless) | 13 | 5 | 0 | 4 |
+| dev-17 | none (careless) | 12 | 0 | 0 | 0 |
 
 The clause "a matching error type seen" confirms a hypothesis on a single slip. On the two careless students with
-no gap, it produced 8 of the 11 confirmations. This is a property of the rule as fixed in the brief, and it is
+no gap, it produced 4 of the 5 confirmations (8 of 11 under r5). This is a property of the rule as fixed in the brief, and it is
 reported rather than tuned: a confirmation means "the suspected error happened again in the probe", not "the skill
 is a gap". The loop records suspicions. Diagnosis remains the mastery rules' job. These four students are an
 illustration on simulated data, not a measurement.
@@ -292,7 +298,7 @@ medians. The full dev split was not run with the language-model agents, to limit
 problems per student. The first is fixed, so 23 are chosen. "Stable from problem n" means the diagnosis's top
 skill was a true gap for three problems in a row from problem n. Replay:
 `python -m eval.sample --recorded --model claude-sonnet-5-5 --compare claude-haiku-5-5`. It needs no key and no
-network, and its output matches the live runs, apart from the 4 divergences noted above.
+network, and its output matches the live runs, apart from the divergences noted above (engine fixes and r6).
 
 **Cost.**
 - Sonnet 5.5, all six students: 701 requests, 139,040 output tokens, 921,904 cache-write and 940,202 cache-read

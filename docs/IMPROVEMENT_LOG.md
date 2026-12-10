@@ -632,3 +632,30 @@ manifest only gained the new split's 480 lines).
   `classroom-109` was judged "developing" on its last 12 fraction entries (8 right) from a week before.
 - "Bug migration" (Brown & VanLehn's repair theory) could not be checked: the copy found is a scanned PDF with no
   text. The docs call switching between sessions a design assumption and cite only Brown & Burton (1978).
+
+## Rules r6: name a cause only when all-time accuracy agrees (2026-12-10)
+
+Asked by the author after the final split showed the graph's false alarms at 39% (28/72) against 17% for the
+thresholded per-skill rule. This reverses the earlier "freeze r5, no FP tuning" decision (E5), at the author's
+request. Tuned on `dev` and the six `-a` tuning splits only; `final` and `classroom` were not looked at to choose.
+
+- Cause, read from the r5 write-up: careless students on 60–75 problems sometimes get four slips of one error type
+  inside a skill's 12-opportunity window (the repeat-error clause), so the skill is "struggling"; an all-time
+  average smooths the cluster out. 25 of the 28 final false alarms were careless students.
+- Change: every Mastery version also states all-time first-entry accuracy and count; `diagnose()` names a
+  struggling cause only with >= 6 all-time opportunities and all-time accuracy <= `cause_max_alltime_accuracy`.
+  Otherwise the skill is listed as "struggling recently, not overall (watch)". Mastery statuses are unchanged.
+- Tuning pool: dev, base-a, noisy-a, irregular-a, learning-a, offgraph-a (138 gap, 69 no-gap, 23 thin students).
+
+| gate | top-1 | false alarms | abstain |
+|---|---|---|---|
+| off (r5) | 98/138 (71%) | 29/69 (42%) | 20/23 |
+| 0.60 (chosen) | 97/138 (70%) | 8/69 (12%) | 20/23 |
+| 0.70 | 98/138 (71%) | 18/69 (26%) | 20/23 |
+| thresholded per-skill rule | 101/138 (73%) | 12/69 (17%) | 20/23 |
+
+- dev with 0.60: diagnosis top-1 17/18, FP 2/9 → 1/9, abstain 2/3; graph policy stable 17/18, median 7.0
+  (unchanged), practice on true gap 25%.
+- Frozen at commit `fd67619`; split `final2` (variant final, seed 7701, 240 students) generated after the freeze
+  and run once. `final` and `classroom` were re-run under r6 as well; they were seen before, so they are not an
+  independent check.
