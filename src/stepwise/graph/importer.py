@@ -403,6 +403,16 @@ def import_events(conn, events: List[dict], registry: Optional[Dict[str, Procedu
     raws = group_attempts(events, skipped)
     judged = [judge_attempt(r, registry, cfg["idle_cap_ms"]) for r in raws]
     judged.sort(key=lambda j: (j.started_at, j.id))
+    owner: Dict[str, str] = {}  # Entry nodes are keyed by id alone: one id in two attempts would merge them
+    for ja in judged:
+        for e in ja.entries:
+            if owner.setdefault(e.id, ja.id) != ja.id:
+                raise ImportError_(f"entry id {e.id} is used in two attempts ({owner[e.id]}, {ja.id})")
+    for r in conn.execute(
+            "UNWIND $rows AS r MATCH (a:Attempt)-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(:Entry {id: r.e}) "
+            "WHERE a.id <> r.a RETURN r.e AS e, a.id AS a LIMIT 1",
+            {"rows": [{"e": e, "a": a} for e, a in owner.items()]}):
+        raise ImportError_(f"entry id {r['e']} already belongs to attempt {r['a']} in this store")
     aliases = sorted({j.student for j in judged})
     existing = {r["id"]: (r["entries"], r["ended"]) for r in conn.execute(
         "UNWIND $ids AS i MATCH (a:Attempt {id: i}) "

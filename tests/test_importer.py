@@ -210,6 +210,28 @@ def test_a_repeated_entry_line_is_one_entry(mem):
     assert [r["f"] for r in first] == [True]
 
 
+def test_an_entry_id_reused_in_another_attempt_is_refused(mem):
+    from stepwise.graph.importer import ImportError_
+    proc = get("long_division")
+    a1 = solve_events(proc, proc.problem((756, 4)), "re-a1", "re")
+    a2 = solve_events(proc, proc.problem((97, 4)), "re-a2", "re", minute=5)
+    a2[1]["entry_id"] = a1[1]["entry_id"]
+    with pytest.raises(ImportError_, match="two attempts"):
+        import_events(mem, a1 + a2)
+    import_events(mem, a1)                      # the same clash across two imports into one store
+    with pytest.raises(ImportError_, match="already belongs to attempt re-a1"):
+        import_events(mem, a2)
+
+
+def test_import_commands_refuse_the_committed_stores(tmp_path):
+    from stepwise.cli import STORES, main
+    session = tmp_path / "s.jsonl"
+    session.write_text("")
+    for argv in (["import-session", str(session)], ["import-summary", str(tmp_path / "x.json")]):
+        with pytest.raises(SystemExit, match="committed example store"):
+            main(argv + ["--store", str(STORES / "class.rl")])
+
+
 def test_bad_entries_are_refused_not_crashed(mem):
     from stepwise.graph.importer import ImportError_
     proc = get("long_division")

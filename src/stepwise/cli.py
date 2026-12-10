@@ -57,9 +57,16 @@ def cmd_build_curriculum(a) -> int:
     return 0
 
 
+def _not_committed(store: str) -> None:
+    if Path(store).resolve().parent == STORES.resolve():
+        raise SystemExit(f"{store} is a committed example store (rebuilt by build-stores); "
+                         "import into a copy or a new file instead")
+
+
 def cmd_import_session(a) -> int:
     from .graph.importer import import_session_file
     from .graph.store import open_store, totals
+    _not_committed(a.store)
     skipped: List[dict] = []
     with open_store(a.store) as conn:
         judged = import_session_file(conn, Path(a.file), skipped=skipped)
@@ -173,6 +180,7 @@ def cmd_export_summary(a) -> int:
 def cmd_import_summary(a) -> int:
     from .graph.store import counts, open_store
     from .report.summary import import_summary, read_summary
+    _not_committed(a.store)
     with open_store(a.store) as conn:
         for f in a.files:
             try:

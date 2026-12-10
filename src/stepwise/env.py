@@ -28,8 +28,9 @@ def parse_env(text: str) -> Dict[str, str]:
             line = line[len("export "):].lstrip()
         key, _, value = line.partition("=")
         key, value = key.strip(), value.strip()
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
+        end = value.find(value[0], 1) if value[:1] in ("\"", "'") else -1
+        if end > 0:  # quoted, maybe followed by a comment: KEY="x" # note
+            value = value[1:end]
         elif " #" in value:  # trailing comment on an unquoted value
             value = value.split(" #", 1)[0].rstrip()
         if key:

@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from ..graph.store import rows
+from .hypotheses import TRAIT_WORDS, _words
 from ..procedures import Problem, Procedure, default_registry
 from ..procedures.base import ConstraintError
 
@@ -93,10 +94,21 @@ def validate_probe(conn, alias: str, d: Decision, seed: Any = 0,
     basis = d.basis or []
     if not basis or not all(isinstance(x, str) for x in basis):
         return Verdict(False, "a probe cites at least one entry id it rests on")
-    found = {r["id"] for r in rows(
-        conn, "MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:HAS_STEP]->(:Step)-[:HAS_ENTRY]->(e:Entry) "
-              "WHERE e.id IN $ids RETURN e.id AS id", {"alias": alias, "ids": list(basis)})}
+    found = {r["id"]: set(r["steps"]) | set(r["errors"]) for r in rows(
+        conn, "MATCH (:Student {alias: $alias})-[:MADE]->(:Attempt)-[:HAS_STEP]->(s:Step)-[:HAS_ENTRY]->(e:Entry) "
+              "WHERE e.id IN $ids "
+              "OPTIONAL MATCH (s)-[:EXERCISES]->(k:Skill) "
+              "OPTIONAL MATCH (e)-[:SHOWS]->(:ErrorType)-[:POINTS_TO]->(k2:Skill) "
+              "RETURN e.id AS id, collect(DISTINCT k.id) AS steps, collect(DISTINCT k2.id) AS errors",
+        {"alias": alias, "ids": list(basis)})}
     missing = [x for x in basis if x not in found]
     if missing:
         return Verdict(False, f"cited entries not found for this student: {', '.join(missing[:5])}")
+    off = [x for x in basis if d.target_skill not in found[x]]
+    if off:
+        return Verdict(False, f"cited entries are not evidence on {d.target_skill} (their step exercises another "
+                              f"skill and no error on them points to it): {', '.join(off[:5])}")
+    traits = sorted(set(_words(d.rationale or "")) & TRAIT_WORDS)
+    if traits:  # the rationale is stored on the Hypothesis: describe what was done, not the child
+        return Verdict(False, f"describe behaviour, not the child: remove {', '.join(traits)}")
     return validate(conn, alias, d, seed=seed, registry=registry, tries=tries)

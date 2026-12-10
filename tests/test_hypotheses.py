@@ -64,6 +64,12 @@ def test_validator_checks_skill_entries_and_constraints(q1):
     assert not v.accepted
     v = validate_probe(q1, "q1", probe([]))
     assert not v.accepted and "at least one entry" in v.reason
+    v = validate_probe(q1, "q1", probe(basis, skill="mult_facts_low"))              # entries are about another skill
+    assert not v.accepted and "not evidence on mult_facts_low" in v.reason
+    trait = probe(basis)
+    trait.rationale = "The student is careless with borrowing."
+    v = validate_probe(q1, "q1", trait)
+    assert not v.accepted and "careless" in v.reason
     other = [r["id"] for r in rows(q1, "MATCH (:Student {alias: 'q2'})-[:MADE]->()-[:HAS_STEP]->()-[:HAS_ENTRY]->(e) "
                                        "RETURN e.id AS id LIMIT 1")]
     v = validate_probe(q1, "q1", probe(other))      # another student's entry

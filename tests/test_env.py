@@ -14,8 +14,10 @@ EXAMPLE = (ROOT / ".env.example").read_text(encoding="utf-8")
 
 
 def test_parse_env_syntax():
-    text = ('# comment\n\nexport A=1\nB = "two words"\nC=\'x=y\'\nD=plain # note\nE=\nnot a line\n')
-    assert parse_env(text) == {"A": "1", "B": "two words", "C": "x=y", "D": "plain", "E": ""}
+    text = ('# comment\n\nexport A=1\nB = "two words"\nC=\'x=y\'\nD=plain # note\nE=\nnot a line\n'
+            'F="quoted" # note\nG=\'a # b\'\n')
+    assert parse_env(text) == {"A": "1", "B": "two words", "C": "x=y", "D": "plain", "E": "",
+                               "F": "quoted", "G": "a # b"}
 
 
 def test_load_env_never_overrides_the_shell_and_skips_blanks(tmp_path, monkeypatch):
