@@ -18,18 +18,18 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_manifest_covers_every_student_of_the_five_splits():
+def test_manifest_covers_every_student_of_the_six_splits():
     m = manifest()
-    assert len(m) == 2 * (30 + 30 + 30 + 240 + 240)
+    assert len(m) == 2 * (30 + 30 + 30 + 240 + 240 + 240)
 
 
 def test_regenerated_held_out_splits_match_the_evaluated_files(tmp_path):
     m = manifest()
-    for split in ("test", "test2", "final", "classroom"):
+    for split in ("test", "test2", "final", "classroom", "final2"):
         generate_split(split, synth_dir=tmp_path / "synth", truth_dir=tmp_path / "truth")
         for kind in ("synth", "truth"):
             made = sorted((tmp_path / kind / split).iterdir())
-            assert len(made) == (240 if split in ("final", "classroom") else 30)
+            assert len(made) == (240 if split in ("final", "classroom", "final2") else 30)
             for p in made:
                 assert sha(p) == m[f"data/{kind}/{split}/{p.name}"], p.name
 
@@ -38,8 +38,8 @@ def test_committed_files_match_the_manifest_and_only_samples_of_held_out_splits_
     m = manifest()
     tracked = subprocess.run(["git", "ls-files", "data/synth", "data/truth"], cwd=ROOT, capture_output=True,
                              text=True, check=True).stdout.split()
-    held_out = [n for n in tracked if n.split("/")[2] in ("test", "test2", "final", "classroom")]
-    assert len(held_out) == 4 * 2 * 5
+    held_out = [n for n in tracked if n.split("/")[2] in ("test", "test2", "final", "classroom", "final2")]
+    assert len(held_out) == 5 * 2 * 5
     for n in tracked:
-        if n.split("/")[2] in ("dev", "test", "test2", "final", "classroom"):
+        if n.split("/")[2] in ("dev", "test", "test2", "final", "classroom", "final2"):
             assert sha(ROOT / n) == m[n], n

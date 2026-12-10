@@ -15,7 +15,8 @@ Schema (``stepwise.summary/v1``)::
    "exported_from": "<store path>",
    "mastery": [{"id", "seq", "skill", "status", "as_of", "opportunities",
                 "first_entry_accuracy", "current", "rules_version",
-                "repeated_error", "supersedes": id|null,
+                "repeated_error", "alltime_opportunities", "alltime_accuracy" (r6; null before),
+                "supersedes": id|null,
                 "based_on": [entry ids] (empty unless current), "evidence_count"}],
    "entries": [{"id", "value", "at", "expected_given_prior", "correct_given_prior",
                 "is_first", "step_kind", "step_skill", "procedure", "attempt",
@@ -64,6 +65,7 @@ def export_summary(conn, alias: str, source: str = "") -> Dict[str, Any]:
                m.status AS status, m.as_of AS as_of,
                m.opportunities AS opportunities, m.first_entry_accuracy AS first_entry_accuracy,
                m.current AS current, m.rules_version AS rules_version, m.repeated_error AS repeated_error,
+               m.alltime_opportunities AS alltime_opportunities, m.alltime_accuracy AS alltime_accuracy,
                old.id AS supersedes, CASE WHEN m.current THEN ids ELSE [] END AS based_on,
                coalesce(m.evidence_count, size(ids)) AS evidence_count
         ORDER BY skill, seq
@@ -101,7 +103,9 @@ def _check(summary: Dict[str, Any]) -> None:
         ok = (isinstance(m.get("id"), str) and isinstance(m.get("skill"), str) and m.get("status") in STATUSES
               and num(m.get("opportunities"), int) and isinstance(m.get("current"), bool)
               and (m.get("first_entry_accuracy") is None or num(m["first_entry_accuracy"], (int, float)))
-              and (m.get("seq") is None or num(m["seq"], int)))
+              and (m.get("seq") is None or num(m["seq"], int))
+              and (m.get("alltime_opportunities") is None or num(m["alltime_opportunities"], int))
+              and (m.get("alltime_accuracy") is None or num(m["alltime_accuracy"], (int, float))))
         if not ok:
             raise ValueError(f"summary mastery entry {m.get('id')!r} does not match {SCHEMA}")
 
@@ -161,9 +165,11 @@ def import_summary(conn, summary: Dict[str, Any]) -> None:
             "MERGE (m:Mastery {id: r.id}) SET m.seq = r.seq, m.status = r.status, m.as_of = r.as_of, "
             "m.opportunities = r.opportunities, m.first_entry_accuracy = r.first_entry_accuracy, "
             "m.current = r.current, m.rules_version = r.rules_version, m.repeated_error = r.repeated_error, "
-            "m.evidence_count = r.evidence_count "
+            "m.evidence_count = r.evidence_count, m.alltime_opportunities = r.alltime_opportunities, "
+            "m.alltime_accuracy = r.alltime_accuracy "
             "MERGE (st)-[:HAS]->(m) MERGE (m)-[:OF]->(k)",
-            {"alias": alias, "rows": summary["mastery"]},
+            {"alias": alias, "rows": [{"alltime_opportunities": None, "alltime_accuracy": None, **m}
+                                      for m in summary["mastery"]]},
         )
         conn.execute(
             "UNWIND $rows AS r MATCH (m:Mastery {id: r.id}) UNWIND r.based_on AS eid "

@@ -65,6 +65,8 @@ class Judgement:
     accuracy: Optional[float]
     evidence: List[str]
     repeated_error: Optional[str]
+    alltime_opportunities: int = 0  # every opportunity so far, not only the window (diagnosis gate, r6)
+    alltime_accuracy: Optional[float] = None
 
 
 def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) -> Judgement:
@@ -106,7 +108,9 @@ def judge(skill: str, opps: List[Opportunity], as_of: str, cfg: Dict[str, Any]) 
         status = "mastered"
     else:
         status = "developing"
-    return Judgement(skill, status, n, acc, evidence, rep)
+    n_all = len(opps)
+    acc_all = None if n_all == 0 else round(sum(1 for o in opps if o.ok) / n_all, 4)
+    return Judgement(skill, status, n, acc, evidence, rep, n_all, acc_all)
 
 
 STEP_OPPS = """
@@ -132,7 +136,9 @@ CURRENT = """
 MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill)
 OPTIONAL MATCH (m)-[:BASED_ON]->(e:Entry)
 RETURN k.id AS skill, m.id AS id, m.status AS status, m.as_of AS as_of, m.opportunities AS opportunities,
-       m.first_entry_accuracy AS accuracy, m.repeated_error AS repeated_error, collect(e.id) AS evidence
+       m.first_entry_accuracy AS accuracy, m.repeated_error AS repeated_error,
+       m.alltime_opportunities AS alltime_opportunities, m.alltime_accuracy AS alltime_accuracy,
+       collect(e.id) AS evidence
 """
 
 MASTERY_COUNT = """
@@ -162,8 +168,10 @@ def collect_opportunities(conn, alias: str, as_of: str) -> Dict[str, List[Opport
 def unchanged(cur: Optional[Dict[str, Any]], j: Judgement) -> bool:
     """True when the current Mastery node already states judgement ``j``: same status, same evidence
     entries and the same numbers computed from them."""
-    return bool(cur) and (cur["status"], cur["opportunities"], cur["accuracy"], cur["repeated_error"]) == (
-        j.status, j.opportunities, j.accuracy, j.repeated_error) and set(cur["evidence"]) == set(j.evidence)
+    return bool(cur) and (cur["status"], cur["opportunities"], cur["accuracy"], cur["repeated_error"],
+                          cur["alltime_opportunities"], cur["alltime_accuracy"]) == (
+        j.status, j.opportunities, j.accuracy, j.repeated_error, j.alltime_opportunities, j.alltime_accuracy
+    ) and set(cur["evidence"]) == set(j.evidence)
 
 
 def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]] = None,
@@ -187,12 +195,14 @@ def recompute_mastery(conn, alias: str, as_of: str, cfg: Optional[Dict[str, Any]
         conn.execute(
             "MATCH (st:Student {alias: $alias}), (k:Skill {id: $skill}) "
             "CREATE (m:Mastery {id: $mid, seq: $seq, status: $status, as_of: $as_of, opportunities: $n, "
-            "first_entry_accuracy: $acc, current: true, rules_version: $rv, repeated_error: $rep}) "
+            "first_entry_accuracy: $acc, current: true, rules_version: $rv, repeated_error: $rep, "
+            "alltime_opportunities: $n_all, alltime_accuracy: $acc_all}) "
             "CREATE (st)-[:HAS]->(m) CREATE (m)-[:OF]->(k) "
             "WITH m UNWIND $evidence AS eid MATCH (e:Entry {id: eid}) CREATE (m)-[:BASED_ON]->(e)",
             {"alias": alias, "skill": skill, "mid": mid, "seq": version, "status": j.status, "as_of": latest,
              "n": j.opportunities, "acc": j.accuracy, "rv": cfg["rules_version"],
-             "rep": j.repeated_error, "evidence": j.evidence},
+             "rep": j.repeated_error, "evidence": j.evidence, "n_all": j.alltime_opportunities,
+             "acc_all": j.alltime_accuracy},
         )
         if cur:
             conn.execute(

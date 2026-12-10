@@ -9,6 +9,10 @@ that is itself struggling. Causes are ranked, most likely first, by:
   4. skill id (deterministic)
 Deepest prerequisites that are `unknown` are reported as "not enough evidence";
 ones that are `developing` as possible contributors. Neither is named as a cause.
+
+Gate (rules r6, ``cause_max_alltime_accuracy``): a struggling cause is named only when its all-time
+first-entry accuracy agrees (at least ``min_opportunities`` and at most that value). Otherwise it is
+listed as struggling recently, not overall: a short cluster of slips, not yet a gap.
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional
 
 from .graph.store import rows, run_query
+from .rules.mastery import load_config
 
 
 @dataclass
@@ -47,6 +52,7 @@ class Diagnosis:
     not_enough_evidence: List[Candidate] = field(default_factory=list)
     possible: List[Candidate] = field(default_factory=list)
     unexplained: List[str] = field(default_factory=list)  # struggling, nothing non-mastered beneath
+    recent_only: List[Candidate] = field(default_factory=list)  # struggling in the window, not all-time (gate)
     unknown: List[str] = field(default_factory=list)  # sub-skills of practised procedures without enough evidence
     practised: List[str] = field(default_factory=list)  # procedures the student has attempted
     as_of: Optional[str] = None  # newest judgement time: the newest practice in the store, never the wall clock
@@ -95,7 +101,7 @@ def diagnose(conn, alias: str) -> Diagnosis:
     ranked = sorted(causes.values(), key=lambda c: (
         c.accuracy if c.accuracy is not None else 1.0, -len(c.explains), -c.depth, c.skill))
     d = Diagnosis(alias, struggling)
-    d.causes = ranked
+    d.causes, d.recent_only = gate(conn, alias, ranked)
     d.not_enough_evidence = sorted((c for c in deep.values() if c.status == "unknown"), key=lambda c: c.skill)
     d.possible = sorted((c for c in deep.values() if c.status == "developing"), key=lambda c: c.skill)
     d.unexplained = [s for s in struggling if s not in with_path]
@@ -111,6 +117,27 @@ def diagnose(conn, alias: str) -> Diagnosis:
         "WITH k, m WHERE m IS NULL OR m.status = 'unknown' RETURN k.id AS skill ORDER BY skill",
         {"alias": alias, "procs": d.practised})]
     return d
+
+
+def gate(conn, alias: str, ranked: List[Candidate], cfg: Optional[Dict[str, Any]] = None):
+    """(named, recent_only): split causes by whether all-time accuracy agrees (see module docstring).
+    A judgement written before r6 carries no all-time numbers and passes, as it did then."""
+    cfg = cfg or load_config()
+    limit = cfg.get("cause_max_alltime_accuracy")
+    if limit is None or not ranked:
+        return ranked, []
+    at = {r["skill"]: r for r in rows(conn,
+        "MATCH (:Student {alias: $alias})-[:HAS]->(m:Mastery {current: true})-[:OF]->(k:Skill) WHERE k.id IN $ids "
+        "RETURN k.id AS skill, m.alltime_opportunities AS n, m.alltime_accuracy AS acc",
+        {"alias": alias, "ids": [c.skill for c in ranked]})}
+
+    def agrees(c: Candidate) -> bool:
+        r = at.get(c.skill) or {}
+        if r.get("acc") is None:
+            return True
+        return r["n"] >= cfg["min_opportunities"] and r["acc"] <= limit
+
+    return [c for c in ranked if agrees(c)], [c for c in ranked if not agrees(c)]
 
 
 def practised_procedures(conn, alias: str) -> List[str]:
@@ -172,6 +199,9 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
         if d.not_enough_evidence:
             out.append("  Root cause: not enough evidence yet (unresolved: "
                        f"{', '.join(c.skill for c in d.not_enough_evidence)})")
+        elif d.recent_only:
+            out.append("  Root cause: none named yet. Recent errors cluster on "
+                       f"{', '.join(c.skill for c in d.recent_only)}, but not across all practice so far.")
         elif d.struggling:
             out.append("  Root cause: none named. No struggling sub-skill: errors are spread across steps.")
         elif d.unknown:
@@ -196,6 +226,8 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
                        f"expected {e['expected']!r} -> {e['error']}")
     if d.causes and d.not_enough_evidence:
         out.append(f"  Not enough evidence yet: {', '.join(c.skill for c in d.not_enough_evidence)}")
+    if d.recent_only:
+        out.append("  Struggling recently, not overall (watch): " + ", ".join(c.skill for c in d.recent_only))
     if d.possible:
         out.append(f"  Developing (watch): {', '.join(c.skill for c in d.possible)}")
     return "\n".join(out)

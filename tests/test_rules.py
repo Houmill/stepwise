@@ -42,6 +42,7 @@ def test_boundaries():
 def test_window_keeps_only_recent():
     j = judge("k", opps("0" * 20 + "1" * 12), AS_OF, CFG)
     assert j.opportunities == 12 and j.status == "mastered" and len(j.evidence) == 12
+    assert (j.alltime_opportunities, j.alltime_accuracy) == (32, 0.375)  # every opportunity, for the r6 gate
 
 
 def test_repeated_error_makes_struggling():
@@ -130,10 +131,11 @@ def test_unchanged_compares_every_stated_number():
     from stepwise.rules.mastery import Judgement, unchanged
     j = Judgement("k", "struggling", 6, 0.5, ["e1", "e2"], "E_SUB_REGROUP")
     cur = {"status": "struggling", "opportunities": 6, "accuracy": 0.5, "repeated_error": "E_SUB_REGROUP",
-           "evidence": ["e2", "e1"]}
+           "evidence": ["e2", "e1"], "alltime_opportunities": 0, "alltime_accuracy": None}
     assert unchanged(cur, j) and not unchanged(None, j)
     for key, value in (("status", "developing"), ("opportunities", 7), ("accuracy", 0.6),
-                       ("repeated_error", None), ("evidence", ["e1"])):
+                       ("repeated_error", None), ("evidence", ["e1"]), ("alltime_opportunities", 9),
+                       ("alltime_accuracy", 0.4)):
         assert not unchanged({**cur, key: value}, j), key
 
 
@@ -157,6 +159,32 @@ def test_cross_procedure_evidence_changes_the_division_root_cause(mem):
     assert sup["n"] == len(chain) - 1 and not any(sup["cur"])
     d2 = diagnose(mem, "r")
     assert "long_division" in d2.struggling and "sub_regroup" not in d2.top
+
+
+def test_gate_names_a_cause_only_when_all_time_accuracy_agrees(mem, monkeypatch):
+    import stepwise.diagnosis as dg
+    proc = get("long_division")
+    right = []
+    for i in range(20):  # a long run of right regrouping, then a cluster of errors
+        right += solve_events(proc, proc.problem((53, 7)), f"r-g{i}", "r", day=1, minute=i)
+    import_events(mem, right + _wrong_regroup_divisions(6))
+    cur = mem.execute("MATCH (m:Mastery {current: true})-[:OF]->(:Skill {id: 'sub_regroup'}) "
+                      "RETURN m.status AS s, m.alltime_opportunities AS n, m.alltime_accuracy AS acc").single()
+    assert cur["s"] == "struggling" and cur["n"] == 26 and cur["acc"] > CFG["struggling_max_accuracy"]
+    monkeypatch.setattr(dg, "load_config", lambda: {**CFG, "cause_max_alltime_accuracy": 0.6})
+    d = diagnose(mem, "r")
+    assert d.top == [] and [c.skill for c in d.recent_only] == ["sub_regroup"]
+    assert "Struggling recently, not overall (watch): sub_regroup" in dg.format_diagnosis(d)
+    monkeypatch.setattr(dg, "load_config", lambda: {**CFG, "cause_max_alltime_accuracy": None})
+    assert diagnose(mem, "r").top == ["sub_regroup"]  # gate off: named, as in r5
+
+
+def test_gate_names_a_steady_gap(mem, monkeypatch):
+    import stepwise.diagnosis as dg
+    monkeypatch.setattr(dg, "load_config", lambda: {**CFG, "cause_max_alltime_accuracy": 0.6})
+    import_events(mem, _wrong_regroup_divisions(6))
+    d = diagnose(mem, "r")
+    assert d.top == ["sub_regroup"] and d.recent_only == []
 
 
 def test_window_spans_the_last_attempts_not_one_lucky_problem():

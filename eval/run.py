@@ -281,7 +281,7 @@ def _write_sections(sections: Dict[str, str], path: Path) -> None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval.run")
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "test2", "final", "classroom"])
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "test2", "final", "classroom", "final2"])
     ap.add_argument("--policies", "--agents", dest="agents", action="store_true",
                     help="also compare the next-problem policies (--agents is the old name)")
     ap.add_argument("--recorded", action="store_true", help="also replay the recorded language-model agent decisions (no API key)")

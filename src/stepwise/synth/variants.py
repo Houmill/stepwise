@@ -92,6 +92,7 @@ for _v, _seed in [("base", 4100), ("learning", 4200), ("offgraph", 4300), ("nois
     SPLITS[f"{_v}-b"] = (_v, _seed + 2, 40)   # held out, run once
 SPLITS["final"] = ("final", 5501, 240)        # headline split (C4): generated after the freeze, run once
 SPLITS["classroom"] = ("classroom", 6601, 240)  # closer-to-classroom students: held out, run once
+SPLITS["final2"] = ("final", 7701, 240)         # rules r6 confirmation: same mix as final, generated after r6, run once
 
 
 def student_for(truth: g.Truth, registry=None) -> g.SimStudent:

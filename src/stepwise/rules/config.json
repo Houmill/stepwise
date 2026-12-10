@@ -1,5 +1,5 @@
 {
-  "rules_version": "r5",
+  "rules_version": "r6",
   "window": 12,
   "min_window_attempts": 4,
   "min_opportunities": 6,
@@ -7,5 +7,6 @@
   "mastered_min_accuracy": 0.85,
   "struggling_max_accuracy": 0.60,
   "repeat_error_count": 4,
+  "cause_max_alltime_accuracy": 0.60,
   "idle_cap_ms": 120000
 }
