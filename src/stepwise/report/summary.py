@@ -104,8 +104,8 @@ def _check(summary: Dict[str, Any]) -> None:
               and num(m.get("opportunities"), int) and isinstance(m.get("current"), bool)
               and (m.get("first_entry_accuracy") is None or num(m["first_entry_accuracy"], (int, float)))
               and (m.get("seq") is None or num(m["seq"], int))
-              and (m.get("alltime_opportunities") is None or num(m["alltime_opportunities"], int))
-              and (m.get("alltime_accuracy") is None or num(m["alltime_accuracy"], (int, float))))
+              and ((m.get("alltime_opportunities") is None and m.get("alltime_accuracy") is None)  # both or neither
+                   or (num(m.get("alltime_opportunities"), int) and num(m.get("alltime_accuracy"), (int, float)))))
         if not ok:
             raise ValueError(f"summary mastery entry {m.get('id')!r} does not match {SCHEMA}")
 

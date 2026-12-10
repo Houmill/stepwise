@@ -105,7 +105,7 @@ class GraphRulesPolicy:
                               key=lambda m: (m["opportunities"], m["skill"]))
             if untested and (weakest is None or weakest > cfg["struggling_max_accuracy"]):
                 target, n_opp = untested[0]["skill"], untested[0]["opportunities"]
-                why = (f"No root cause yet and nothing seen so far is clearly weak. {target} has too little "
+                why = (f"No root cause yet and nothing seen so far is below the struggling threshold. {target} has too little "
                        f"evidence to judge ({n_opp} opportunities, {cfg['min_opportunities']} needed); probe it.")
             else:
                 target = cands[0]["skill"]

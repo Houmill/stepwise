@@ -171,3 +171,13 @@ def test_probe_basis_survives_recording_and_replay(tmp_path):
     view = type("V", (), {"observation": lambda self: {}})()
     assert replay.decide(view).basis == ["a:e1", "a:e2"]
     assert replay.decide(view).basis is None
+
+
+def test_rule_policy_rationales_use_no_trait_words():
+    """validate_probe rejects trait words in a stored rationale; the deterministic policies write rationales too,
+    so their wording must pass (a "clearly weak" once made the loop's probes fall back)."""
+    import inspect
+    import re
+    from stepwise.agent import policies
+    words = {w for s in re.findall(r'"([^"]*)"', inspect.getsource(policies)) for w in _words(s)}
+    assert not words & TRAIT_WORDS

@@ -135,7 +135,7 @@ def gate(conn, alias: str, ranked: List[Candidate], cfg: Optional[Dict[str, Any]
         r = at.get(c.skill) or {}
         if r.get("acc") is None:
             return True
-        return r["n"] >= cfg["min_opportunities"] and r["acc"] <= limit
+        return (r.get("n") or 0) >= cfg["min_opportunities"] and r["acc"] <= limit
 
     return [c for c in ranked if agrees(c)], [c for c in ranked if not agrees(c)]
 

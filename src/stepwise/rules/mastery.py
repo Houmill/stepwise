@@ -19,8 +19,10 @@ Status, in this order:
 
 A new Mastery node is written when a skill's judgement changes: its status, its window's
 evidence (newer practice came in), or the numbers computed from that evidence (opportunities,
-first-entry accuracy, repeated error; these can change with the same entries, e.g. when an
-attempt's final answer is completed by a later import). It is ``current``, SUPERSEDES the
+first-entry accuracy, repeated error, and since r6 the all-time accuracy and count; these can change
+with the same entries, e.g. when an attempt's final answer is completed by a later import). A store judged
+before r6 therefore gets one new version per judged skill the first time it is recomputed, with the same
+status; history is kept. It is ``current``, SUPERSEDES the
 previous one (set ``current: false``), is BASED_ON every entry of the window, and carries
 ``seq`` (1, 2, 3 ... per student and skill), the order of the versions. So the current
 judgement always states the newest practice, and history is kept as a chain of versions.

@@ -169,3 +169,6 @@ def test_a_student_store_or_a_malformed_summary_is_refused(store_copy):
             import_summary(c, bad)
         with pytest.raises(ValueError, match="does not match"):
             import_summary(c, dict(s, mastery=[dict(s["mastery"][0], status="brilliant")]))
+        half = {k: v for k, v in s["mastery"][0].items() if k != "alltime_opportunities"}  # r6 fields: both or neither
+        with pytest.raises(ValueError, match="does not match"):
+            import_summary(c, dict(s, mastery=[dict(half, alltime_accuracy=0.3)]))
