@@ -313,7 +313,7 @@ function refreshGraph() {
   const { judged: j } = judged();
   writeAttempt(currentAlias(), cur.id, cur.problem, cur.steps, j);
   const g = readAttempt(cur.id);
-  $("counts").textContent = `· ${g.counts.nodes} nodes, ${g.counts.relationships} relationships in the browser store`;
+  $("counts").textContent = `${g.counts.nodes} nodes · ${g.counts.relationships} relationships in Relate, in this browser`;
   const colW = Math.max(46, Math.min(58, Math.floor((view.clientWidth - 12) / Math.max(1, g.steps.length))));
   const stepY = 62, entryY = 118;
   const skills = [...new Set(g.steps.map((s) => s.skill))];

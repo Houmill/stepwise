@@ -7,18 +7,20 @@
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
-  <header>
-    <h1>Stepwise practice</h1>
+  <header class="top">
+    <div class="brand">
+      <h1>Stepwise</h1>
+      <span class="tag">practice</span>
+    </div>
     <p class="notice" id="notice">
-      This page records what you write on each step: every entry, every replacement, the error type it shows and
-      the time between entries, inside this tool only. It is stored on this device (in this browser) until you
-      download the session. Nothing is sent anywhere: once loaded, the page makes no network requests. Use a
-      pseudonym, never your name.
+      Every box you fill in is recorded in a graph in this browser only. Nothing is sent anywhere.
+      Use a pseudonym, never your name.
     </p>
   </header>
+
   <section class="controls" aria-label="Problem settings">
-    <label>Pseudonym <input id="alias" value="" autocomplete="off" spellcheck="false" /></label>
-    <label>Procedure
+    <label>Pseudonym <input id="alias" value="" autocomplete="off" spellcheck="false" placeholder="e.g. owl-7" /></label>
+    <label>Method
       <select id="procedure">
         <option value="long_division">Long division</option>
         <option value="subtraction">Column subtraction</option>
@@ -29,33 +31,36 @@
         <option value="fraction_multiply">Fractions: multiply</option>
       </select>
     </label>
-    <label>Numbers <input id="operands" placeholder="e.g. 756, 4 · 12.5 + 3.75 · 1/3 + 1/4" autocomplete="off" /></label>
+    <label class="wide">Numbers <input id="operands" placeholder="756, 4  ·  12.5 + 3.75  ·  1/3 + 1/4" autocomplete="off" /></label>
     <label>Feedback
       <select id="feedback">
         <option value="end">at the end</option>
         <option value="step">after each step</option>
       </select>
     </label>
-    <button id="new">New problem</button>
+    <button id="new" class="primary">New problem</button>
   </section>
+
   <main>
     <section class="work" aria-label="Problem">
       <p id="prompt" class="prompt"></p>
-      <div id="grid" class="grid" role="group" aria-label="Written method"></div>
-      <div class="actions">
-        <button id="finish">Finish problem</button>
-        <button id="download">Download session (.jsonl)</button>
-        <button id="clear" class="quiet">Clear stored session</button>
-      </div>
+      <div class="paper"><div id="grid" class="grid" role="group" aria-label="Written method"></div></div>
       <p id="result" class="result" role="status" aria-live="polite"></p>
-      <p class="hint">Fill the boxes in order (Enter or Tab moves on). You can go back and change any box; the change is
-        recorded as a replacement. Import the download with
-        <code>python -m stepwise import-session &lt;file&gt; --store work.rl</code>.</p>
+      <div class="actions">
+        <button id="finish" class="primary">Finish problem</button>
+        <button id="download" class="secondary">Download session</button>
+        <button id="clear" class="link">Clear stored session</button>
+      </div>
+      <p class="hint">Enter or Tab moves to the next box. You can go back and change any box; the change is kept as
+        a replacement. Import a download with <code>python -m stepwise import-session &lt;file&gt; --store work.rl</code>.</p>
     </section>
+
     <section class="graph" aria-label="Live graph of this attempt">
-      <h2>Graph of this attempt <span id="counts" class="counts"></span></h2>
-      <p class="legend"><span class="k-step">Step</span> <span class="k-skill">Skill</span> <span class="k-entry">Entry</span>
-        <span class="k-wrong">wrong given what came before</span> <span class="k-error">ErrorType</span></p>
+      <div class="graph-head">
+        <h2>Live graph</h2>
+        <span id="counts" class="counts"></span>
+      </div>
+      <p class="legend"><span class="k-skill">Skill</span><span class="k-step">Step</span><span class="k-entry">Entry</span><span class="k-wrong">Wrong entry</span><span class="k-error">Error type</span></p>
       <div id="graphview" class="graphview"></div>
     </section>
   </main>
