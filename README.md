@@ -2,7 +2,7 @@
 
 **A practice tool that watches *how* a student works through written arithmetic, step by step, stores it as a
 graph on the student's own device, traces repeated errors to the earliest missing prerequisite skill, and gives
-the teacher a short, evidence-backed list of who needs help with what.**
+the teacher a short, evidence-backed list of who needs help with what.** ▶ [2-minute video](https://youtu.be/cH8N7litA7A)
 
 > **Result.** On 240 held-out synthetic students, Stepwise names the true gap as often as a careful per-skill rule
 > (92% against 92%) with no more false alarms (4% against 6%); what the graph adds is the prerequisite path with its
