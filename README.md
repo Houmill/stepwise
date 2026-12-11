@@ -152,7 +152,7 @@ judged entries. `npm run e2e` drives a real browser through a division with one 
 
 ### Explore it yourself (Relate CLI or MCP, optional)
 
-With the Relate CLI installed ([install page](https://relatedb.ai/docs/get-started/install)), on a copy of a store:
+With the Relate CLI ([install](https://relatedb.ai/docs/get-started/install); 1.2.0 or 1.6.0), on a copy and `--read-only` (a 1.6.0 write saves a format 1.2.0 can't open):
 
 ```bash
 cp stores/student_single_gap.rl explore.rl
@@ -161,10 +161,10 @@ relate --database explore.rl --read-only --param attempt=dev-18-a007 "$(cat quer
 relate --database explore.rl --read-only --param alias=dev-18 --param skill=sub_regroup "$(cat queries/skill_timeline.cypher)"   # judgement history
 ```
 
-Any MCP client can query a store the same way through `read_cypher` and `get_schema`, for example in Claude Code:
-`claude mcp add stepwise-class -- relate serve --mcp stdio --database "$PWD/class.rl" --read-only` (on a copy of
-`stores/class.rl`), then ask *"Which sub-skills block the most students, and what evidence supports each?"*
-`make verify-cli` runs these commands and checks every named query against the Python rows. The CLI sends anonymous usage metrics unless `DO_NOT_TRACK=1` (the script sets it).
+Any MCP client can query a copy of `stores/class.rl` through `read_cypher` and `get_schema`, e.g. in Claude Code:
+`claude mcp add stepwise-class -- relate serve --mcp stdio --database "$PWD/class.rl" --read-only`, then ask *"Which
+sub-skills block the most students, and what evidence supports each?"* `make verify-cli` checks all of this against
+the Python rows, with `DO_NOT_TRACK=1` (otherwise the CLI sends anonymous usage metrics).
 
 ## Where the data lives
 
@@ -285,8 +285,8 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 
 ## Tools and AI use
 
-- **Relate 1.2.0**: embedded Python, single-file and in-memory stores, WebAssembly, Cypher path queries, `EXISTS {}`
-  subqueries, pattern comprehensions, uniqueness constraints, the CLI and its MCP server ([how](#how-it-uses-relate)).
+- **Relate 1.2.0** (pinned; all tests, named queries, CLI and MCP checks also pass on 1.6.0): embedded Python, single-file
+  and in-memory stores, WebAssembly, Cypher path queries, `EXISTS {}`, uniqueness constraints, the CLI and MCP server.
 - **Libraries**: Python standard library and pytest; TypeScript, Vite, Vitest and Playwright for the browser tool;
   the Anthropic Python SDK (optional, live agent mode only).
 - **AI use**: Claude Code (Anthropic) was used to design, write and test this project under the author's direction,
