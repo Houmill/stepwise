@@ -107,6 +107,12 @@ main { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); 
   content: ""; position: absolute; top: 0; bottom: .2rem; left: 100%; width: .45rem;
   border-right: 2.5px solid var(--fg); border-radius: 0 100% 100% 0 / 0 50% 50% 0;
 }
+/* Long division: a number's digits sit one per column (2.4rem), right-aligned to the box's last column.
+   Left padding = empty columns + half the gap around a digit - the box padding and border (2px + 1.5px). */
+.box.digits.fit input {
+  text-align: left; letter-spacing: calc(2.4rem - 1ch);
+  padding: 0 0 0 calc((var(--w) - max(var(--n), 1)) * 2.4rem + (2.4rem - 1ch) / 2 - 3.5px);
+}
 /* the divisor's digits come before the bracket cell: move them up to it, as on paper */
 .grid > .cell:has(~ .cell.bracket) { transform: translateX(2.1rem); }
 
@@ -119,6 +125,9 @@ main { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); 
 /* live graph */
 .graph-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
 h2 { font-size: 1.05rem; font-weight: 700; margin: 0; }
+h2 .tag.teacher { margin-left: .4rem; vertical-align: 2px; font-size: .72rem; color: var(--muted); background: var(--bg); }
+body.student .graph { display: none; }
+body.student main { grid-template-columns: minmax(340px, 640px); justify-content: center; }
 .counts { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
 .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .6rem 0 .9rem; font-size: .78rem; color: var(--muted); }
 .legend span::before { content: ""; display: inline-block; width: .75rem; height: .75rem; margin-right: .35rem; vertical-align: -1px; border-radius: 3px; }

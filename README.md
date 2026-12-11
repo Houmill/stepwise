@@ -141,9 +141,9 @@ pip install -e ".[dev]" && pytest -q               # the test suite
 cd web && npm ci && npm run dev        # needs Node 20.19+ or 22.12+; open the printed URL
 ```
 
-Pick a procedure, fill the boxes (Enter or Tab commits a box; changing one is recorded as a replacement), and watch
-the attempt's graph grow: steps, entries, replacements, error types, skills. **Download session** saves the events:
-`python -m stepwise import-session stepwise-session-*.jsonl --store mine.rl`, then `diagnose --store mine.rl`.
+Pick a procedure, fill the boxes (Enter or Tab commits a box; a change is kept as a replacement), and watch the graph
+grow: steps, entries, replacements, error types, skills (teacher view; `?view=student` hides it, still recording).
+**Download session** saves the events: `python -m stepwise import-session stepwise-session-*.jsonl --store mine.rl`, then `diagnose --store mine.rl`.
 
 ![Browser practice tool: a long division with one replaced entry and the live graph](docs/media/practice.png)
 

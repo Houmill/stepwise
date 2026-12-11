@@ -173,7 +173,15 @@ function renderGrid() {
       }
       const clean = decimal ? input.value.replace(/,/g, ".").replace(/[^0-9.]/g, "") : input.value.replace(/[^0-9]/g, "");
       if (clean !== input.value) input.value = clean;
+      fitDigits();
     });
+    // Long division: one digit per column, as on paper (CSS spaces the digits by --w and --n)
+    const w = cell.w ?? 1;
+    const fitDigits = () => {
+      wrap.style.setProperty("--n", String(input.value.length));
+      wrap.classList.toggle("fit", input.value.length <= w);
+    };
+    if (cur.problem.procedure === "long_division") { wrap.classList.add("digits"); wrap.style.setProperty("--w", String(w)); fitDigits(); }
     input.dataset.step = String(st.index);
     input.setAttribute("aria-label", `Step ${st.index + 1}: ${st.kind.replace("_", " ")}`);
     input.addEventListener("keydown", (e) => {
@@ -399,6 +407,8 @@ const params = new URLSearchParams(location.search);
 if (params.get("procedure") && params.get("procedure")! in PROCEDURES) ($("procedure") as HTMLSelectElement).value = params.get("procedure")!;
 if (params.get("operands")) ($("operands") as HTMLInputElement).value = params.get("operands")!;
 if (params.get("feedback")) ($("feedback") as HTMLSelectElement).value = params.get("feedback")!;
+// ?view=student hides the graph panel; every box is still recorded in the graph
+if (params.get("view") === "student") document.body.classList.add("student");
 
 openGraph()
   .then(() => { graphReady = true; refreshGraph(); document.body.dataset.graph = "ready"; })
