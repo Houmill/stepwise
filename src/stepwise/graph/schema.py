@@ -76,9 +76,19 @@ LAYERS = {
 }
 
 
+# Range indexes on the properties the named queries filter by (Relate suggests each one in its query notices).
+INDEXES = [
+    ("mastery_current", "Mastery", "current"),
+    ("mastery_status", "Mastery", "status"),
+    ("entry_correct_given_prior", "Entry", "correct_given_prior"),
+]
+
+
 def ensure_schema(conn) -> None:
     for name, label, prop in CONSTRAINTS:
         conn.execute(f"CREATE CONSTRAINT {name} IF NOT EXISTS FOR (n:{label}) REQUIRE n.{prop} IS UNIQUE")
+    for name, label, prop in INDEXES:
+        conn.execute(f"CREATE INDEX {name} IF NOT EXISTS FOR (n:{label}) ON (n.{prop})")
 
 
 def load_vocabulary(conn, registry: Optional[Dict[str, Procedure]] = None) -> None:

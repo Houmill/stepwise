@@ -11,6 +11,10 @@
 // the cause. `cause` is null when no sub-skill on the path is struggling.
 // Evidence = the wrong entries the cause's current Mastery is BASED_ON (in a
 // teacher store there are no Step nodes; the entry carries its step kind).
+// recent_only (rules r6): the cause struggles in its recent window, but its accuracy over all practice
+// does not agree (fewer than 6 opportunities, or above 60%), so the diagnosis lists it to watch, not as
+// the cause. Judgements written before r6 carry no all-time numbers and are not held back. The 6 and
+// 0.60 are min_opportunities and cause_max_alltime_accuracy in rules/config.json (a test keeps them equal).
 // Params: $alias
 MATCH (st:Student {alias: $alias})-[:HAS]->(:Mastery {current: true, status: 'struggling'})-[:OF]->(s:Skill)
 MATCH path = (s)-[:REQUIRES*0..8]->(deep:Skill)
@@ -44,5 +48,9 @@ WITH s, deep, deep_status, path, statuses, cause_at, cause, cm,
 RETURN s.id AS struggling, cause.id AS cause, cause.name AS cause_name, cause_at AS cause_depth,
        deep.id AS deepest, deep.name AS deepest_name, deep_status,
        [n IN nodes(path) | n.id] AS path, statuses,
-       cm.id AS mastery, cm.as_of AS as_of, cm.first_entry_accuracy AS accuracy, cm.opportunities AS opportunities, evidence
+       cm.id AS mastery, cm.as_of AS as_of, cm.first_entry_accuracy AS accuracy, cm.opportunities AS opportunities,
+       cm.alltime_accuracy AS alltime_accuracy, cm.alltime_opportunities AS alltime_opportunities,
+       CASE WHEN cause IS NULL THEN NULL WHEN cm.alltime_accuracy IS NULL THEN false
+            ELSE NOT (coalesce(cm.alltime_opportunities, 0) >= 6 AND cm.alltime_accuracy <= 0.60) END AS recent_only,
+       evidence
 ORDER BY struggling, deepest, cause

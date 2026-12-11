@@ -103,3 +103,36 @@ def test_recent_attempts_has_no_step_data(two_students):
     rows = run_query(two_students, "recent_attempts", {"alias": "q1", "limit": 3})
     assert len(rows) == 3 and set(rows[0]) == {"at", "procedure", "operands", "final_correct"}
     assert not any(r["final_correct"] for r in rows)
+
+
+def test_root_cause_recent_only_matches_the_config_and_the_diagnosis(store_copy):
+    """The r6 check runs in Python (diagnosis.gate) and, for anyone exploring with the CLI or MCP, as the
+    query's `recent_only` column; both must say the same, with the thresholds from rules/config.json."""
+    from stepwise.diagnosis import diagnose
+    from stepwise.graph.store import open_store
+    from stepwise.rules.mastery import load_config
+    cfg = load_config()
+    q = load_query("root_cause")
+    assert f">= {cfg['min_opportunities']} AND" in q
+    assert f"alltime_accuracy <= {cfg['cause_max_alltime_accuracy']:.2f}" in q
+    held = 0
+    with open_store(store_copy("class.rl"), read_only=True) as c:
+        aliases = [r["a"] for r in c.execute("MATCH (s:Student) RETURN s.alias AS a ORDER BY a")]
+        assert len(aliases) == 30
+        for a in aliases:
+            flagged = {r["cause"]: r["recent_only"] for r in run_query(c, "root_cause", {"alias": a}) if r["cause"]}
+            d = diagnose(c, a)
+            assert {x.skill for x in d.causes} == {k for k, v in flagged.items() if not v}, a
+            assert {x.skill for x in d.recent_only} == {k for k, v in flagged.items() if v}, a
+            held += len(d.recent_only)
+    assert held > 0  # the check is exercised (dev-17 place_value, dev-28 and dev-02 sub_regroup, ...)
+
+
+def test_committed_stores_have_the_query_indexes(store_copy):
+    from stepwise.graph.schema import INDEXES
+    from stepwise.graph.store import open_store
+    for name in ("student_single_gap.rl", "student_thin_data.rl", "class.rl"):
+        with open_store(store_copy(name), read_only=True) as c:
+            have = {(tuple(r["labelsOrTypes"] or ()), tuple(r["properties"] or ())) for r in c.execute("SHOW INDEXES")}
+        for _, label, prop in INDEXES:
+            assert ((label,), (prop,)) in have, (name, label, prop)
