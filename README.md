@@ -32,39 +32,52 @@ judges each step, and asks the graph where the errors lead. Three things here ar
 - **Each judgement points at its evidence.** `(Mastery)-[:BASED_ON]->(Entry)-[:SHOWS]->(ErrorType)-[:POINTS_TO]->(Skill)`,
   and judgements are never overwritten: `(Mastery)-[:SUPERSEDES]->(Mastery)`.
 
-The root cause is a bounded path query (`queries/root_cause.cypher`): from each struggling skill follow
-`REQUIRES*0..8` to the weakest struggling prerequisite, and return the path with the wrong entries behind it.
-A policy then picks the next problem from the graph: deterministic rules by default, or optionally a
-language-model agent with the same read-only tools. For the student above it switches from division to
-subtraction problems that need regrouping, and a deterministic validator checks every proposal.
-
-Diagnoses link to published curriculum data, all from the same Learning Commons export. Each error type
-`MATCHES` the published misconceptions that describe it: 29 from the Eedi Misconceptions Graph, matched by hand
-and tested against the simulator (`queries/known_misconceptions.cypher`). Each standard is linked to the
-Illustrative Mathematics 360 lessons that teach it (`queries/lessons_for.cypher`). The importer also replays
-every known error pattern on each wrong entry; when one reproduces the written value exactly, the entry gets
-`(Entry)-[:FITS]->(Misconception)`. For the student above, *"borrowing only affects the digit being subtracted
-from"* reproduces 2 of 5 wrong entries exactly; the lesson is Grade 4, Unit 4, Lesson 18.
-
-A deeper case: for dev-22 (planted gap `mult_facts_low`) the path runs three hops, `long_division → quotient_estimate
-→ mult_facts_high → mult_facts_low`, through two prerequisites the student is *not* struggling with, down to the
-small times tables (6 of the last 12 first entries wrong). On dev, 9 of the 18 correct causes lie two or more hops deep.
+A bounded path query finds the root cause, and a policy picks the next problem from the graph: deterministic
+rules by default, or optionally a language-model agent with the same read-only tools. For the student above it
+switches from division to subtraction problems that need regrouping; a deterministic validator checks every proposal.
 
 ## How it uses Relate
 
-| Where | Relate mode | Why that mode |
-|---|---|---|
-| Student store (`stores/student_*.rl`) | embedded Python (`relate-db` 1.2.0), single-file `.rl` | one file per student, on the student's device; easy to copy and inspect |
-| Teacher store (`stores/class.rl`) | single-file `.rl`, built by merging student summaries | a statement cannot read two stores, and the teacher gets judgements and cited evidence only, never raw steps |
-| Evaluation and policy runs | in-memory (`:memory:`) | each simulated student gets a fresh, isolated store |
-| Browser practice tool (`web/`) | WebAssembly (`@relate/relate-wasm` 1.2.0), in memory | live graph of the attempt as the student types |
-| External agents | MCP (`relate serve --mcp stdio --read-only`), optional | inspect any store with your own agent ([below](#explore-it-yourself-relate-cli-or-mcp-optional)) |
+- **Mode: single file**, plus in memory. Each student has one `.rl` store (`stores/student_*.rl`, embedded Python,
+  `relate-db` 1.2.0); the teacher has one built from student summaries (`stores/class.rl`). Evaluation runs and the
+  browser (WebAssembly) use in-memory stores; outside agents use the Relate CLI or MCP server ([try
+  it](#explore-it-yourself-relate-cli-or-mcp-optional)).
+- **Why this mode:** a student's file stays on the student's device and is easy to copy, inspect and commit; the
+  teacher gets judgements and the entries they cite, never raw steps; in memory gives every simulated student a fresh
+  store; the browser cannot save a `.rl`, so it hands Python a session file.
+- **What the graph models:** the curriculum (52 Common Core standards, 26 authored sub-skills and their `REQUIRES`
+  prerequisites, error types, lessons, misconceptions), each student's attempts, steps and entries as evidence, and
+  judgements that point at that evidence. Deterministic code writes; everything else reads through 14 named queries.
+
+What the graph does, each with a query to run on the [Setup](#setup-and-run) copy: `stepwise query <name> --store work.rl`
+
+- **Root cause at any depth** (`root_cause --param alias=dev-18`). From each struggling skill, follow
+  `REQUIRES*0..8`, read the student's status on every node, return the weakest struggling prerequisite and the wrong
+  entries behind it. For dev-22 the path is `long_division → quotient_estimate → mult_facts_high → mult_facts_low`,
+  through two skills the student is fine at; on `dev`, 9 of 18 correct causes are two or more hops deep.
+- **One skill node, fed by every procedure.** dev-18's `sub_regroup` judgement rests on 12 first tries: 6 from
+  subtraction problems (5 wrong), 6 from long division. Against evidence kept per procedure, this judges the true gap
+  sooner for 42 of 144 students and later for none ([Results](#results)).
+- **Evidence through to the curriculum** (`known_misconceptions --param alias=dev-18 --param skill=sub_regroup`,
+  `lessons_for --param skill=sub_regroup --param limit=3`).
+  `(Mastery)-[:BASED_ON]->(Entry)-[:SHOWS]->(ErrorType)-[:POINTS_TO]->(Skill)-[:PART_OF]->(standard)<-[:TEACHES]-(Lesson)`.
+  Error types `MATCHES` 29 published Eedi misconceptions; an entry `FITS` one when replaying its bug reproduces it.
+  For dev-18, *"borrowing only affects the digit being subtracted from"* fits 2 of 5 wrong entries; the lesson is Grade 4, Unit 4, Lesson 18.
+- **History, never overwrites** (`skill_timeline --param alias=dev-18 --param skill=sub_regroup`). A changed
+  judgement is a new `Mastery` that `SUPERSEDES` the old one: 214 versions in dev-18's store, 14 current.
+- **The agent's decisions as nodes** (`proposal_audit`, `hypothesis_audit`). A `Proposal` is `FOR` a skill and
+  `LED_TO` an attempt; a `Hypothesis` `RESTS_ON` entries and is `TESTED_BY` a probe attempt.
+
+**Why a graph and not tables.** Much of this would be as easy in SQL: the mastery rules run in Python on returned
+rows, most queries are one or two hops, and a per-skill rule finds the gap as often as the path query (92% against
+92%). The graph earns its place where the model is a chain: the root cause is one bounded path pattern that reads
+each node's status (in SQL, a recursive CTE joined back per node); a judgement reaches its lesson in one
+five-relationship pattern; new curriculum sources arrived as new labels; and an MCP agent can call `get_schema` and
+ask its own questions of the file the app writes.
 
 ![Graph model: curriculum, one student's evidence, and the judgements, with every relationship type](docs/media/schema.svg)
 
-Drawn from `graph/schema.py` (`scripts/schema_figure.py`; a test checks it against the stores); `Skill` holds 52
-standards and 26 sub-skills ([docs/DESIGN.md](docs/DESIGN.md)). Every write is deterministic code (importer, mastery
-rules, session loop); policies and the agent only read, through named read-only queries in `queries/`.
+Drawn from `graph/schema.py` by `scripts/schema_figure.py`; a test checks it against the stores ([design](docs/DESIGN.md)).
 
 ### The core query, abridged
 
@@ -114,7 +127,6 @@ More to try (each on a **copy**, because a store opened by one process is locked
 
 ```
 cp stores/student_thin_data.rl thin.rl && python -m stepwise diagnose --store thin.rl    # "not enough evidence"
-python -m stepwise query root_cause --store work.rl --param alias=dev-18                 # the raw path query
 python -m stepwise import-session data/synth/dev/dev-22.jsonl --store d22.rl && python -m stepwise diagnose --store d22.rl
 python -m stepwise show-steps long_division 756 4                                         # one problem's steps
 cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html
@@ -145,30 +157,24 @@ With the Relate CLI installed ([install page](https://relatedb.ai/docs/get-start
 ```bash
 cp stores/student_single_gap.rl explore.rl
 relate --database explore.rl --read-only --param alias=dev-18 "$(cat queries/root_cause.cypher)"   # the root-cause paths
-relate --database explore.rl --read-only "MATCH (:Attempt {id: 'dev-18-a007'})-[:HAS_STEP]->(s:Step)-[:HAS_ENTRY]->(e:Entry)
-  OPTIONAL MATCH (e)-[:SHOWS]->(t:ErrorType) OPTIONAL MATCH (e)-[:REPLACED_BY]->(n:Entry)
-  RETURN s.index AS step, s.kind AS kind, e.value AS wrote, e.expected_given_prior AS expected, t.id AS error,
-         n.value AS replaced_by ORDER BY e.at"                                                  # one attempt, with corrections
-relate --database explore.rl --read-only "MATCH (:Student {alias: 'dev-18'})-[:HAS]->(m:Mastery)-[:OF]->(:Skill {id: 'sub_regroup'})
-  OPTIONAL MATCH (m)-[:SUPERSEDES]->(old:Mastery) RETURN m.seq AS version, m.as_of AS as_of, m.status AS status,
-         m.first_entry_accuracy AS accuracy, old.seq AS supersedes ORDER BY version"            # one skill's judgement history
+relate --database explore.rl --read-only --param attempt=dev-18-a007 "$(cat queries/attempt_replay.cypher)"   # one attempt, with corrections
+relate --database explore.rl --read-only --param alias=dev-18 --param skill=sub_regroup "$(cat queries/skill_timeline.cypher)"   # judgement history
 ```
 
 Any MCP client can query a store the same way through `read_cypher` and `get_schema`, for example in Claude Code:
 `claude mcp add stepwise-class -- relate serve --mcp stdio --database "$PWD/class.rl" --read-only` (on a copy of
 `stores/class.rl`), then ask *"Which sub-skills block the most students, and what evidence supports each?"*
-`make verify-cli` runs the commands above and checks that CLI and MCP server return exactly the Python rows for every
-named query on every store. The CLI sends anonymous usage metrics unless `DO_NOT_TRACK=1` (the script sets it).
+`make verify-cli` runs these commands and checks every named query against the Python rows. The CLI sends anonymous usage metrics unless `DO_NOT_TRACK=1` (the script sets it).
 
 ## Where the data lives
 
 | Path | What | Mode in the README examples |
 |---|---|---|
-| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,474 nodes, 5,015 relationships | copied to `work.rl`, opened read-only by `diagnose` |
-| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 504 nodes, 728 relationships | copied, read-only |
-| `stores/class.rl` | teacher store for the 30 dev students: 9,968 nodes, 22,879 relationships; every Mastery version, but entries only for the current ones | copied, read-only |
+| `stores/student_single_gap.rl` | one synthetic student (dev-18, gap `sub_regroup`): 1,475 nodes, 5,016 relationships | copied to `work.rl`, opened read-only by `diagnose` |
+| `stores/student_thin_data.rl` | a student with 4 problems (dev-09): 505 nodes, 729 relationships | copied, read-only |
+| `stores/class.rl` | teacher store for the 30 dev students: 9,969 nodes, 22,880 relationships; every Mastery version, but entries only for the current ones | copied, read-only |
 | `data/curriculum/slice.jsonl` | from Learning Commons v1.17.0: 52 Common Core standards, 91 `BUILDS_TOWARDS` edges, 59 learning components, 258 lessons, 29 misconceptions | loaded into every store |
-| `data/synth/{dev,test,test2,final,classroom}/*.jsonl` | synthetic sessions, the same event format as the browser; `dev` complete, the held-out splits as five samples each: `make data` regenerates the rest and checks every file against `data/MANIFEST.sha256` | input to `build-stores` and the evaluation |
+| `data/synth/{dev,test,test2,final,classroom,final2}/*.jsonl` | synthetic sessions, the same event format as the browser; `dev` complete, the held-out splits as five samples each: `make data` regenerates the rest and checks every file against `data/MANIFEST.sha256` | input to `build-stores` and the evaluation |
 | `data/synth/*-{a,b}/` (not committed) | simulator variants (`learning-a` for the learning-gain check): `make variants` | `eval/agents.py --learning-gain` only |
 | `data/truth/` | the generator's ground truth (archetype, gaps) | **never loaded into a store**; `tests/test_synth.py` asserts it |
 | `data/recorded/` | recorded language-model agent decisions for no-key replay | read by `--recorded` |
@@ -221,15 +227,15 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
 
 The browser also records *how* each step is typed (pause before the first key, digits deleted, time away from the tab).
 These are **captured, not used**: no rule, diagnosis or policy reads them, and random behaviour injected into the dev sessions
-changes no result. No person has taken part yet, so what they mean is untested. Also built: a hypothesis loop whose suspicions,
-probes and rule-set outcomes are graph nodes, and a recorded agent sample on six simulated students. Details: [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md).
+changes no result. No person has taken part yet, so what they mean is untested. Also built: the hypothesis loop above
+and a recorded agent sample on six simulated students ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
 
 ## Limits (read these)
 
 - **Synthetic students.** The simulator and the diagnosis share the same prerequisite graph (a gap also
-  weakens the skills that require it, by a quarter of its shortfall), so these numbers are an upper bound for real children. A per-skill accuracy rule names the gap as often as the graph,
-  because a simulated gap lowers that skill's step accuracy directly. The graph's gains are the *path and
-  evidence* (why division fails), earlier judgements through shared skills, and practice that follows the gap. The `classroom` split's own bugs, harder instances and timetables are assumptions too, not fitted to real logs.
+  weakens the skills that require it, by a quarter of its shortfall), so these numbers are an upper bound for real
+  children; a simulated gap lowers that skill's own accuracy, which is why a per-skill rule finds it as often. The
+  `classroom` split's own bugs, harder instances and timetables are assumptions too, not fitted to real logs.
 - **Experimental procedures.** Column addition and decimals are unit-tested and the graph policy may
   choose them, but no evaluated split plants gaps in them, so they have no diagnosis numbers (marked in the CLI and browser).
 - **How much of the curriculum it sees.** Of the 59 Achievement Network learning components behind its 15
@@ -253,8 +259,6 @@ probes and rule-set outcomes are graph nodes, and a recorded agent sample on six
 - **Most judgement versions repeat the status.** Every version keeps the exact window it was judged on, so in
   `class.rl` 4,304 of 5,128 later Mastery versions (84%) change only the evidence and its numbers, not the status.
 - **Students who learn are tracked worst**: 6 opportunities lag a changing state (appendix, section 3).
-- The browser cannot export its Relate store as a `.rl` file (WASM stores are in-memory or OPFS), so the browser
-  hands over a JSONL session that Python imports (see [docs/RELATE_NOTES.md](docs/RELATE_NOTES.md)).
 
 ## Adding a procedure
 
@@ -281,10 +285,8 @@ changes. `tests/test_framework.py` runs a toy procedure, defined only inside the
 
 ## Tools and AI use
 
-- **Relate 1.2.0**: embedded Python library (`relate-db`), single-file `.rl` stores, in-memory stores,
-  WebAssembly build (`@relate/relate-wasm`), Cypher path queries (bounded variable-length `REQUIRES*0..8`,
-  `EXISTS {}` subqueries, pattern comprehensions, `reduce`), uniqueness constraints, the `relate` CLI and its
-  MCP server for external agents (optional; cross-checked against the Python results).
+- **Relate 1.2.0**: embedded Python, single-file and in-memory stores, WebAssembly, Cypher path queries, `EXISTS {}`
+  subqueries, pattern comprehensions, uniqueness constraints, the CLI and its MCP server ([how](#how-it-uses-relate)).
 - **Libraries**: Python standard library and pytest; TypeScript, Vite, Vitest and Playwright for the browser tool;
   the Anthropic Python SDK (optional, live agent mode only).
 - **AI use**: Claude Code (Anthropic) was used to design, write and test this project under the author's direction,

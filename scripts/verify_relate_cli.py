@@ -180,8 +180,8 @@ def check_mcp(tmp: Path) -> None:
 
 EXPLORE_EXPECT = [  # (what the README comment promises, text every run must print)
     ("root-cause paths", ["sub_regroup", "long_division", "Subtraction with regrouping"]),
-    ("one attempt, with corrections", ["E_SUB_BASIC", "replaced_by", "bring_down"]),
-    ("judgement history", ["struggling", "supersedes", "version"]),
+    ("one attempt, with corrections", ["E_SUB_BASIC", "replaces", "bring_down"]),
+    ("judgement history", ["struggling", "supersedes", "seq"]),
 ]
 
 
