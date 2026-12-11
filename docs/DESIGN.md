@@ -122,7 +122,7 @@ check (`python -m eval.agents --learning-gain`).
 
 - The simulator and the diagnosis share the prerequisite graph, so results on synthetic students are an upper
   bound; baseline A (lowest step accuracy) is strong here because a gap directly lowers step accuracy.
-- False positives on no-gap students: 22% on dev, 11% on test2 at r4 (careless students whose slips cluster on one skill).
+- False positives on no-gap students (careless students whose slips cluster on one skill): 22% on dev at r4, down to 11% on dev and 4% on the held-out `final2` at r6 (see the README's Results).
   See `docs/IMPROVEMENT_LOG.md`.
 - Classification covers the documented bug patterns; about 12% of wrong entries stay `E_UNCLASSIFIED` on `final` (12.4%) and `classroom` (12.7%), 8% on `dev`.
 - Students who learn are tracked worst (held out: 33% of true-gap moments detected, 20% flag precision): a status

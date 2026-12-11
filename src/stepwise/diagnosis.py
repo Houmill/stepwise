@@ -193,7 +193,7 @@ def format_diagnosis(d: Diagnosis, max_evidence: int = 4) -> str:
     out: List[str] = [f"Student {d.alias}"]
     if d.as_of:
         # Judgements are dated by the practice they rest on, so the output is the same on any day it is read.
-        out.append(f"  As of {judged_at(d.as_of)}, the newest practice in this store (not today's date)")
+        out.append(f"  As of {judged_at(d.as_of)} UTC, the time of the newest practice in this store (not of this run)")
     out.append(f"  Struggling skills: {', '.join(d.struggling) if d.struggling else 'none'}")
     if not d.causes:
         if d.not_enough_evidence:

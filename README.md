@@ -19,7 +19,7 @@ the teacher a short, evidence-backed list of who needs help with what.** ▶ [2-
 
 Maths results are falling: across the EU almost 3 in 10 fifteen-year-olds fall below the basic level, and in Denmark one in four fourth graders now perform low (EU Education and Training Monitor 2025). A teacher marks a long division wrong. The final answer does not say *why*: a wrong times-table fact, a quotient
 digit misjudged, or a subtraction that needed regrouping. The same child may be fine at division and stuck on
-subtraction, and more division practice will not help. Long division is only the running example in this README: every written method feeds the same skill graph, and adding one is a single module ([how](docs/ADDING_A_PROCEDURE.md)).
+subtraction, and more division practice will not help. Long division is only the running example in this README: every written method feeds the same skill graph, and adding one is mostly a single module ([how](docs/ADDING_A_PROCEDURE.md)).
 
 Stepwise records every box the student fills in (column subtraction, multiplication, long division, adding and
 multiplying fractions; column addition and decimals are offered as *experimental*, outside the evaluated splits),
@@ -45,11 +45,11 @@ switches from division to subtraction problems that need regrouping; a determini
 - **Why this mode:** a student's file stays on the student's device and is easy to copy, inspect and commit; the
   teacher gets judgements and the entries they cite, never raw steps; in memory gives every simulated student a fresh
   store; the browser cannot save a `.rl`, so it hands Python a session file.
-- **What the graph models:** the curriculum (from the Learning Commons Knowledge Graph: 52 Common Core standards with their `BUILDS_TOWARDS` progressions, 258 Illustrative Mathematics lessons, 29 Eedi misconceptions; authored here: 26 sub-skills and their `REQUIRES`
+- **What the graph models:** the curriculum (from the Learning Commons Knowledge Graph: 52 Common Core standards with their `BUILDS_TOWARDS` progressions, 258 Illustrative Mathematics lesson rows, 29 Eedi misconceptions; authored here: 26 sub-skills and their `REQUIRES`
   prerequisites, and the error types; [sources](#data-and-attribution)), each student's attempts, steps and entries as evidence, and
   judgements that point at that evidence. Deterministic code writes; everything else reads through 14 named queries.
 
-What the graph does, each with a query to run on the [Setup](#setup-and-run) copy: `stepwise query <name> --store work.rl`
+What the graph does, each with a query to run on the [Setup](#setup-and-run) copy (dev-22: the `d22.rl` command under [Setup](#setup-and-run)): `stepwise query <name> --store work.rl`
 
 - **Root cause at any depth** (`root_cause --param alias=dev-18`). From each struggling skill, follow
   `REQUIRES*0..8`, read the student's status on every node, return the weakest struggling prerequisite and the wrong
@@ -65,7 +65,7 @@ What the graph does, each with a query to run on the [Setup](#setup-and-run) cop
   For dev-18, *"borrowing only affects the digit being subtracted from"* fits 2 of 5 wrong entries; the lesson is Grade 4, Unit 4, Lesson 18.
 - **History, never overwrites** (`skill_timeline --param alias=dev-18 --param skill=sub_regroup`). A changed
   judgement is a new `Mastery` that `SUPERSEDES` the old one: 214 versions in dev-18's store, 14 current.
-- **The agent's decisions as nodes** (`proposal_audit`, `hypothesis_audit`). A `Proposal` is `FOR` a skill and
+- **The agent's decisions as nodes** (`proposal_audit --param alias=dev-18`, `hypothesis_audit --param alias=dev-18`; empty until an agent has run on the store). A `Proposal` is `FOR` a skill and
   `LED_TO` an attempt; a `Hypothesis` `RESTS_ON` entries and is `TESTED_BY` a probe attempt.
 
 **Why a graph and not tables.** Much of this would be as easy in SQL: the mastery rules run in Python on returned
@@ -131,7 +131,7 @@ python -m stepwise import-session data/synth/dev/dev-22.jsonl --store d22.rl && 
 python -m stepwise show-steps long_division 756 4                                         # one problem's steps
 cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html   # summary and practice groups first
 python -m eval.run --split dev                     # diagnosis vs baselines  (≈10 s)
-python -m eval.run --split dev --policies          # next-problem policies   (≈20 s)
+python -m eval.run --split dev --policies          # next-problem policies   (≈45 s)
 pip install -e ".[dev]" && pytest -q               # the test suite
 ```
 
@@ -148,7 +148,7 @@ grow: steps, entries, replacements, error types, skills (teacher view; `?view=st
 ![Browser practice tool: a long division with one replaced entry and the live graph](docs/media/practice.png)
 
 `npm test` checks that the TypeScript step engines agree with the Python ones on 607 shared problems and 5,200
-judged entries. `npm run e2e` drives a real browser through a division with one replaced entry.
+judged entries. `npm run e2e` (first `npx playwright install chromium`, or `PW_CHANNEL=chrome` to use your Chrome) drives a real browser through a division with one replaced entry.
 
 ### Explore it yourself (Relate CLI or MCP, optional)
 
@@ -185,9 +185,9 @@ Rebuild the stores with `python -m stepwise build-stores --split dev` (determini
 
 ## Results
 
-Rules r6 name a cause only when its all-time accuracy agrees with the recent window. They were made after the r5 headline split `final` (seed 5501) showed more false alarms than a per-skill rule, and tuned on `dev` and the `-a` tuning splits only ([log](docs/IMPROVEMENT_LOG.md)).
+Rules r6 name a cause only when its all-time accuracy agrees with the recent window. They were made after the r5 headline split `final` (seed 5501) showed more false alarms than a per-skill rule, and tuned on `dev` and on extra tuning splits only, never on a test split ([log](docs/IMPROVEMENT_LOG.md)).
 The headline split `final2` (240 synthetic students, seed 7701, the same mix as `final`) was generated after r6, classifier and queries were frozen, and run once. Reproduce: `make data`, then `python -m eval.run --split final2 --policies`
-(≈6 min), `python -m eval.silos --split final2` (≈10 min). Intervals are 95% Wilson intervals.
+(≈8 min), `python -m eval.silos --split final2` (≈11 min). Intervals are 95% Wilson intervals.
 
 **Diagnosis**: top-1 means the first named cause is a true gap (144 gap students):
 
@@ -227,7 +227,7 @@ Full tables, per archetype, every failure listed: [eval/results.md](eval/results
 
 The browser also records *how* each step is typed (pause before the first key, digits deleted, time away from the tab).
 These are **captured, not used**: no rule, diagnosis or policy reads them, and random behaviour injected into the dev sessions
-changes no result. No person has taken part yet, so what they mean is untested. Also built: the hypothesis loop above
+changes no result. No person has taken part yet, so what they mean is untested. Also built: hypotheses tested by probe problems (the `Hypothesis` nodes above)
 and a recorded agent sample on six simulated students ([docs/EXPERIMENTS.md](docs/EXPERIMENTS.md)).
 
 ## Limits (read these)
@@ -262,8 +262,8 @@ and a recorded agent sample on six simulated students ([docs/EXPERIMENTS.md](doc
 
 ## Adding a procedure
 
-A procedure is one module that declares its steps, skills, error types, constraints and layout. Nothing else
-changes. `tests/test_framework.py` runs a toy procedure, defined only inside the test, end to end. Guide:
+A procedure is one module that declares its steps, skills, error types, constraints and layout, plus a registry line,
+its new sub-skills and a browser port (the guide lists each). `tests/test_framework.py` runs a toy procedure, defined only inside the test, end to end. Guide:
 [docs/ADDING_A_PROCEDURE.md](docs/ADDING_A_PROCEDURE.md).
 
 ## Data and attribution

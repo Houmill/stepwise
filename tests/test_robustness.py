@@ -40,3 +40,11 @@ def test_injected_dev_split_changes_no_status_no_diagnosis_and_no_table_line():
     assert sum(len(r["mastery"]) for r in injected["results"]) > 1000
     committed = read_sections()["diagnosis-dev"].rstrip("\n")
     assert diagnosis_section("dev", injected).rstrip("\n") == committed
+
+
+def test_rewriting_a_section_keeps_the_notes_above_the_first_section(tmp_path):
+    from eval.run import write_section
+    path = tmp_path / "results.md"
+    path.write_text((ROOT / "eval" / "results.md").read_text(encoding="utf-8"), encoding="utf-8")
+    write_section("diagnosis-dev", read_sections(path)["diagnosis-dev"], path)
+    assert path.read_text(encoding="utf-8") == (ROOT / "eval" / "results.md").read_text(encoding="utf-8")

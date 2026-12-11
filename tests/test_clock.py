@@ -68,5 +68,5 @@ def test_headline_diagnosis_does_not_depend_on_the_date(tmp_path, store_copy, un
     assert "Root cause: sub_regroup" in out
     assert "path: long_division -> sub_regroup" in out
     assert "evidence dev-18-a038:e0" in out
-    assert "As of 2026-11-0" in out and "(not today's date)" in out
+    assert "As of 2026-11-0" in out and "(not of this run)" in out
     assert out == unpinned
