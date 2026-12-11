@@ -1,7 +1,8 @@
 """Teacher report: one static HTML page from a class (teacher) store.
 
-(a) who needs help today and why, (b) what is blocking the class, (c) per
-student, the root-cause path with evidence entries and the mastery timeline.
+In brief: the next steps as practice groups (proposals; the teacher decides). Then (a) who needs
+help today and why, (b) what is blocking the class, (c) per student, folded, the root-cause path with
+evidence entries and the mastery timeline.
 Every judgement on the page links to the evidence entries it is BASED_ON.
 Behaviour only: the page describes what was written, never the child.
 """
@@ -75,6 +76,22 @@ def gather(conn) -> Dict[str, Any]:
     return {"helpers": helpers, "blockers": blockers, "students": students, "lessons": lessons,
             "modes": data_modes(conn),
             "as_of": rows(conn, "MATCH (m:Mastery {current: true}) RETURN max(m.as_of) AS t")[0]["t"]}
+
+
+def next_step_groups(data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Students grouped by the skill their next step practises (the diagnosis's first cause), largest group first."""
+    groups: Dict[str, Dict[str, Any]] = {}
+    for s in data["students"]:
+        d = s["diagnosis"]
+        if s.get("stale") or not d.causes:
+            continue
+        c = d.causes[0]
+        g = groups.setdefault(c.skill, {"skill": c.skill, "name": c.name, "students": [],
+                                        "lessons": data.get("lessons", {}).get(c.skill, [])})
+        g["students"].append(s["help"]["alias"])
+    for g in groups.values():
+        g["students"].sort()
+    return sorted(groups.values(), key=lambda g: (-len(g["students"]), g["skill"]))
 
 
 def judgements(data: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -189,6 +206,20 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
     if data.get("as_of"):
         w(f"<p class='note'>As of {_e(judged_at(data['as_of']))}, the newest practice in this store. Every judgement "
           "keeps the date of the practice it rests on; nothing is re-dated to the day this page is opened.</p>")
+    # In brief: the next steps as practice groups, one per skill a student's next problem targets
+    groups = next_step_groups(data)
+    active = [s for s in data["students"] if not s.get("stale")]
+    w("<h2>Today in brief</h2>")
+    w(f"<p>{sum(len(g['students']) for g in groups)} of {len(active)} students have a gap to practise today. "
+      "Suggested next step: a short practice group per skill.</p>")
+    w("<p class='note'>These are proposals, not decisions. Each student's next problem is proposed from the graph "
+      "(by rules, or by an agent whose proposal a validator checks); you see why below and decide what happens in class.</p>")
+    w("<table><tr><th>Practise</th><th>Students</th><th>Taught in (Illustrative Mathematics 360)</th></tr>")
+    for g in groups:
+        who = ", ".join(f"<a href='#st-{_e(a)}'>{_e(a)}</a>" for a in g["students"])
+        taught = _e(lesson_label(g["lessons"][0])) if g["lessons"] else "–"
+        w(f"<tr><td><b>{_e(g['name'])}</b></td><td>{who}</td><td class='small'>{taught}</td></tr>")
+    w("</table><p class='note'>Why each student is in a group, and the evidence, are below.</p>")
     # (a)
     w("<h2>Who needs help today, and why</h2><table><tr><th>Student</th><th>Struggling prerequisites</th><th>Next step</th><th>Evidence</th></tr>")
     for s in data["students"]:
@@ -209,8 +240,9 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
         w(f"<tr><td>{_e(b['name'])} <code>{_e(b['skill'])}</code></td><td>{b['struggling']}</td><td>{who}</td>"
           f"<td class='small'>{taught}</td></tr>")
     w("</table>")
-    # (c)
-    w("<h2>Per student</h2>")
+    # (c) folded: the openTarget script below opens it when a student or evidence link is followed
+    w(f"<details id='per-student'><summary><h2 style='display:inline'>Per student</h2> "
+      f"(path, evidence and timeline for {len(data['students'])} students)</summary>")
     for s in data["students"]:
         h, d = s["help"], s["diagnosis"]
         if s.get("stale"):
@@ -268,6 +300,7 @@ def render(data: Dict[str, Any], title: Optional[str] = None) -> str:
               f"<td>{_e(e['value'])}</td><td>{_e(e['expected'])}</td><td>{_e(e['error'] or ('–' if e.get('ok') else ''))}</td>"
               f"<td>{_e(', '.join(seen[eid]))}</td></tr>")
         w("</table></details>")
+    w("</details>")
     w("<script>function openTarget(){var t=location.hash&&document.getElementById(location.hash.slice(1));"
       "for(var n=t;n;n=n.parentElement){if(n.tagName==='DETAILS'){n.open=true;}}if(t){t.scrollIntoView();}}"
       "addEventListener('hashchange',openTarget);openTarget();</script>")

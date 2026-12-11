@@ -41,6 +41,23 @@ def test_report_sections_and_wording(store_copy):
     assert "latest on 0 entries" not in html
 
 
+def test_in_brief_groups_follow_each_students_next_step(store_copy):
+    """The summary groups every student with a named gap by the skill their next step practises, exactly once;
+    the long per-student part is folded and still reachable from every link."""
+    from stepwise.report.teacher import next_step_groups
+    with open_store(store_copy("class.rl"), read_only=True) as c:
+        data = gather(c)
+        html = render(data, "t")
+    groups = next_step_groups(data)
+    first = {s["help"]["alias"]: s["diagnosis"].causes[0].skill
+             for s in data["students"] if not s.get("stale") and s["diagnosis"].causes}
+    grouped = [(a, g["skill"]) for g in groups for a in g["students"]]
+    assert sorted(grouped) == sorted(first.items())
+    assert [len(g["students"]) for g in groups] == sorted((len(g["students"]) for g in groups), reverse=True)
+    assert html.index("Today in brief") < html.index("Who needs help") < html.index("<details id='per-student'>")
+    assert f"{len(first)} of " in html.split("Who needs help")[0]
+
+
 def test_judgement_wording_and_timeline(store_copy):
     """Judgements are renewed with newer practice, so "last N ... (up to <time>)" is true; the timeline
     collapses renewals of one status into a single run."""
