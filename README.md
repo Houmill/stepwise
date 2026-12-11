@@ -17,9 +17,9 @@ the teacher a short, evidence-backed list of who needs help with what.**
 
 ## Use case
 
-A teacher marks a long division wrong. The final answer does not say *why*: a wrong times-table fact, a quotient
+Maths results are falling: across the EU almost 3 in 10 fifteen-year-olds fall below the basic level, and in Denmark one in four fourth graders now perform low (EU Education and Training Monitor 2025). A teacher marks a long division wrong. The final answer does not say *why*: a wrong times-table fact, a quotient
 digit misjudged, or a subtraction that needed regrouping. The same child may be fine at division and stuck on
-subtraction, and more division practice will not help.
+subtraction, and more division practice will not help. Long division is only the running example in this README: every written method feeds the same skill graph, and adding one is a single module ([how](docs/ADDING_A_PROCEDURE.md)).
 
 Stepwise records every box the student fills in (column subtraction, multiplication, long division, adding and
 multiplying fractions; column addition and decimals are offered as *experimental*, outside the evaluated splits),
@@ -45,8 +45,8 @@ switches from division to subtraction problems that need regrouping; a determini
 - **Why this mode:** a student's file stays on the student's device and is easy to copy, inspect and commit; the
   teacher gets judgements and the entries they cite, never raw steps; in memory gives every simulated student a fresh
   store; the browser cannot save a `.rl`, so it hands Python a session file.
-- **What the graph models:** the curriculum (52 Common Core standards, 26 authored sub-skills and their `REQUIRES`
-  prerequisites, error types, lessons, misconceptions), each student's attempts, steps and entries as evidence, and
+- **What the graph models:** the curriculum (from the Learning Commons Knowledge Graph: 52 Common Core standards with their `BUILDS_TOWARDS` progressions, 258 Illustrative Mathematics lessons, 29 Eedi misconceptions; authored here: 26 sub-skills and their `REQUIRES`
+  prerequisites, and the error types; [sources](#data-and-attribution)), each student's attempts, steps and entries as evidence, and
   judgements that point at that evidence. Deterministic code writes; everything else reads through 14 named queries.
 
 What the graph does, each with a query to run on the [Setup](#setup-and-run) copy: `stepwise query <name> --store work.rl`
@@ -129,7 +129,7 @@ More to try (each on a **copy**, because a store opened by one process is locked
 cp stores/student_thin_data.rl thin.rl && python -m stepwise diagnose --store thin.rl    # "not enough evidence"
 python -m stepwise import-session data/synth/dev/dev-22.jsonl --store d22.rl && python -m stepwise diagnose --store d22.rl
 python -m stepwise show-steps long_division 756 4                                         # one problem's steps
-cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html
+cp stores/class.rl class.rl && python -m stepwise teacher-report --store class.rl -o report.html   # summary and practice groups first
 python -m eval.run --split dev                     # diagnosis vs baselines  (≈10 s)
 python -m eval.run --split dev --policies          # next-problem policies   (≈20 s)
 pip install -e ".[dev]" && pytest -q               # the test suite
